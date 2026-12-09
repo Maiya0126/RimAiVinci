@@ -15,4 +15,14 @@
 		<iconPath>UI/Icons/GalleryIcon</iconPath>
 
 	</MainButtonDef>
+
+	<MainButtonDef>
+		<defName>RAV_CloudTab</defName>
+		<label>Cloud Library</label>
+		<description>Cloud Library</description>
+		<tabWindowClass>RimAiVinci.Window_CloudLibrary</tabWindowClass>
+		<workerClass>RimAiVinci.MainButtonWorker_Cloud</workerClass>
+		<order>81</order>
+		<iconPath>UI/Icons/CloudIcon</iconPath>
+	</MainButtonDef>
 </Defs>

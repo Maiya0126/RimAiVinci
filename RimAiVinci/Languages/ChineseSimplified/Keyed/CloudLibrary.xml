@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+	<RAV_Cloud_Title>云库</RAV_Cloud_Title>
+	<RAV_Cloud_Refresh>刷新</RAV_Cloud_Refresh>
+	<RAV_Cloud_Loading>正在读取云库...</RAV_Cloud_Loading>
+	<RAV_Cloud_NotConfigured>云端库尚未配置。</RAV_Cloud_NotConfigured>
+	<RAV_Cloud_ConfigHint>把 cloud-config.json 放到模组根目录，填入 Supabase 服务地址后即可启用云端库。</RAV_Cloud_ConfigHint>
+	<RAV_Cloud_LoadFailed>云端读取失败：{0}</RAV_Cloud_LoadFailed>
+	<RAV_Cloud_Status>镜像：{0} | 延迟：{1} | 共 {2} 条</RAV_Cloud_Status>
+	<RAV_Cloud_Search>搜索</RAV_Cloud_Search>
+	<RAV_Cloud_Filter>来源</RAV_Cloud_Filter>
+	<RAV_Cloud_Filter_All>全部</RAV_Cloud_Filter_All>
+	<RAV_Cloud_Filter_Original>仅原创</RAV_Cloud_Filter_Original>
+	<RAV_Cloud_Filter_Repost>仅转载</RAV_Cloud_Filter_Repost>
+	<RAV_Cloud_Type>类型</RAV_Cloud_Type>
+	<RAV_Cloud_Type_All>全部</RAV_Cloud_Type_All>
+	<RAV_Cloud_Type_Human>人类</RAV_Cloud_Type_Human>
+	<RAV_Cloud_Type_Animal>动物</RAV_Cloud_Type_Animal>
+	<RAV_Cloud_Type_Mechanoid>机械</RAV_Cloud_Type_Mechanoid>
+	<RAV_Cloud_PromptFirstHint>本库以提示词与风格为主，图片只作预览。</RAV_Cloud_PromptFirstHint>
+	<RAV_Cloud_NoMatch>没有符合筛选条件的条目。</RAV_Cloud_NoMatch>
+	<RAV_Cloud_Empty>云库还是空的，去画廊上传第一张吧。</RAV_Cloud_Empty>
+	<RAV_Cloud_Untitled>未命名</RAV_Cloud_Untitled>
+	<RAV_Cloud_RepostShort>转载</RAV_Cloud_RepostShort>
+	<RAV_Cloud_RepostBadge>[转载]</RAV_Cloud_RepostBadge>
+	<RAV_Cloud_Stats>赞 {0} / 下载 {1}</RAV_Cloud_Stats>
+	<RAV_Cloud_Prev>上一页</RAV_Cloud_Prev>
+	<RAV_Cloud_Next>下一页</RAV_Cloud_Next>
+	<RAV_Cloud_Page>第 {0} / {1} 页，共 {2} 条</RAV_Cloud_Page>
+
+	<RAV_Cloud_DetailFailed>条目详情读取失败。</RAV_Cloud_DetailFailed>
+	<RAV_Cloud_Author>作者</RAV_Cloud_Author>
+	<RAV_Cloud_Provider>供应商</RAV_Cloud_Provider>
+	<RAV_Cloud_Model>模型</RAV_Cloud_Model>
+	<RAV_Cloud_Style>风格</RAV_Cloud_Style>
+	<RAV_Cloud_Mode>模式</RAV_Cloud_Mode>
+	<RAV_Cloud_Mode_T2I>文生图</RAV_Cloud_Mode_T2I>
+	<RAV_Cloud_Mode_I2I>图生图</RAV_Cloud_Mode_I2I>
+	<RAV_Cloud_Strength>图生图强度</RAV_Cloud_Strength>
+	<RAV_Cloud_Race>种族</RAV_Cloud_Race>
+	<RAV_Cloud_Gender>性别</RAV_Cloud_Gender>
+	<RAV_Cloud_Tags>标签</RAV_Cloud_Tags>
+	<RAV_Cloud_StatsLabel>互动</RAV_Cloud_StatsLabel>
+	<RAV_Cloud_Prompt>提示词</RAV_Cloud_Prompt>
+	<RAV_Cloud_Source>来源说明</RAV_Cloud_Source>
+	<RAV_Cloud_Like>点赞</RAV_Cloud_Like>
+	<RAV_Cloud_Unlike>取消赞</RAV_Cloud_Unlike>
+	<RAV_Cloud_CopyPrompt>复制提示词</RAV_Cloud_CopyPrompt>
+	<RAV_Cloud_Copied>提示词已复制到剪贴板。</RAV_Cloud_Copied>
+	<RAV_Cloud_ApplyPrompt>套用提示词</RAV_Cloud_ApplyPrompt>
+	<RAV_Cloud_SavePreview>保存预览到画廊</RAV_Cloud_SavePreview>
+	<RAV_Cloud_Report>举报</RAV_Cloud_Report>
+	<RAV_Cloud_Close>关闭</RAV_Cloud_Close>
+	<RAV_Cloud_NeedPawn>请先选中一个角色。</RAV_Cloud_NeedPawn>
+	<RAV_Cloud_SaveFailed>保存失败。</RAV_Cloud_SaveFailed>
+	<RAV_Cloud_SaveDone>预览已保存到画廊。</RAV_Cloud_SaveDone>
+	<RAV_Cloud_ReportDone>已提交举报，感谢反馈。</RAV_Cloud_ReportDone>
+	<RAV_Cloud_Report_NSFW>色情或不适宜内容</RAV_Cloud_Report_NSFW>
+	<RAV_Cloud_Report_Gore>血腥暴力</RAV_Cloud_Report_Gore>
+	<RAV_Cloud_Report_Copyright>侵权或未授权转载</RAV_Cloud_Report_Copyright>
+	<RAV_Cloud_Report_Spam>垃圾或重复内容</RAV_Cloud_Report_Spam>
+	<RAV_Cloud_Report_Other>其他</RAV_Cloud_Report_Other>
+
+	<RAV_Cloud_Upload_Title>上传到云库</RAV_Cloud_Upload_Title>
+	<RAV_Cloud_Upload_NoTexture>无法读取本地图片。</RAV_Cloud_Upload_NoTexture>
+	<RAV_Cloud_Upload_LocalMeta>本地生成信息</RAV_Cloud_Upload_LocalMeta>
+	<RAV_Cloud_Upload_MetaMissing>这张立绘没有记录生成信息，仍可上传，但模型与风格会留空。</RAV_Cloud_Upload_MetaMissing>
+	<RAV_Cloud_Upload_TitleLabel>标题</RAV_Cloud_Upload_TitleLabel>
+	<RAV_Cloud_Upload_TitleHint>选填，留空显示“未命名”。</RAV_Cloud_Upload_TitleHint>
+	<RAV_Cloud_Upload_AuthorLabel>昵称</RAV_Cloud_Upload_AuthorLabel>
+	<RAV_Cloud_Upload_AuthorHint>默认使用 Steam 昵称，可以修改。</RAV_Cloud_Upload_AuthorHint>
+	<RAV_Cloud_Upload_TagsLabel>标签</RAV_Cloud_Upload_TagsLabel>
+	<RAV_Cloud_Upload_TagsHint>选填，最多 3 个，用逗号分隔。</RAV_Cloud_Upload_TagsHint>
+	<RAV_Cloud_Upload_PromptHint>必填。可以直接使用本地立绘记录里的提示词，也可以自己整理。</RAV_Cloud_Upload_PromptHint>
+	<RAV_Cloud_Upload_Original>这是我的原创作品</RAV_Cloud_Upload_Original>
+	<RAV_Cloud_Upload_RepostHint>取消勾选表示转载，必须在下方填写来源。</RAV_Cloud_Upload_RepostHint>
+	<RAV_Cloud_Upload_Note>说明</RAV_Cloud_Upload_Note>
+	<RAV_Cloud_Upload_NoteOptional>选填。例如：来自贴吧xx的内容、来自xx模组xx角色</RAV_Cloud_Upload_NoteOptional>
+	<RAV_Cloud_Upload_NoteRequired>转载必填。例如：来自贴吧xx的内容、来自xx模组xx角色</RAV_Cloud_Upload_NoteRequired>
+	<RAV_Cloud_Upload_Consent>我确认拥有分享权，并同意云端库展示、分发这份提示词与预览图。</RAV_Cloud_Upload_Consent>
+	<RAV_Cloud_Upload_Running>上传中...</RAV_Cloud_Upload_Running>
+	<RAV_Cloud_Upload_Button>上传</RAV_Cloud_Upload_Button>
+	<RAV_Cloud_Upload_EncodeFailed>图片编码失败：{0}</RAV_Cloud_Upload_EncodeFailed>
+	<RAV_Cloud_Upload_OK>上传成功，索引更新后即可在云库看到。</RAV_Cloud_Upload_OK>
+	<RAV_Cloud_Upload_Failed>上传失败：{0}</RAV_Cloud_Upload_Failed>
+	<RAV_Cloud_UploadEntry>上传到云库</RAV_Cloud_UploadEntry>
+
+	<RAV_Cloud_Error_Unknown>未知错误：{0}</RAV_Cloud_Error_Unknown>
+	<RAV_Cloud_Error_Http>网络请求失败（HTTP {0}）</RAV_Cloud_Error_Http>
+	<RAV_Cloud_Error_banned>你的账号已被禁止上传。</RAV_Cloud_Error_banned>
+	<RAV_Cloud_Error_daily_quota>今日上传次数已用完。</RAV_Cloud_Error_daily_quota>
+	<RAV_Cloud_Error_total_quota>个人上传总量已满。</RAV_Cloud_Error_total_quota>
+	<RAV_Cloud_Error_global_quota>今日全库上传量已满，请明天再来。</RAV_Cloud_Error_global_quota>
+	<RAV_Cloud_Error_library_full>云端库已满，暂停上传。</RAV_Cloud_Error_library_full>
+	<RAV_Cloud_Error_duplicate>你上传过相同的提示词与模型。</RAV_Cloud_Error_duplicate>
+	<RAV_Cloud_Error_note_required_for_repost>转载必须填写来源说明。</RAV_Cloud_Error_note_required_for_repost>
+	<RAV_Cloud_Error_image_required>缺少图片数据。</RAV_Cloud_Error_image_required>
+	<RAV_Cloud_Error_not_jpeg>图片格式不正确。</RAV_Cloud_Error_not_jpeg>
+	<RAV_Cloud_Error_thumb_too_large>缩略图过大。</RAV_Cloud_Error_thumb_too_large>
+	<RAV_Cloud_Error_preview_too_large>预览图过大。</RAV_Cloud_Error_preview_too_large>
+	<RAV_Cloud_Error_prompt_required>提示词不能为空。</RAV_Cloud_Error_prompt_required>
+	<RAV_Cloud_Error_server_misconfigured>云端服务未正确配置，请稍后再试。</RAV_Cloud_Error_server_misconfigured>
+	<RAV_Cloud_Error_storage_error>云端存储写入失败，请稍后再试。</RAV_Cloud_Error_storage_error>
+	<RAV_Cloud_Error_db_error>云端数据库异常，请稍后再试。</RAV_Cloud_Error_db_error>
+	<RAV_Cloud_Error_bad_steam_id>身份校验失败。</RAV_Cloud_Error_bad_steam_id>
+	<RAV_Cloud_Error_not_found_or_hidden>条目不存在或已下架。</RAV_Cloud_Error_not_found_or_hidden>
+	<RAV_Cloud_Error_bad_action>无效操作。</RAV_Cloud_Error_bad_action>
+	<RAV_Cloud_Error_bad_reason>无效举报原因。</RAV_Cloud_Error_bad_reason>
+	<RAV_Cloud_Error_invalid_json>请求格式错误。</RAV_Cloud_Error_invalid_json>
+	<RAV_Cloud_Error_method_not_allowed>请求方式错误。</RAV_Cloud_Error_method_not_allowed>
+	<RAV_Cloud_Error_not_configured>云端库尚未配置。</RAV_Cloud_Error_not_configured>
+	<RAV_Cloud_Error_no_mirror>没有可用的镜像线路。</RAV_Cloud_Error_no_mirror>
+	<RAV_Cloud_Error_texture_too_small>图片尺寸过小。</RAV_Cloud_Error_texture_too_small>
+	<RAV_Cloud_Error_encode_failed>图片编码失败。</RAV_Cloud_Error_encode_failed>
+	<RAV_Cloud_Error_index_parse_failed>索引解析失败。</RAV_Cloud_Error_index_parse_failed>
+	<RAV_Cloud_Error_bad_response>云端返回格式异常。</RAV_Cloud_Error_bad_response>
+
+	<RAV_Check_ShowCloudTab>显示云库标签</RAV_Check_ShowCloudTab>
+
+</LanguageData>

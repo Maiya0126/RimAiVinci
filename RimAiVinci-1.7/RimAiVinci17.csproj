@@ -31,5 +31,9 @@
       <HintPath>D:\Visual Studio Code ALL\RimWorldRefs-1.7\0Harmony.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="com.rlabrecque.steamworks.net">
+      <HintPath>D:\Games\steamapps\common\RimWorld\com.rlabrecque.steamworks.net.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
 </Project>

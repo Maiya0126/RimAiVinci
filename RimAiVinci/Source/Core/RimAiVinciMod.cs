@@ -310,6 +310,12 @@ namespace RimAiVinci
                     if (def != null) def.buttonVisible = settings.showBottomTab;
                 }
 
+                listing.CheckboxLabeled("RAV_Check_ShowCloudTab".Translate(), ref settings.showCloudTab);
+                if (!CloudConfig.IsReady)
+                {
+                    listing.Label("<color=grey>" + "RAV_Cloud_NotConfigured".Translate() + "</color>");
+                }
+
                 listing.CheckboxLabeled("RAV_Check_AutoMemorial".Translate(), ref settings.autoCaptureMemorial);
                 listing.Label("<color=grey>" + "RAV_Desc_AutoMemorial".Translate() + "</color>");
             }

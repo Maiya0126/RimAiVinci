@@ -24,6 +24,12 @@ namespace RimAiVinci
         private ArtStyle lastStyle = ArtStyle.Standard;
         private PortraitState? targetState = null;
 
+        private string lastProvider = "";
+        private string lastModel = "";
+        private string lastStyleKey = "";
+        private int lastMode = 0;
+        private float lastStrength = 0f;
+
         private Vector2 scrollPosRight = Vector2.zero;
         private Rot4 currentRotation = Rot4.South;
 
@@ -45,6 +51,30 @@ namespace RimAiVinci
             // 状态描述词预填到额外细节，玩家可直接编辑（如自定义受伤位置）
             string fragment = PortraitStateHelper.GetStatePromptFragment(state);
             if (!string.IsNullOrEmpty(fragment)) options.extraPrompt = fragment;
+            this.doCloseButton = false;
+            this.doCloseX = true;
+            this.draggable = true;
+            this.resizeable = false;
+        }
+
+        // 从云端套用提示词：把整段提示词当作自定义主提示词，不叠加当前小人的种族/服装等碎片
+        public Window_ArtCreator(Pawn p, string presetPrompt)
+        {
+            this.targetPawn = p;
+            this.options.style = ArtStyle.Custom;
+            this.options.extraPrompt = presetPrompt ?? "";
+            this.options.readAge = false;
+            this.options.readRace = false;
+            this.options.readApparel = false;
+            this.options.readHair = false;
+            this.options.readTraits = false;
+            this.options.readBackground = false;
+            this.options.readHealth = false;
+            this.options.readQuality = false;
+            this.options.readSkinColor = false;
+            this.options.readBodyType = false;
+            this.options.readRimTalkPersona = false;
+            this.lastStyle = ArtStyle.Custom;
             this.doCloseButton = false;
             this.doCloseX = true;
             this.draggable = true;
@@ -686,6 +716,7 @@ namespace RimAiVinci
 
             // 按渠道适配提示词语法模式 + 设置种族负面词上下文
             int providerIdx = RimAiVinciMod.settings.providerIndex;
+            CaptureGenerationMeta(free, player2, providerIdx);
             options.naturalLanguageMode = PromptSyntaxHelper.NeedsNaturalLanguage(providerIdx, player2);
             PromptContext.Begin(targetPawn);
 
@@ -765,8 +796,48 @@ namespace RimAiVinci
             }
         }
 
-        private void SetReferenceImage(Texture2D t) { if (referenceTexture != null && referenceTexture != t) UnityEngine.Object.Destroy(referenceTexture); referenceTexture = t; }
-        private Texture2D AdjustRenderTextureToTexture2D(RenderTexture r) { RenderTexture currentActive = RenderTexture.active; RenderTexture.active = r; Texture2D tex = new Texture2D(r.width, r.height, TextureFormat.ARGB32, false); tex.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); tex.Apply(); RenderTexture.active = currentActive; return tex; }
+        private void CaptureGenerationMeta(bool free, bool player2, int providerIdx)
+        {
+            lastMode = currentMode == GenerationMode.ImageToImage ? 1 : 0;
+            lastStrength = RimAiVinciMod.settings != null ? RimAiVinciMod.settings.i2iStrength : 0f;
+            lastStyleKey = options.style.ToString();
+
+            if (player2)
+            {
+                lastProvider = "Player2";
+                lastModel = "player2";
+                return;
+            }
+
+            if (free)
+            {
+                if (currentMode == GenerationMode.ImageToImage && PollinationsClient.HasUserKey)
+                {
+                    lastProvider = "SiliconFlow";
+                    lastModel = RimAiVinciMod.settings.modelNameI2I;
+                }
+                else
+                {
+                    lastProvider = "Pollinations";
+                    lastModel = "flux";
+                }
+                return;
+            }
+
+            lastProvider = providerIdx >= 0 && providerIdx < ApiProviders.Count ? ApiProviders.Names[providerIdx] : "Custom";
+            if (providerIdx == ApiProviders.ComfyUI || providerIdx == ApiProviders.SDWebUI)
+            {
+                lastModel = RimAiVinciMod.settings.modelName;
+            }
+            else
+            {
+                lastModel = currentMode == GenerationMode.ImageToImage
+                    ? RimAiVinciMod.settings.modelNameI2I
+                    : RimAiVinciMod.settings.modelName;
+            }
+        }
+
+        private void SetReferenceImage(Texture2D t) { if (referenceTexture != null && referenceTexture != t) UnityEngine.Object.Destroy(referenceTexture); referenceTexture = t; }        private Texture2D AdjustRenderTextureToTexture2D(RenderTexture r) { RenderTexture currentActive = RenderTexture.active; RenderTexture.active = r; Texture2D tex = new Texture2D(r.width, r.height, TextureFormat.ARGB32, false); tex.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); tex.Apply(); RenderTexture.active = currentActive; return tex; }
 
         // 抓取指定朝向的游戏内小人视图（透明背景）
         private Texture2D CapturePawnView(Rot4 rotation, int size)
@@ -907,7 +978,12 @@ namespace RimAiVinci
                     timestamp = System.DateTime.Now.Ticks,
                     authorName = targetPawn.Name != null ? targetPawn.Name.ToStringShort : targetPawn.def.label,
                     pawnType = PawnPortraitTypeHelper.GetPawnType(targetPawn),
-                    isMemorial = IsDeadPawn
+                    isMemorial = IsDeadPawn,
+                    provider = generatedTexture != null ? lastProvider : "",
+                    model = generatedTexture != null ? lastModel : "",
+                    style = !string.IsNullOrEmpty(lastStyleKey) ? lastStyleKey : options.style.ToString(),
+                    mode = generatedTexture != null ? lastMode : 0,
+                    i2iStrength = generatedTexture != null ? lastStrength : 0f
                 };
                 ArtDataStore store = Find.World.GetComponent<ArtDataStore>();
                 store.AddArt(newData);

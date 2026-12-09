@@ -167,6 +167,15 @@ namespace RimAiVinci
         public PawnPortraitType pawnType = PawnPortraitType.Human;
         public bool isMemorial;
 
+        // 云端库需要的生成信息（老存档没有这些字段，读取时会用默认值）
+        public string provider = "";
+        public string model = "";
+        public string style = "";
+        public int mode = 0;
+        public float i2iStrength = 0f;
+        public string negative = "";
+        public int seed = 0;
+
         public ArtData() { }
 
         public ArtData(string artId, string pId, string path, string pText, string pName)
@@ -191,6 +200,13 @@ namespace RimAiVinci
             Scribe_Values.Look(ref title, "title", "Untitled");
             Scribe_Values.Look(ref pawnType, "pawnType", PawnPortraitType.Human);
             Scribe_Values.Look(ref isMemorial, "isMemorial", false);
+            Scribe_Values.Look(ref provider, "ravProvider", "");
+            Scribe_Values.Look(ref model, "ravModel", "");
+            Scribe_Values.Look(ref style, "ravStyle", "");
+            Scribe_Values.Look(ref mode, "ravMode", 0);
+            Scribe_Values.Look(ref i2iStrength, "ravStrength", 0f);
+            Scribe_Values.Look(ref negative, "ravNegative", "");
+            Scribe_Values.Look(ref seed, "ravSeed", 0);
         }
     }
 }

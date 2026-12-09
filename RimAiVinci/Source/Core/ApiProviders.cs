@@ -26,6 +26,19 @@ namespace RimAiVinci
             "RAV_Provider_Custom"
         };
 
+        public static readonly string[] Names = new string[Count]
+        {
+            "SiliconFlow",
+            "Pollinations",
+            "OpenAI",
+            "ZhipuAI",
+            "TogetherAI",
+            "FireworksAI",
+            "ComfyUI",
+            "SDWebUI",
+            "Custom"
+        };
+
         public static readonly string[] DefaultUrls = new string[Count]
         {
             "https://api.siliconflow.cn/v1/images/generations",

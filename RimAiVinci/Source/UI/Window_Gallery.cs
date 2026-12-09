@@ -377,7 +377,7 @@ namespace RimAiVinci
             if (tex != null)
             {
                 GUI.DrawTexture(imgRect, tex, ScaleMode.ScaleToFit);
-                if (Widgets.ButtonInvisible(imgRect)) Find.WindowStack.Add(new Dialog_ShowImage(tex));
+                if (Widgets.ButtonInvisible(imgRect)) Find.WindowStack.Add(new Dialog_ShowImage(tex, art, selectedPawn));
             }
             else Widgets.Label(imgRect, "RAV_Gallery_FileLost".Translate());
 

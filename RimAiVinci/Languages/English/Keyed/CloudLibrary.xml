@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+	<RAV_Cloud_Title>Cloud Library</RAV_Cloud_Title>
+	<RAV_Cloud_Refresh>Refresh</RAV_Cloud_Refresh>
+	<RAV_Cloud_Loading>Loading cloud library...</RAV_Cloud_Loading>
+	<RAV_Cloud_NotConfigured>The cloud library is not configured.</RAV_Cloud_NotConfigured>
+	<RAV_Cloud_ConfigHint>Place cloud-config.json in the mod folder and fill in your Supabase endpoint to enable the cloud library.</RAV_Cloud_ConfigHint>
+	<RAV_Cloud_LoadFailed>Failed to load cloud library: {0}</RAV_Cloud_LoadFailed>
+	<RAV_Cloud_Status>Mirror: {0} | Latency: {1} | {2} entries</RAV_Cloud_Status>
+	<RAV_Cloud_Search>Search</RAV_Cloud_Search>
+	<RAV_Cloud_Filter>Source</RAV_Cloud_Filter>
+	<RAV_Cloud_Filter_All>All</RAV_Cloud_Filter_All>
+	<RAV_Cloud_Filter_Original>Original only</RAV_Cloud_Filter_Original>
+	<RAV_Cloud_Filter_Repost>Reposts only</RAV_Cloud_Filter_Repost>
+	<RAV_Cloud_Type>Type</RAV_Cloud_Type>
+	<RAV_Cloud_Type_All>All</RAV_Cloud_Type_All>
+	<RAV_Cloud_Type_Human>Humanlike</RAV_Cloud_Type_Human>
+	<RAV_Cloud_Type_Animal>Animal</RAV_Cloud_Type_Animal>
+	<RAV_Cloud_Type_Mechanoid>Mechanoid</RAV_Cloud_Type_Mechanoid>
+	<RAV_Cloud_PromptFirstHint>This library focuses on prompts and styles; images are previews only.</RAV_Cloud_PromptFirstHint>
+	<RAV_Cloud_NoMatch>No entries match the current filters.</RAV_Cloud_NoMatch>
+	<RAV_Cloud_Empty>The cloud library is empty. Upload the first portrait from the gallery.</RAV_Cloud_Empty>
+	<RAV_Cloud_Untitled>Untitled</RAV_Cloud_Untitled>
+	<RAV_Cloud_RepostShort>Repost</RAV_Cloud_RepostShort>
+	<RAV_Cloud_RepostBadge>[Repost]</RAV_Cloud_RepostBadge>
+	<RAV_Cloud_Stats>Likes {0} / Downloads {1}</RAV_Cloud_Stats>
+	<RAV_Cloud_Prev>Previous</RAV_Cloud_Prev>
+	<RAV_Cloud_Next>Next</RAV_Cloud_Next>
+	<RAV_Cloud_Page>Page {0} / {1}, {2} entries</RAV_Cloud_Page>
+
+	<RAV_Cloud_DetailFailed>Failed to load entry details.</RAV_Cloud_DetailFailed>
+	<RAV_Cloud_Author>Author</RAV_Cloud_Author>
+	<RAV_Cloud_Provider>Provider</RAV_Cloud_Provider>
+	<RAV_Cloud_Model>Model</RAV_Cloud_Model>
+	<RAV_Cloud_Style>Style</RAV_Cloud_Style>
+	<RAV_Cloud_Mode>Mode</RAV_Cloud_Mode>
+	<RAV_Cloud_Mode_T2I>Text to image</RAV_Cloud_Mode_T2I>
+	<RAV_Cloud_Mode_I2I>Image to image</RAV_Cloud_Mode_I2I>
+	<RAV_Cloud_Strength>Img2img strength</RAV_Cloud_Strength>
+	<RAV_Cloud_Race>Race</RAV_Cloud_Race>
+	<RAV_Cloud_Gender>Gender</RAV_Cloud_Gender>
+	<RAV_Cloud_Tags>Tags</RAV_Cloud_Tags>
+	<RAV_Cloud_StatsLabel>Activity</RAV_Cloud_StatsLabel>
+	<RAV_Cloud_Prompt>Prompt</RAV_Cloud_Prompt>
+	<RAV_Cloud_Source>Source</RAV_Cloud_Source>
+	<RAV_Cloud_Like>Like</RAV_Cloud_Like>
+	<RAV_Cloud_Unlike>Unlike</RAV_Cloud_Unlike>
+	<RAV_Cloud_CopyPrompt>Copy prompt</RAV_Cloud_CopyPrompt>
+	<RAV_Cloud_Copied>Prompt copied to clipboard.</RAV_Cloud_Copied>
+	<RAV_Cloud_ApplyPrompt>Use prompt</RAV_Cloud_ApplyPrompt>
+	<RAV_Cloud_SavePreview>Save preview to gallery</RAV_Cloud_SavePreview>
+	<RAV_Cloud_Report>Report</RAV_Cloud_Report>
+	<RAV_Cloud_Close>Close</RAV_Cloud_Close>
+	<RAV_Cloud_NeedPawn>Select a pawn first.</RAV_Cloud_NeedPawn>
+	<RAV_Cloud_SaveFailed>Failed to save.</RAV_Cloud_SaveFailed>
+	<RAV_Cloud_SaveDone>Preview saved to the gallery.</RAV_Cloud_SaveDone>
+	<RAV_Cloud_ReportDone>Report submitted. Thank you.</RAV_Cloud_ReportDone>
+	<RAV_Cloud_Report_NSFW>Sexual or inappropriate content</RAV_Cloud_Report_NSFW>
+	<RAV_Cloud_Report_Gore>Gore or violence</RAV_Cloud_Report_Gore>
+	<RAV_Cloud_Report_Copyright>Copyright or unauthorized repost</RAV_Cloud_Report_Copyright>
+	<RAV_Cloud_Report_Spam>Spam or duplicate content</RAV_Cloud_Report_Spam>
+	<RAV_Cloud_Report_Other>Other</RAV_Cloud_Report_Other>
+
+	<RAV_Cloud_Upload_Title>Upload to Cloud Library</RAV_Cloud_Upload_Title>
+	<RAV_Cloud_Upload_NoTexture>Failed to read the local image.</RAV_Cloud_Upload_NoTexture>
+	<RAV_Cloud_Upload_LocalMeta>Local generation info</RAV_Cloud_Upload_LocalMeta>
+	<RAV_Cloud_Upload_MetaMissing>This portrait has no generation info. You can still upload it, but model and style will be empty.</RAV_Cloud_Upload_MetaMissing>
+	<RAV_Cloud_Upload_TitleLabel>Title</RAV_Cloud_Upload_TitleLabel>
+	<RAV_Cloud_Upload_TitleHint>Optional. Leave empty to show "Untitled".</RAV_Cloud_Upload_TitleHint>
+	<RAV_Cloud_Upload_AuthorLabel>Nickname</RAV_Cloud_Upload_AuthorLabel>
+	<RAV_Cloud_Upload_AuthorHint>Defaults to your Steam nickname. You can change it.</RAV_Cloud_Upload_AuthorHint>
+	<RAV_Cloud_Upload_TagsLabel>Tags</RAV_Cloud_Upload_TagsLabel>
+	<RAV_Cloud_Upload_TagsHint>Optional. Up to 3, separated by commas.</RAV_Cloud_Upload_TagsHint>
+	<RAV_Cloud_Upload_PromptHint>Required. You can use the prompt stored with the local portrait, or write your own.</RAV_Cloud_Upload_PromptHint>
+	<RAV_Cloud_Upload_Original>This is my original work</RAV_Cloud_Upload_Original>
+	<RAV_Cloud_Upload_RepostHint>Unchecking means repost. You must fill in the source below.</RAV_Cloud_Upload_RepostHint>
+	<RAV_Cloud_Upload_Note>Note</RAV_Cloud_Upload_Note>
+	<RAV_Cloud_Upload_NoteOptional>Optional. e.g. from a Tieba post, or a character from a mod</RAV_Cloud_Upload_NoteOptional>
+	<RAV_Cloud_Upload_NoteRequired>Required for reposts. e.g. from a Tieba post, or a character from a mod</RAV_Cloud_Upload_NoteRequired>
+	<RAV_Cloud_Upload_Consent>I confirm I have the right to share this, and agree to let the cloud library display and distribute this prompt and preview.</RAV_Cloud_Upload_Consent>
+	<RAV_Cloud_Upload_Running>Uploading...</RAV_Cloud_Upload_Running>
+	<RAV_Cloud_Upload_Button>Upload</RAV_Cloud_Upload_Button>
+	<RAV_Cloud_Upload_EncodeFailed>Image encoding failed: {0}</RAV_Cloud_Upload_EncodeFailed>
+	<RAV_Cloud_Upload_OK>Upload succeeded. It will appear after the index refreshes.</RAV_Cloud_Upload_OK>
+	<RAV_Cloud_Upload_Failed>Upload failed: {0}</RAV_Cloud_Upload_Failed>
+	<RAV_Cloud_UploadEntry>Upload to Cloud Library</RAV_Cloud_UploadEntry>
+
+	<RAV_Cloud_Error_Unknown>Unknown error: {0}</RAV_Cloud_Error_Unknown>
+	<RAV_Cloud_Error_Http>Network request failed (HTTP {0})</RAV_Cloud_Error_Http>
+	<RAV_Cloud_Error_banned>Your account is banned from uploading.</RAV_Cloud_Error_banned>
+	<RAV_Cloud_Error_daily_quota>Daily upload limit reached.</RAV_Cloud_Error_daily_quota>
+	<RAV_Cloud_Error_total_quota>Personal upload limit reached.</RAV_Cloud_Error_total_quota>
+	<RAV_Cloud_Error_global_quota>Global daily upload limit reached. Try again tomorrow.</RAV_Cloud_Error_global_quota>
+	<RAV_Cloud_Error_library_full>The cloud library is full. Uploads are paused.</RAV_Cloud_Error_library_full>
+	<RAV_Cloud_Error_duplicate>You already uploaded this prompt with the same model.</RAV_Cloud_Error_duplicate>
+	<RAV_Cloud_Error_note_required_for_repost>Reposts must include a source note.</RAV_Cloud_Error_note_required_for_repost>
+	<RAV_Cloud_Error_image_required>Missing image data.</RAV_Cloud_Error_image_required>
+	<RAV_Cloud_Error_not_jpeg>Invalid image format.</RAV_Cloud_Error_not_jpeg>
+	<RAV_Cloud_Error_thumb_too_large>Thumbnail is too large.</RAV_Cloud_Error_thumb_too_large>
+	<RAV_Cloud_Error_preview_too_large>Preview is too large.</RAV_Cloud_Error_preview_too_large>
+	<RAV_Cloud_Error_prompt_required>Prompt cannot be empty.</RAV_Cloud_Error_prompt_required>
+	<RAV_Cloud_Error_server_misconfigured>Cloud service is misconfigured. Try again later.</RAV_Cloud_Error_server_misconfigured>
+	<RAV_Cloud_Error_storage_error>Cloud storage write failed. Try again later.</RAV_Cloud_Error_storage_error>
+	<RAV_Cloud_Error_db_error>Cloud database error. Try again later.</RAV_Cloud_Error_db_error>
+	<RAV_Cloud_Error_bad_steam_id>Identity check failed.</RAV_Cloud_Error_bad_steam_id>
+	<RAV_Cloud_Error_not_found_or_hidden>Entry not found or hidden.</RAV_Cloud_Error_not_found_or_hidden>
+	<RAV_Cloud_Error_bad_action>Invalid action.</RAV_Cloud_Error_bad_action>
+	<RAV_Cloud_Error_bad_reason>Invalid report reason.</RAV_Cloud_Error_bad_reason>
+	<RAV_Cloud_Error_invalid_json>Malformed request.</RAV_Cloud_Error_invalid_json>
+	<RAV_Cloud_Error_method_not_allowed>Method not allowed.</RAV_Cloud_Error_method_not_allowed>
+	<RAV_Cloud_Error_not_configured>Cloud library is not configured.</RAV_Cloud_Error_not_configured>
+	<RAV_Cloud_Error_no_mirror>No mirror is reachable.</RAV_Cloud_Error_no_mirror>
+	<RAV_Cloud_Error_texture_too_small>Image is too small.</RAV_Cloud_Error_texture_too_small>
+	<RAV_Cloud_Error_encode_failed>Image encoding failed.</RAV_Cloud_Error_encode_failed>
+	<RAV_Cloud_Error_index_parse_failed>Failed to parse the index.</RAV_Cloud_Error_index_parse_failed>
+	<RAV_Cloud_Error_bad_response>Unexpected cloud response.</RAV_Cloud_Error_bad_response>
+
+	<RAV_Check_ShowCloudTab>Show cloud library tab</RAV_Check_ShowCloudTab>
+
+</LanguageData>

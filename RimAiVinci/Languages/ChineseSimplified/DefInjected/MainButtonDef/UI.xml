@@ -3,5 +3,7 @@
 
 	<RAV_GalleryTab.label>智绘艺廊</RAV_GalleryTab.label>
 	<RAV_GalleryTab.description>左键：打开相册\n右键：打开设置</RAV_GalleryTab.description>
+	<RAV_CloudTab.label>云库</RAV_CloudTab.label>
+	<RAV_CloudTab.description>左键：浏览云端立绘与提示词库</RAV_CloudTab.description>
 
 </LanguageData>
