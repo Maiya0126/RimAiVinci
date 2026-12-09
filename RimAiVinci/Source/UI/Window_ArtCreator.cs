@@ -149,7 +149,7 @@ namespace RimAiVinci
             Rect btnModeTxt = new Rect(inRect.width - modeBtnWidth * 2 - 10, 6, modeBtnWidth, 26);
             Rect btnModeImg = new Rect(inRect.width - modeBtnWidth, 6, modeBtnWidth, 26);
 
-            if (RAVTheme.ButtonText(btnModeTxt, "RAV_Mode_Txt2Img".Translate(), currentMode == GenerationMode.TextToImage, true, GameFont.Tiny))
+            if (RAVTheme.Toggle(btnModeTxt, "RAV_Mode_Txt2Img".Translate(), currentMode == GenerationMode.TextToImage, GameFont.Tiny))
             {
                 if (currentMode != GenerationMode.TextToImage)
                 {
@@ -159,7 +159,7 @@ namespace RimAiVinci
                 }
             }
 
-            if (RAVTheme.ButtonText(btnModeImg, "RAV_Mode_Img2Img".Translate(), currentMode == GenerationMode.ImageToImage, true, GameFont.Tiny))
+            if (RAVTheme.Toggle(btnModeImg, "RAV_Mode_Img2Img".Translate(), currentMode == GenerationMode.ImageToImage, GameFont.Tiny))
             {
                 if (currentMode != GenerationMode.ImageToImage)
                 {
@@ -245,7 +245,7 @@ namespace RimAiVinci
 
             if (generatedTexture != null && !isGenerating)
             {
-                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, sw, 26), "RAV_ArtCreator_UseAsRef".Translate(), true, true, GameFont.Tiny))
+                if (RAVTheme.ButtonFilled(new Rect(rect.x + 10, y, sw, 26), "RAV_ArtCreator_UseAsRef".Translate(), RAVTheme.Accent, RAVTheme.Mat, GameFont.Tiny))
                 {
                     SetReferenceImage(generatedTexture);
                     generatedTexture = null;
@@ -315,7 +315,7 @@ namespace RimAiVinci
                 }
                 else
                 {
-                    if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_SetReference".Translate(), false, true, GameFont.Tiny))
+                    if (RAVTheme.ButtonFilled(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_SetReference".Translate(), RAVTheme.Accent, RAVTheme.Mat, GameFont.Tiny))
                     {
                         CaptureInGameReference();
                         generatedTexture = null;
@@ -387,7 +387,7 @@ namespace RimAiVinci
             if (currentMode == GenerationMode.ImageToImage)
             {
                 Rect csRow = listing.GetRect(26f);
-                if (Widgets.RadioButtonLabeled(csRow, "<b>" + "RAV_Style_CharacterSheet".Translate() + "</b>", options.style == ArtStyle.CharacterSheet))
+                if (RAVTheme.RadioLabeled(csRow, "<b>" + "RAV_Style_CharacterSheet".Translate() + "</b>", options.style == ArtStyle.CharacterSheet))
                     options.style = ArtStyle.CharacterSheet;
                 TooltipHandler.TipRegion(csRow, GetStyleTooltipKey(ArtStyle.CharacterSheet).Translate());
             }
@@ -397,8 +397,8 @@ namespace RimAiVinci
                 ? "<b>" + "RAV_ArtCreator_ConstraintCustom".Translate() + "</b>"
                 : "<b>" + "RAV_ArtCreator_Constraint".Translate() + "</b>";
             listing.Label(constraintLabel);
-            listing.CheckboxLabeled("RAV_Constraint_FullBody".Translate(), ref options.forceFullBody);
-            listing.CheckboxLabeled("RAV_Constraint_CinematicLighting".Translate(), ref options.useCinematicLighting);
+            RAVTheme.CheckboxLabeled(listing.GetRect(24f), "RAV_Constraint_FullBody".Translate(), ref options.forceFullBody);
+            RAVTheme.CheckboxLabeled(listing.GetRect(24f), "RAV_Constraint_CinematicLighting".Translate(), ref options.useCinematicLighting);
             listing.GapLine();
 
             Rect infoHeaderRow = listing.GetRect(24f);
@@ -418,8 +418,8 @@ namespace RimAiVinci
                 options.readRimTalkPersona = false;
             }
             Rect row1 = listing.GetRect(24);
-            Widgets.CheckboxLabeled(new Rect(row1.x, row1.y, row1.width / 2, 24), "RAV_Read_Race".Translate(), ref options.readRace);
-            Widgets.CheckboxLabeled(new Rect(row1.x + row1.width / 2, row1.y, row1.width / 2, 24), "RAV_Read_Age".Translate(), ref options.readAge);
+            RAVTheme.CheckboxLabeled(new Rect(row1.x, row1.y, row1.width / 2, 24), "RAV_Read_Race".Translate(), ref options.readRace);
+            RAVTheme.CheckboxLabeled(new Rect(row1.x + row1.width / 2, row1.y, row1.width / 2, 24), "RAV_Read_Age".Translate(), ref options.readAge);
             if (options.readRace && targetPawn.def != null && targetPawn.def.defName != "Human")
             {
                 bool hasCustom = CustomRacePromptStore.HasCustom(targetPawn);
@@ -444,23 +444,23 @@ namespace RimAiVinci
             }
 
             Rect row2 = listing.GetRect(24);
-            Widgets.CheckboxLabeled(new Rect(row2.x, row2.y, row2.width / 2, 24), "RAV_Read_Health".Translate(), ref options.readHealth);
-            Widgets.CheckboxLabeled(new Rect(row2.x + row2.width / 2, row2.y, row2.width / 2, 24), "RAV_Read_Apparel".Translate(), ref options.readApparel);
+            RAVTheme.CheckboxLabeled(new Rect(row2.x, row2.y, row2.width / 2, 24), "RAV_Read_Health".Translate(), ref options.readHealth);
+            RAVTheme.CheckboxLabeled(new Rect(row2.x + row2.width / 2, row2.y, row2.width / 2, 24), "RAV_Read_Apparel".Translate(), ref options.readApparel);
 
             Rect row3 = listing.GetRect(24);
-            if (options.readApparel) Widgets.CheckboxLabeled(new Rect(row3.x, row3.y, row3.width / 2, 24), "RAV_Read_Quality".Translate(), ref options.readQuality);
-            Widgets.CheckboxLabeled(new Rect(row3.x + row3.width / 2, row3.y, row3.width / 2, 24), "RAV_Read_Traits".Translate(), ref options.readTraits);
+            if (options.readApparel) RAVTheme.CheckboxLabeled(new Rect(row3.x, row3.y, row3.width / 2, 24), "RAV_Read_Quality".Translate(), ref options.readQuality);
+            RAVTheme.CheckboxLabeled(new Rect(row3.x + row3.width / 2, row3.y, row3.width / 2, 24), "RAV_Read_Traits".Translate(), ref options.readTraits);
 
             Rect row4 = listing.GetRect(24);
-            Widgets.CheckboxLabeled(new Rect(row4.x, row4.y, row4.width / 2, 24), "RAV_Read_Skin".Translate(), ref options.readSkinColor);
-            Widgets.CheckboxLabeled(new Rect(row4.x + row4.width / 2, row4.y, row4.width / 2, 24), "RAV_Read_Hair".Translate(), ref options.readHair);
+            RAVTheme.CheckboxLabeled(new Rect(row4.x, row4.y, row4.width / 2, 24), "RAV_Read_Skin".Translate(), ref options.readSkinColor);
+            RAVTheme.CheckboxLabeled(new Rect(row4.x + row4.width / 2, row4.y, row4.width / 2, 24), "RAV_Read_Hair".Translate(), ref options.readHair);
 
             listing.Gap(5);
             Rect row5 = listing.GetRect(24);
-            Widgets.CheckboxLabeled(new Rect(row5.x, row5.y, row5.width / 2, 24), "RAV_Read_Background".Translate(), ref options.readBackground);
+            RAVTheme.CheckboxLabeled(new Rect(row5.x, row5.y, row5.width / 2, 24), "RAV_Read_Background".Translate(), ref options.readBackground);
             if (RimTalkPersonaReader.IsRimTalkInstalled)
             {
-                Widgets.CheckboxLabeled(new Rect(row5.x + row5.width / 2, row5.y, row5.width / 2, 24), "RAV_Read_RimTalkPersona".Translate(), ref options.readRimTalkPersona);
+                RAVTheme.CheckboxLabeled(new Rect(row5.x + row5.width / 2, row5.y, row5.width / 2, 24), "RAV_Read_RimTalkPersona".Translate(), ref options.readRimTalkPersona);
             }
             if (options.readRimTalkPersona && RimTalkPersonaReader.IsRimTalkInstalled)
             {
@@ -509,9 +509,9 @@ namespace RimAiVinci
             float colW = (row.width - 14f) / 2f;
             Rect leftRect = new Rect(row.x, row.y, colW, 24f);
             Rect rightRect = new Rect(row.x + colW + 14f, row.y, colW, 24f);
-            if (Widgets.RadioButtonLabeled(leftRect, labelLeft, options.style == styleLeft)) options.style = styleLeft;
+            if (RAVTheme.RadioLabeled(leftRect, labelLeft, options.style == styleLeft)) options.style = styleLeft;
             TooltipHandler.TipRegion(leftRect, GetStyleTooltipKey(styleLeft).Translate());
-            if (Widgets.RadioButtonLabeled(rightRect, labelRight, options.style == styleRight)) options.style = styleRight;
+            if (RAVTheme.RadioLabeled(rightRect, labelRight, options.style == styleRight)) options.style = styleRight;
             TooltipHandler.TipRegion(rightRect, GetStyleTooltipKey(styleRight).Translate());
         }
 
@@ -578,11 +578,11 @@ namespace RimAiVinci
             {
                 if (currentMode == GenerationMode.ImageToImage && !PollinationsClient.HasUserKey)
                 {
-                    RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_FreeNoImg2Img".Translate(), false, false, GameFont.Tiny);
+                    RAVTheme.ButtonFilled(btnFree, "RAV_ArtCreator_FreeNoImg2Img".Translate(), RAVTheme.Positive, RAVTheme.Mat, GameFont.Tiny, false);
                 }
                 else if (PollinationsClient.HasUserKey)
                 {
-                    if (RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_PollinationsKey".Translate(), false, true, GameFont.Tiny)) StartGeneration(true, false);
+                    if (RAVTheme.ButtonFilled(btnFree, "RAV_ArtCreator_PollinationsKey".Translate(), RAVTheme.Positive, RAVTheme.Mat, GameFont.Tiny)) StartGeneration(true, false);
                 }
                 else
                 {
@@ -591,7 +591,7 @@ namespace RimAiVinci
                     {
                         RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_Cooldown".Translate(cooldown), false, false, GameFont.Tiny);
                     }
-                    else if (RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_FreeTrial".Translate(), false, true, GameFont.Tiny))
+                    else if (RAVTheme.ButtonFilled(btnFree, "RAV_ArtCreator_FreeTrial".Translate(), RAVTheme.Positive, RAVTheme.Mat, GameFont.Tiny))
                     {
                         StartGeneration(true, false);
                     }
@@ -606,7 +606,7 @@ namespace RimAiVinci
                     string p2ModeLabel = currentMode == GenerationMode.ImageToImage
                         ? "RAV_Player2_BtnImg2Img".Translate()
                         : "RAV_Player2_BtnTxt2Img".Translate();
-                    if (RAVTheme.ButtonText(btnP2, p2ModeLabel, false, true, GameFont.Tiny)) StartGeneration(false, true);
+                    if (RAVTheme.ButtonFilled(btnP2, p2ModeLabel, RAVTheme.InkSoft, RAVTheme.Mat, GameFont.Tiny)) StartGeneration(false, true);
                 }
 
                 int provIdx = RimAiVinciMod.settings.providerIndex;
@@ -614,15 +614,15 @@ namespace RimAiVinci
                 string currentModel = currentMode == GenerationMode.ImageToImage ? RimAiVinciMod.settings.modelNameI2I : RimAiVinciMod.settings.modelName;
                 if (string.IsNullOrEmpty(currentModel)) currentModel = ApiProviders.IsLocalProvider(provIdx) ? "Local" : "Flux";
                 if (currentModel.Length > 18) currentModel = currentModel.Substring(0, 16) + "..";
-                if (RAVTheme.ButtonText(btnPro, provLabel + "\n(" + currentModel + ")", true, true, GameFont.Tiny)) StartGeneration(false, false);
+                if (RAVTheme.ButtonFilled(btnPro, provLabel + "\n(" + currentModel + ")", RAVTheme.Accent, RAVTheme.Mat, GameFont.Tiny)) StartGeneration(false, false);
             }
 
             bool canSave = generatedTexture != null || (currentMode == GenerationMode.ImageToImage && referenceTexture != null);
             if (canSave && !isGenerating)
             {
                 Rect btnSave = new Rect(btnX - btnWidth - gap, bottomY, btnWidth, btnHeight);
-                if (hasSavedCurrent) RAVTheme.ButtonText(btnSave, "RAV_ArtCreator_Saved".Translate(), false, false, GameFont.Tiny);
-                else if (RAVTheme.ButtonText(btnSave, "RAV_ArtCreator_SaveToAlbum".Translate(), true, true, GameFont.Tiny)) SaveCurrentArt();
+                if (hasSavedCurrent) RAVTheme.ButtonFilled(btnSave, "RAV_ArtCreator_Saved".Translate(), RAVTheme.Positive, RAVTheme.Mat, GameFont.Tiny);
+                else if (RAVTheme.ButtonFilled(btnSave, "RAV_ArtCreator_SaveToAlbum".Translate(), RAVTheme.Accent, RAVTheme.Mat, GameFont.Tiny)) SaveCurrentArt();
             }
         }
 
@@ -841,7 +841,8 @@ namespace RimAiVinci
         {
             try
             {
-                RenderTexture rt = PortraitsCache.Get(targetPawn, new Vector2(size, size), rotation);
+                // supersample 与 UIScale 补偿会让返回纹理大于请求尺寸，三视图拼图必须拿到精确尺寸
+                RenderTexture rt = PortraitsCache.Get(targetPawn, new Vector2(size, size), rotation, default(Vector3), 1f, false, false);
                 if (rt == null) return null;
                 return AdjustRenderTextureToTexture2D(rt);
             }
@@ -864,12 +865,46 @@ namespace RimAiVinci
             return dst;
         }
 
+        // 按比例缩放并居中叠到白底画布上，源纹理尺寸与目标格不一致也不会写错位
+        private static void BlitFitOnWhite(Color32[] src, int srcW, int srcH, Color32[] dst, int dstW, int cellW, int cellH, int offsetX, int offsetY)
+        {
+            if (src == null || srcW <= 0 || srcH <= 0) return;
+
+            float scale = Mathf.Min((float)cellW / srcW, (float)cellH / srcH);
+            int drawW = Mathf.Min(cellW, Mathf.Max(1, Mathf.RoundToInt(srcW * scale)));
+            int drawH = Mathf.Min(cellH, Mathf.Max(1, Mathf.RoundToInt(srcH * scale)));
+            int padX = offsetX + (cellW - drawW) / 2;
+            int padY = offsetY + (cellH - drawH) / 2;
+
+            for (int y = 0; y < drawH; y++)
+            {
+                int srcY = Mathf.Clamp(Mathf.FloorToInt((y + 0.5f) / scale), 0, srcH - 1);
+                int rowDst = (padY + y) * dstW + padX;
+                int rowSrc = srcY * srcW;
+                for (int x = 0; x < drawW; x++)
+                {
+                    int srcX = Mathf.Clamp(Mathf.FloorToInt((x + 0.5f) / scale), 0, srcW - 1);
+                    Color32 c = src[rowSrc + srcX];
+                    float a = c.a / 255f;
+                    dst[rowDst + x] = new Color32(
+                        (byte)Mathf.RoundToInt(c.r * a + 255f * (1f - a)),
+                        (byte)Mathf.RoundToInt(c.g * a + 255f * (1f - a)),
+                        (byte)Mathf.RoundToInt(c.b * a + 255f * (1f - a)),
+                        255);
+                }
+            }
+        }
+
         private void ExportThreeViews()
         {
             if (targetPawn == null) return;
             const int cell = 1024;
             Rot4[] rotations = { Rot4.South, Rot4.East, Rot4.North };
-            Texture2D sheet = new Texture2D(cell * rotations.Length, cell, TextureFormat.ARGB32, false);
+            int totalWidth = cell * rotations.Length;
+
+            Color32[] canvas = new Color32[totalWidth * cell];
+            Color32 white = new Color32(255, 255, 255, 255);
+            for (int i = 0; i < canvas.Length; i++) canvas[i] = white;
 
             try
             {
@@ -877,20 +912,30 @@ namespace RimAiVinci
                 {
                     Texture2D view = CapturePawnView(rotations[i], cell);
                     if (view == null) continue;
-                    sheet.SetPixels32(i * cell, 0, cell, cell, FlattenOnWhite(view.GetPixels32()));
+                    BlitFitOnWhite(view.GetPixels32(), view.width, view.height, canvas, totalWidth, cell, cell, i * cell, 0);
                     UnityEngine.Object.Destroy(view);
                 }
-                sheet.Apply();
 
-                string path = ArtFileSystem.SaveExportTexture(sheet, targetPawn, "3views");
-                if (!string.IsNullOrEmpty(path))
-                    Messages.Message("RAV_Export_ThreeViewDone".Translate(path), MessageTypeDefOf.TaskCompletion, false);
-                else
-                    Messages.Message("RAV_Export_Failed".Translate(), MessageTypeDefOf.RejectInput, false);
+                Texture2D sheet = new Texture2D(totalWidth, cell, TextureFormat.ARGB32, false);
+                try
+                {
+                    sheet.SetPixels32(canvas);
+                    sheet.Apply(false, false);
+
+                    string path = ArtFileSystem.SaveExportTexture(sheet, targetPawn, "3views");
+                    if (!string.IsNullOrEmpty(path))
+                        Messages.Message("RAV_Export_ThreeViewDone".Translate(path), MessageTypeDefOf.TaskCompletion, false);
+                    else
+                        Messages.Message("RAV_Export_Failed".Translate(), MessageTypeDefOf.RejectInput, false);
+                }
+                finally
+                {
+                    UnityEngine.Object.Destroy(sheet);
+                }
             }
-            finally
+            catch
             {
-                UnityEngine.Object.Destroy(sheet);
+                Messages.Message("RAV_Export_Failed".Translate(), MessageTypeDefOf.RejectInput, false);
             }
         }
 

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
+using RimWorld;
 
 namespace RimAiVinci
 {
@@ -242,6 +244,85 @@ namespace RimAiVinci
             {
                 FillRound(new Rect(rect.x + 1f, rect.y + 1f, (rect.width - 2f) * progress, rect.height - 2f), InkSoft, 3f);
             }
+        }
+
+        // 语义按钮：赭红、墨绿等实底 + 纸白字，用于主要动作与状态
+        public static bool ButtonFilled(Rect rect, string label, Color background, Color foreground, GameFont font = GameFont.Small, bool enabled = true)
+        {
+            if (enabled)
+            {
+                Color bg = Mouse.IsOver(rect) ? Blend(background, Color.white, 0.12f) : background;
+                FillRound(rect, bg);
+                Label(rect, label, font, foreground, TextAnchor.MiddleCenter);
+            }
+            else
+            {
+                RoundOutline(rect, Line, Panel);
+                Label(rect, label, font, TextFaint, TextAnchor.MiddleCenter);
+            }
+            return enabled && Widgets.ButtonInvisible(rect);
+        }
+
+        // 选中态切换按钮：选中为赭红底纸字，未选为纸底墨字
+        public static bool Toggle(Rect rect, string label, bool selected, GameFont font = GameFont.Small)
+        {
+            if (selected) return ButtonFilled(rect, label, Accent, Mat, font);
+            return ButtonText(rect, label, false, true, font);
+        }
+
+        // 纸面单选：自绘圆点，选中赭红，避开原版硬编码白字白点
+        public static bool RadioLabeled(Rect rect, string label, bool chosen, GameFont font = GameFont.Small)
+        {
+            Rect circle = new Rect(rect.x, rect.y + (rect.height - 14f) * 0.5f, 14f, 14f);
+            if (chosen)
+            {
+                FillRound(circle, Accent, 7f);
+                FillRound(circle.ContractedBy(4f), Mat, 4f);
+            }
+            else
+            {
+                RoundOutline(circle, LineStrong, PanelAlt, 7f);
+            }
+            Label(new Rect(circle.xMax + 8f, rect.y, rect.width - 22f, rect.height), label, font, chosen ? Accent : Ink, TextAnchor.MiddleLeft);
+
+            if (Widgets.ButtonInvisible(rect))
+            {
+                if (!chosen) SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
+                return true;
+            }
+            return false;
+        }
+
+        // 纸面勾选框：勾为绿色，叉为红色
+        public static void CheckboxLabeled(Rect rect, string label, ref bool value, GameFont font = GameFont.Small)
+        {
+            Label(new Rect(rect.x, rect.y, rect.width - 26f, rect.height), label, font, Ink, TextAnchor.MiddleLeft);
+
+            Rect box = new Rect(rect.xMax - 20f, rect.y + (rect.height - 18f) * 0.5f, 18f, 18f);
+            RoundOutline(box, Mouse.IsOver(rect) ? LineStrong : Line, PanelAlt, 3f);
+
+            if (value)
+            {
+                Widgets.DrawLine(new Vector2(box.x + 3.5f, box.y + 9f), new Vector2(box.x + 7f, box.yMax - 4.5f), Positive, 1.1f);
+                Widgets.DrawLine(new Vector2(box.x + 7f, box.yMax - 4.5f), new Vector2(box.xMax - 3.5f, box.y + 4.5f), Positive, 1.1f);
+            }
+            else
+            {
+                Widgets.DrawLine(new Vector2(box.x + 5f, box.y + 5f), new Vector2(box.xMax - 5f, box.yMax - 5f), Danger, 0.9f);
+                Widgets.DrawLine(new Vector2(box.x + 5f, box.yMax - 5f), new Vector2(box.xMax - 5f, box.y + 5f), Danger, 0.9f);
+            }
+
+            if (Widgets.ButtonInvisible(rect))
+            {
+                value = !value;
+                if (value) SoundDefOf.Checkbox_TurnedOn.PlayOneShotOnCamera();
+                else SoundDefOf.Checkbox_TurnedOff.PlayOneShotOnCamera();
+            }
+        }
+
+        private static Color Blend(Color a, Color b, float t)
+        {
+            return new Color(Mathf.Lerp(a.r, b.r, t), Mathf.Lerp(a.g, b.g, t), Mathf.Lerp(a.b, b.b, t), a.a);
         }
 
         public static void Divider(Rect rect)
