@@ -116,6 +116,7 @@
     <Compile Include="Source\Cloud\CloudModels.cs" />
     <Compile Include="Source\Cloud\SteamIdentity.cs" />
     <Compile Include="Source\Cloud\CloudImageUtil.cs" />
+    <Compile Include="Source\Cloud\CloudUploadHistory.cs" />
     <Compile Include="Source\Cloud\CloudService.cs" />
     <Compile Include="Source\UI\Window_CloudLibrary.cs" />
     <Compile Include="Source\UI\Dialog_CloudEntry.cs" />

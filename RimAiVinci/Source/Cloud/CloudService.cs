@@ -427,16 +427,46 @@ namespace RimAiVinci
             });
         }
 
-        public static void Upload(CloudUploadRequest request, Action<bool, string> callback)
+        public static void Upload(CloudUploadRequest request, Action<bool, string, string> callback)
         {
             PostJson("/portrait-upload", JsonUtility.ToJson(request), 120, (json, error) =>
+            {
+                if (!string.IsNullOrEmpty(error))
+                {
+                    if (callback != null) callback(false, error, null);
+                    return;
+                }
+                CloudUploadResponse resp = SafeParse<CloudUploadResponse>(json);
+                if (resp == null)
+                {
+                    if (callback != null) callback(false, "bad_response", null);
+                    return;
+                }
+                if (!string.IsNullOrEmpty(resp.error))
+                {
+                    if (callback != null) callback(false, resp.error, null);
+                    return;
+                }
+                if (callback != null) callback(resp.ok, null, resp.id);
+            });
+        }
+
+        public static void Delete(string portraitId, Action<bool, string> callback)
+        {
+            CloudInteractRequest req = new CloudInteractRequest
+            {
+                steam_id64 = SteamIdentity.SteamId64,
+                portrait_id = portraitId,
+                action = "delete"
+            };
+            PostJson("/portrait-interact", JsonUtility.ToJson(req), 60, (json, error) =>
             {
                 if (!string.IsNullOrEmpty(error))
                 {
                     if (callback != null) callback(false, error);
                     return;
                 }
-                CloudUploadResponse resp = SafeParse<CloudUploadResponse>(json);
+                CloudSimpleResponse resp = SafeParse<CloudSimpleResponse>(json);
                 if (resp == null)
                 {
                     if (callback != null) callback(false, "bad_response");

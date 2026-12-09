@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "functions_base": "https://kkhfrgfjqgeqwsxfmuoq.supabase.co/functions/v1",
+  "mirror_owner": "Maiya0126",
+  "mirror_repo": "RimAiVinci-Portraits",
+  "mirror_branch": "main"
+}

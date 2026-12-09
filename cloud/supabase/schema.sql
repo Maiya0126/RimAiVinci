@@ -186,6 +186,14 @@ revoke all on public.whitelist from anon, authenticated;
 revoke execute on function public.rav_refresh_portrait_stats(uuid) from anon, authenticated;
 revoke execute on function public.rav_record_interaction(uuid, text, text) from anon, authenticated;
 
+grant all on public.portraits to service_role;
+grant all on public.portrait_interactions to service_role;
+grant all on public.portrait_reports to service_role;
+grant all on public.banned_users to service_role;
+grant all on public.whitelist to service_role;
+grant execute on function public.rav_refresh_portrait_stats(uuid) to service_role;
+grant execute on function public.rav_record_interaction(uuid, text, text) to service_role;
+
 -- Admin cheat sheet (run in SQL Editor):
 --   insert into public.whitelist(steam_id64, note) values ('7656119xxxxxxxxxx', 'author')
 --     on conflict (steam_id64) do nothing;

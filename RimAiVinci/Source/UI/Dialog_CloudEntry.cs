@@ -59,7 +59,9 @@ namespace RimAiVinci
 
             Text.Font = GameFont.Medium;
             string title = summary != null && !string.IsNullOrEmpty(summary.t) ? summary.t : "RAV_Cloud_Untitled".Translate().ToString();
-            Widgets.Label(new Rect(0, 0, inRect.width - 120, 32), title);
+            bool isOwn = summary != null && CloudUploadHistory.Has(summary.i);
+            float titleWidth = inRect.width - (isOwn ? 220f : 120f);
+            Widgets.Label(new Rect(0, 0, titleWidth, 32), title);
             Text.Font = GameFont.Small;
 
             if (summary != null && !summary.IsOriginal)
@@ -71,6 +73,14 @@ namespace RimAiVinci
                 Widgets.Label(badge, "RAV_Cloud_RepostBadge".Translate());
                 GUI.color = Color.white;
                 Text.Anchor = TextAnchor.UpperLeft;
+            }
+
+            if (isOwn)
+            {
+                if (Widgets.ButtonText(new Rect(inRect.width - 200, 4, 80, 24), "RAV_Cloud_Delete".Translate()))
+                {
+                    ConfirmDelete();
+                }
             }
 
             float top = 40f;
@@ -252,6 +262,31 @@ namespace RimAiVinci
             Find.WindowStack.Add(new Window_ArtCreator(pawn, detail.prompt));
             CloudService.Interact(summary.i, "apply", null);
             Close();
+        }
+
+        private void ConfirmDelete()
+        {
+            string title = summary != null && !string.IsNullOrEmpty(summary.t) ? summary.t : "RAV_Cloud_Untitled".Translate().ToString();
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                "RAV_Cloud_DeleteConfirm".Translate(title),
+                () => DoDelete(title),
+                true));
+        }
+
+        private void DoDelete(string title)
+        {
+            CloudService.Delete(summary.i, (ok, error) =>
+            {
+                if (!ok)
+                {
+                    Messages.Message(Window_CloudLibrary.CloudErrorText(error), MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                CloudUploadHistory.Remove(summary.i);
+                Messages.Message("RAV_Cloud_DeleteDone".Translate(), MessageTypeDefOf.TaskCompletion);
+                CloudService.RefreshIndex(null);
+                Close();
+            });
         }
 
         private void SavePreview()

@@ -51,6 +51,9 @@
 	<RAV_Cloud_ApplyPrompt>套用提示词</RAV_Cloud_ApplyPrompt>
 	<RAV_Cloud_SavePreview>保存预览到画廊</RAV_Cloud_SavePreview>
 	<RAV_Cloud_Report>举报</RAV_Cloud_Report>
+	<RAV_Cloud_Delete>删除</RAV_Cloud_Delete>
+	<RAV_Cloud_DeleteConfirm>确定要删除“{0}”吗？删除后会从云库下架并移除文件，无法撤销。</RAV_Cloud_DeleteConfirm>
+	<RAV_Cloud_DeleteDone>已删除，云库索引稍后刷新。</RAV_Cloud_DeleteDone>
 	<RAV_Cloud_Close>关闭</RAV_Cloud_Close>
 	<RAV_Cloud_NeedPawn>请先选中一个角色。</RAV_Cloud_NeedPawn>
 	<RAV_Cloud_SaveFailed>保存失败。</RAV_Cloud_SaveFailed>
@@ -89,6 +92,7 @@
 	<RAV_Cloud_Error_Unknown>未知错误：{0}</RAV_Cloud_Error_Unknown>
 	<RAV_Cloud_Error_Http>网络请求失败（HTTP {0}）</RAV_Cloud_Error_Http>
 	<RAV_Cloud_Error_banned>你的账号已被禁止上传。</RAV_Cloud_Error_banned>
+	<RAV_Cloud_Error_not_owner>只能删除自己上传的条目。</RAV_Cloud_Error_not_owner>
 	<RAV_Cloud_Error_daily_quota>今日上传次数已用完。</RAV_Cloud_Error_daily_quota>
 	<RAV_Cloud_Error_total_quota>个人上传总量已满。</RAV_Cloud_Error_total_quota>
 	<RAV_Cloud_Error_global_quota>今日全库上传量已满，请明天再来。</RAV_Cloud_Error_global_quota>

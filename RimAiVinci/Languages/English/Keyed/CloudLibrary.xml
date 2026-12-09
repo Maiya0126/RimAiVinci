@@ -51,6 +51,9 @@
 	<RAV_Cloud_ApplyPrompt>Use prompt</RAV_Cloud_ApplyPrompt>
 	<RAV_Cloud_SavePreview>Save preview to gallery</RAV_Cloud_SavePreview>
 	<RAV_Cloud_Report>Report</RAV_Cloud_Report>
+	<RAV_Cloud_Delete>Delete</RAV_Cloud_Delete>
+	<RAV_Cloud_DeleteConfirm>Delete {0}? It will be hidden from the cloud library and its files removed. This cannot be undone.</RAV_Cloud_DeleteConfirm>
+	<RAV_Cloud_DeleteDone>Deleted. The cloud index will refresh shortly.</RAV_Cloud_DeleteDone>
 	<RAV_Cloud_Close>Close</RAV_Cloud_Close>
 	<RAV_Cloud_NeedPawn>Select a pawn first.</RAV_Cloud_NeedPawn>
 	<RAV_Cloud_SaveFailed>Failed to save.</RAV_Cloud_SaveFailed>
@@ -89,6 +92,7 @@
 	<RAV_Cloud_Error_Unknown>Unknown error: {0}</RAV_Cloud_Error_Unknown>
 	<RAV_Cloud_Error_Http>Network request failed (HTTP {0})</RAV_Cloud_Error_Http>
 	<RAV_Cloud_Error_banned>Your account is banned from uploading.</RAV_Cloud_Error_banned>
+	<RAV_Cloud_Error_not_owner>You can only delete your own uploads.</RAV_Cloud_Error_not_owner>
 	<RAV_Cloud_Error_daily_quota>Daily upload limit reached.</RAV_Cloud_Error_daily_quota>
 	<RAV_Cloud_Error_total_quota>Personal upload limit reached.</RAV_Cloud_Error_total_quota>
 	<RAV_Cloud_Error_global_quota>Global daily upload limit reached. Try again tomorrow.</RAV_Cloud_Error_global_quota>

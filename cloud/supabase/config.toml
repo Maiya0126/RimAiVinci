@@ -1,0 +1,10 @@
+project_id = "RimAiVinci"
+
+[functions.portrait-upload]
+verify_jwt = false
+
+[functions.portrait-interact]
+verify_jwt = false
+
+[functions.portrait-report]
+verify_jwt = false

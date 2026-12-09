@@ -250,11 +250,12 @@ namespace RimAiVinci
                 preview_b64 = Convert.ToBase64String(previewJpg)
             };
 
-            CloudService.Upload(request, (ok, serverError) =>
+            CloudService.Upload(request, (ok, serverError, entryId) =>
             {
                 uploading = false;
                 if (ok)
                 {
+                    CloudUploadHistory.Add(entryId, title);
                     Messages.Message("RAV_Cloud_Upload_OK".Translate(), MessageTypeDefOf.TaskCompletion);
                     Close();
                 }
