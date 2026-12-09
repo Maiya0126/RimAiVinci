@@ -12,6 +12,8 @@
 
 		<order>80</order>
 
+		<minimized>true</minimized>
+
 		<iconPath>UI/Icons/GalleryIcon</iconPath>
 
 	</MainButtonDef>

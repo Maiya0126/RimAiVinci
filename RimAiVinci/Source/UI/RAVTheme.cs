@@ -248,5 +248,40 @@ namespace RimAiVinci
         {
             Fill(rect, Line);
         }
+
+        // 纸面文本框：默认真色 TextArea 是深底白字，浅色主题必须换皮
+        private static readonly Dictionary<string, GUIStyle> textAreaStyles = new Dictionary<string, GUIStyle>();
+
+        public static string PaperTextArea(Rect rect, string text, bool readOnly = false, GameFont font = GameFont.Small)
+        {
+            GameFont oldFont = Text.Font;
+            Text.Font = font;
+            string key = font + (readOnly ? "_ro" : "_ed");
+
+            GUIStyle style;
+            if (!textAreaStyles.TryGetValue(key, out style) || style == null)
+            {
+                style = new GUIStyle(readOnly ? Text.CurTextAreaReadOnlyStyle : Text.CurTextAreaStyle);
+                style.normal.background = null;
+                style.focused.background = null;
+                style.hover.background = null;
+                style.active.background = null;
+                style.border = new RectOffset(0, 0, 0, 0);
+                style.padding = new RectOffset(6, 6, 4, 4);
+                style.normal.textColor = Ink;
+                style.focused.textColor = Ink;
+                style.hover.textColor = Ink;
+                style.active.textColor = Ink;
+                textAreaStyles[key] = style;
+            }
+
+            RoundOutline(rect, Line, PanelAlt, 4f);
+            Color oldColor = GUI.color;
+            GUI.color = Color.white;
+            string result = GUI.TextArea(rect.ContractedBy(4f), text, style);
+            GUI.color = oldColor;
+            Text.Font = oldFont;
+            return result;
+        }
     }
 }

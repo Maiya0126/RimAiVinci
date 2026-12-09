@@ -119,6 +119,8 @@ namespace RimAiVinci
 
         public override void DoWindowContents(Rect inRect)
         {
+            RAVTheme.Fill(inRect, RAVTheme.Page);
+
             string pawnName = targetPawn.Name != null ? targetPawn.Name.ToStringShort : targetPawn.def.label;
 
             if (IsUploadOnlyMode)
@@ -139,17 +141,15 @@ namespace RimAiVinci
                 lastStyle = options.style;
             }
 
-            Rect headerRect = new Rect(0, 0, inRect.width, 40);
-            Text.Font = GameFont.Medium;
-            Widgets.Label(headerRect, "RAV_ArtCreator_Title".Translate(pawnName));
-            Text.Font = GameFont.Small;
+            RAVTheme.Fill(new Rect(1f, 8f, 3f, 26f), RAVTheme.Accent);
+            RAVTheme.Label(new Rect(12f, 0f, inRect.width - 320f, 40f), "RAV_ArtCreator_Title".Translate(pawnName), GameFont.Medium, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            RAVTheme.Fill(new Rect(0f, 42f, inRect.width, 1f), RAVTheme.LineStrong);
 
             float modeBtnWidth = 150f;
-            Rect btnModeTxt = new Rect(inRect.width - modeBtnWidth * 2 - 10, 0, modeBtnWidth, 30);
-            Rect btnModeImg = new Rect(inRect.width - modeBtnWidth, 0, modeBtnWidth, 30);
+            Rect btnModeTxt = new Rect(inRect.width - modeBtnWidth * 2 - 10, 6, modeBtnWidth, 26);
+            Rect btnModeImg = new Rect(inRect.width - modeBtnWidth, 6, modeBtnWidth, 26);
 
-            if (currentMode == GenerationMode.TextToImage) GUI.color = Color.green;
-            if (Widgets.ButtonText(btnModeTxt, "RAV_Mode_Txt2Img".Translate()))
+            if (RAVTheme.ButtonText(btnModeTxt, "RAV_Mode_Txt2Img".Translate(), currentMode == GenerationMode.TextToImage, true, GameFont.Tiny))
             {
                 if (currentMode != GenerationMode.TextToImage)
                 {
@@ -158,10 +158,8 @@ namespace RimAiVinci
                     options.ApplyModeDefaults(false);
                 }
             }
-            GUI.color = Color.white;
 
-            if (currentMode == GenerationMode.ImageToImage) GUI.color = Color.green;
-            if (Widgets.ButtonText(btnModeImg, "RAV_Mode_Img2Img".Translate()))
+            if (RAVTheme.ButtonText(btnModeImg, "RAV_Mode_Img2Img".Translate(), currentMode == GenerationMode.ImageToImage, true, GameFont.Tiny))
             {
                 if (currentMode != GenerationMode.ImageToImage)
                 {
@@ -170,7 +168,6 @@ namespace RimAiVinci
                 }
             }
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
-            GUI.color = Color.white;
 
             float margin = 10f;
             float leftWidth = 350f;
@@ -187,8 +184,9 @@ namespace RimAiVinci
 
         private void DrawLeftPanel(Rect rect)
         {
-            Widgets.DrawMenuSection(rect);
-            Rect imgRect = rect.ContractedBy(10); imgRect.height = imgRect.width;
+            RAVTheme.Card(rect, false, false);
+            Rect frameRect = rect.ContractedBy(10); frameRect.height = frameRect.width;
+            Rect imgRect = RAVTheme.Frame(frameRect, 8f);
 
             Texture2D displayTex = generatedTexture;
             bool showLivePreview = (displayTex == null);
@@ -210,12 +208,17 @@ namespace RimAiVinci
                     Rect btnRotLeft = new Rect(imgRect.x + 5, imgRect.y + 5, 24, 24);
                     Rect btnRotRight = new Rect(imgRect.xMax - 29, imgRect.y + 5, 24, 24);
 
-                    if (Widgets.ButtonImage(btnRotLeft, TexUI.RotLeftTex))
+                    RAVTheme.FillRound(btnRotLeft, Mouse.IsOver(btnRotLeft) ? RAVTheme.PanelAlt : RAVTheme.Panel, 5f);
+                    Widgets.DrawTextureFitted(btnRotLeft.ContractedBy(4f), TexUI.RotLeftTex, 1f);
+                    RAVTheme.FillRound(btnRotRight, Mouse.IsOver(btnRotRight) ? RAVTheme.PanelAlt : RAVTheme.Panel, 5f);
+                    Widgets.DrawTextureFitted(btnRotRight.ContractedBy(4f), TexUI.RotRightTex, 1f);
+
+                    if (Widgets.ButtonInvisible(btnRotLeft))
                     {
                         currentRotation.Rotate(RotationDirection.Counterclockwise);
                         SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
                     }
-                    if (Widgets.ButtonImage(btnRotRight, TexUI.RotRightTex))
+                    if (Widgets.ButtonInvisible(btnRotRight))
                     {
                         currentRotation.Rotate(RotationDirection.Clockwise);
                         SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
@@ -242,8 +245,7 @@ namespace RimAiVinci
 
             if (generatedTexture != null && !isGenerating)
             {
-                GUI.color = new Color(0.5f, 1f, 0.7f);
-                if (Widgets.ButtonText(new Rect(rect.x + 10, y, sw, 26), "RAV_ArtCreator_UseAsRef".Translate()))
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, sw, 26), "RAV_ArtCreator_UseAsRef".Translate(), true, true, GameFont.Tiny))
                 {
                     SetReferenceImage(generatedTexture);
                     generatedTexture = null;
@@ -254,7 +256,6 @@ namespace RimAiVinci
                     }
                     SoundDefOf.Click.PlayOneShotOnCamera();
                 }
-                GUI.color = Color.white;
                 y += 30;
             }
 
@@ -266,7 +267,7 @@ namespace RimAiVinci
             Rect provBtnRect = new Rect(rect.x + 10, y, sw - settingsBtnW - 4f, 24);
             Rect apiSetBtnRect = new Rect(provBtnRect.xMax + 4f, y, settingsBtnW, 24);
 
-            if (Widgets.ButtonText(provBtnRect, "RAV_ArtCreator_Provider".Translate() + " " + provName + " ▾"))
+            if (RAVTheme.ButtonText(provBtnRect, "RAV_ArtCreator_Provider".Translate() + " " + provName + " ▾", false, true, GameFont.Tiny))
             {
                 List<FloatMenuOption> provOpts = new List<FloatMenuOption>();
                 for (int i = 0; i < ApiProviders.Count; i++)
@@ -285,7 +286,7 @@ namespace RimAiVinci
                 }
                 Find.WindowStack.Add(new FloatMenu(provOpts));
             }
-            if (Widgets.ButtonText(apiSetBtnRect, "RAV_ArtCreator_OpenSettings".Translate()))
+            if (RAVTheme.ButtonText(apiSetBtnRect, "RAV_ArtCreator_OpenSettings".Translate(), false, true, GameFont.Tiny))
             {
                 var mod = LoadedModManager.GetMod<RimAiVinciMod>();
                 if (mod != null) Find.WindowStack.Add(new Dialog_ModSettings(mod));
@@ -298,18 +299,14 @@ namespace RimAiVinci
             string modelDisplay = currentModel;
             if (string.IsNullOrEmpty(modelDisplay)) modelDisplay = isLocal ? "(Default)" : "Flux";
             if (modelDisplay.Length > 26) modelDisplay = modelDisplay.Substring(0, 24) + "..";
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.8f, 0.8f, 0.8f);
-            Widgets.Label(new Rect(rect.x + 10, y, sw, 18), modelLabel + " " + modelDisplay);
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
+            RAVTheme.Label(new Rect(rect.x + 10, y, sw, 18), modelLabel + " " + modelDisplay, GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
             y += 20;
 
             if (currentMode == GenerationMode.ImageToImage && !isGenerating)
             {
                 if (referenceTexture != null)
                 {
-                    if (Widgets.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_ResetReference".Translate()))
+                    if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_ResetReference".Translate(), false, true, GameFont.Tiny))
                     {
                         if (referenceTexture != null) { UnityEngine.Object.Destroy(referenceTexture); referenceTexture = null; }
                         if (generatedTexture != null) { UnityEngine.Object.Destroy(generatedTexture); generatedTexture = null; }
@@ -318,7 +315,7 @@ namespace RimAiVinci
                 }
                 else
                 {
-                    if (Widgets.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_SetReference".Translate()))
+                    if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_SetReference".Translate(), false, true, GameFont.Tiny))
                     {
                         CaptureInGameReference();
                         generatedTexture = null;
@@ -327,14 +324,14 @@ namespace RimAiVinci
                 }
                 y += 30;
 
-                if (Widgets.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_PastePath".Translate())) { PasteFromClipboard(); generatedTexture = null; }
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_PastePath".Translate(), false, true, GameFont.Tiny)) { PasteFromClipboard(); generatedTexture = null; }
                 y += 30;
 
-                if (Widgets.ButtonText(new Rect(rect.x + 10, y, (rect.width - 25) / 2, 26), "RAV_Btn_OpenFolder".Translate())) Application.OpenURL(ArtFileSystem.GetImportDir());
-                if (Widgets.ButtonText(new Rect(rect.x + 15 + (rect.width - 25) / 2, y, (rect.width - 25) / 2, 26), "RAV_ArtCreator_PickFile".Translate())) OpenImportFloatMenu();
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, (rect.width - 25) / 2, 26), "RAV_Btn_OpenFolder".Translate(), false, true, GameFont.Tiny)) Application.OpenURL(ArtFileSystem.GetImportDir());
+                if (RAVTheme.ButtonText(new Rect(rect.x + 15 + (rect.width - 25) / 2, y, (rect.width - 25) / 2, 26), "RAV_ArtCreator_PickFile".Translate(), false, true, GameFont.Tiny)) OpenImportFloatMenu();
                 y += 30;
 
-                Widgets.Label(new Rect(rect.x + 10, y, sw, 18), "RAV_Label_Strength".Translate(RimAiVinciMod.settings.i2iStrength.ToString("P0")));
+                RAVTheme.Label(new Rect(rect.x + 10, y, sw, 18), "RAV_Label_Strength".Translate(RimAiVinciMod.settings.i2iStrength.ToString("P0")), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
                 y += 20;
                 RimAiVinciMod.settings.i2iStrength = Widgets.HorizontalSlider(new Rect(rect.x + 10, y, sw, 18), RimAiVinciMod.settings.i2iStrength, 0.1f, 1.0f);
                 y += 22;
@@ -342,9 +339,7 @@ namespace RimAiVinci
 
             var store = Find.World?.GetComponent<ArtDataStore>();
             int portraitCount = store != null ? store.GetArtForPawn(targetPawn).Count : 0;
-            GUI.color = new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(new Rect(rect.x + 10, y, sw, 22), "RAV_ArtCreator_PortraitCount".Translate(portraitCount));
-            GUI.color = Color.white;
+            RAVTheme.Label(new Rect(rect.x + 10, y, sw, 22), "RAV_ArtCreator_PortraitCount".Translate(portraitCount), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
             y += 26;
 
             if (!IsDeadPawn && targetPawn != null)
@@ -352,30 +347,35 @@ namespace RimAiVinci
                 float halfW = (sw - 4f) / 2f;
                 Rect threeViewRect = new Rect(rect.x + 10, y, halfW, 26f);
                 Rect currentViewRect = new Rect(rect.x + 10 + halfW + 4f, y, halfW, 26f);
-                if (Widgets.ButtonText(threeViewRect, "RAV_Export_ThreeView".Translate())) ExportThreeViews();
+                if (RAVTheme.ButtonText(threeViewRect, "RAV_Export_ThreeView".Translate(), false, true, GameFont.Tiny)) ExportThreeViews();
                 TooltipHandler.TipRegion(threeViewRect, "RAV_Export_ThreeViewTip".Translate());
-                if (Widgets.ButtonText(currentViewRect, "RAV_Export_CurrentView".Translate())) ExportCurrentView();
+                if (RAVTheme.ButtonText(currentViewRect, "RAV_Export_CurrentView".Translate(), false, true, GameFont.Tiny)) ExportCurrentView();
                 TooltipHandler.TipRegion(currentViewRect, "RAV_Export_CurrentViewTip".Translate());
                 y += 30f;
 
-                if (Widgets.ButtonText(new Rect(rect.x + 10, y, sw, 24f), "RAV_Export_OpenFolder".Translate()))
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, sw, 24f), "RAV_Export_OpenFolder".Translate(), false, true, GameFont.Tiny))
                     Application.OpenURL(ArtFileSystem.GetExportDir());
             }
         }
 
         private void DrawRightPanel(Rect rect)
         {
-            Rect viewRect = new Rect(0, 0, rect.width - 16, 1100f);
-            Widgets.BeginScrollView(rect, ref scrollPosRight, viewRect);
+            RAVTheme.Card(rect, false, false);
+            Rect viewOuter = rect.ContractedBy(8f);
+            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1100f);
+            Widgets.BeginScrollView(viewOuter, ref scrollPosRight, viewRect);
+
+            Color oldColor = GUI.color;
+            GUI.color = RAVTheme.Ink;
 
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(viewRect);
 
             if (targetState != null)
             {
-                GUI.color = new Color(1f, 0.6f, 0.3f);
+                GUI.color = RAVTheme.Accent;
                 listing.Label("<b>" + "RAV_State_ModeHint".Translate(PortraitStateHelper.GetStateLabelKey(targetState.Value).Translate()) + "</b>");
-                GUI.color = Color.white;
+                GUI.color = RAVTheme.Ink;
             }
 
             listing.Label("<b>" + "RAV_ArtCreator_PresetStyles".Translate() + "</b>");
@@ -403,14 +403,14 @@ namespace RimAiVinci
 
             Rect infoHeaderRow = listing.GetRect(24f);
             Widgets.Label(new Rect(infoHeaderRow.x, infoHeaderRow.y, infoHeaderRow.width - 136f, 24f), "<b>" + "RAV_ArtCreator_InfoRead".Translate() + "</b>");
-            if (Widgets.ButtonText(new Rect(infoHeaderRow.xMax - 130f, infoHeaderRow.y, 62f, 22f), "RAV_ArtCreator_SelectAll".Translate()))
+            if (RAVTheme.ButtonText(new Rect(infoHeaderRow.xMax - 130f, infoHeaderRow.y, 62f, 22f), "RAV_ArtCreator_SelectAll".Translate(), false, true, GameFont.Tiny))
             {
                 options.readRace = true; options.readAge = true; options.readHealth = true;
                 options.readApparel = true; options.readQuality = true; options.readTraits = true;
                 options.readSkinColor = true; options.readHair = true; options.readBackground = true;
                 if (RimTalkPersonaReader.IsRimTalkInstalled) options.readRimTalkPersona = true;
             }
-            if (Widgets.ButtonText(new Rect(infoHeaderRow.xMax - 64f, infoHeaderRow.y, 62f, 22f), "RAV_ArtCreator_SelectNone".Translate()))
+            if (RAVTheme.ButtonText(new Rect(infoHeaderRow.xMax - 64f, infoHeaderRow.y, 62f, 22f), "RAV_ArtCreator_SelectNone".Translate(), false, true, GameFont.Tiny))
             {
                 options.readRace = false; options.readAge = false; options.readHealth = false;
                 options.readApparel = false; options.readQuality = false; options.readTraits = false;
@@ -428,18 +428,18 @@ namespace RimAiVinci
                 {
                     Rect detRow = listing.GetRect(24);
                     string statusKey = hasCustom ? "RAV_RaceEditor_StatusCustom" : "RAV_Read_Detected";
-                    GUI.color = hasCustom ? Color.green : Color.cyan;
+                    GUI.color = hasCustom ? RAVTheme.Positive : RAVTheme.TextMuted;
                     Widgets.Label(new Rect(detRow.x + 8, detRow.y, detRow.width - 110, 24), "    " + statusKey.Translate(targetPawn.def.label));
-                    GUI.color = Color.white;
-                    if (Widgets.ButtonText(new Rect(detRow.xMax - 100, detRow.y, 100, 22), "RAV_RaceEditor_EditBtn".Translate()))
+                    GUI.color = RAVTheme.Ink;
+                    if (RAVTheme.ButtonText(new Rect(detRow.xMax - 100, detRow.y, 100, 22), "RAV_RaceEditor_EditBtn".Translate(), false, true, GameFont.Tiny))
                         Find.WindowStack.Add(new Window_RacePromptEditor(targetPawn.def));
                 }
                 else if (currentMode == GenerationMode.TextToImage)
                 {
                     // 方案D：mod种族无描述时建议图生图（游戏立绘是最准的种族参照）
-                    GUI.color = new Color(1f, 0.7f, 0.3f);
+                    GUI.color = RAVTheme.Accent;
                     listing.Label("    " + "RAV_Race_I2ISuggest".Translate(targetPawn.def.label));
-                    GUI.color = Color.white;
+                    GUI.color = RAVTheme.Ink;
                 }
             }
 
@@ -468,19 +468,19 @@ namespace RimAiVinci
                 if (!string.IsNullOrEmpty(persona))
                 {
                     string snippet = persona.Length > 42 ? persona.Substring(0, 42) + "..." : persona;
-                    GUI.color = Color.cyan;
+                    GUI.color = RAVTheme.TextMuted;
                     listing.Label("    " + "RAV_Read_PersonaPreview".Translate(snippet));
-                    GUI.color = Color.white;
+                    GUI.color = RAVTheme.Ink;
                 }
             }
 
             listing.GapLine();
 
-            if (options.style == ArtStyle.Custom) { GUI.color = Color.yellow; listing.Label("<b>" + "RAV_ArtCreator_MasterPrompt".Translate() + "</b>"); GUI.color = Color.white; }
-            else if (options.style == ArtStyle.CharacterSheet) { GUI.color = Color.cyan; listing.Label("<b>" + "RAV_ArtCreator_ExtraDetailCS".Translate() + "</b>"); GUI.color = Color.white; }
+            if (options.style == ArtStyle.Custom) { GUI.color = RAVTheme.Accent; listing.Label("<b>" + "RAV_ArtCreator_MasterPrompt".Translate() + "</b>"); GUI.color = RAVTheme.Ink; }
+            else if (options.style == ArtStyle.CharacterSheet) { GUI.color = RAVTheme.TextMuted; listing.Label("<b>" + "RAV_ArtCreator_ExtraDetailCS".Translate() + "</b>"); GUI.color = RAVTheme.Ink; }
             else { listing.Label("<b>" + "RAV_ArtCreator_ExtraDetail".Translate() + "</b>"); }
 
-            options.extraPrompt = Widgets.TextArea(listing.GetRect(80), options.extraPrompt);
+            options.extraPrompt = RAVTheme.PaperTextArea(listing.GetRect(80), options.extraPrompt, false, GameFont.Small);
 
             listing.Gap(5);
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
@@ -490,15 +490,16 @@ namespace RimAiVinci
 
             Rect promptHeaderRow = listing.GetRect(24f);
             Widgets.Label(new Rect(promptHeaderRow.x, promptHeaderRow.y, promptHeaderRow.width - 110f, 24f), "<b>" + "RAV_ArtCreator_FinalPrompt".Translate() + "</b>");
-            if (Widgets.ButtonText(new Rect(promptHeaderRow.xMax - 105f, promptHeaderRow.y, 105f, 22f), "RAV_ArtCreator_CopyPrompt".Translate()))
+            if (RAVTheme.ButtonText(new Rect(promptHeaderRow.xMax - 105f, promptHeaderRow.y, 105f, 22f), "RAV_ArtCreator_CopyPrompt".Translate(), false, true, GameFont.Tiny))
             {
                 GUIUtility.systemCopyBuffer = preview ?? "";
                 Messages.Message("RAV_ArtCreator_CopiedPrompt".Translate(), MessageTypeDefOf.TaskCompletion, false);
             }
 
-            Widgets.TextArea(listing.GetRect(130), preview, true);
+            RAVTheme.PaperTextArea(listing.GetRect(130), preview, true, GameFont.Small);
 
             listing.End();
+            GUI.color = oldColor;
             Widgets.EndScrollView();
         }
 
@@ -554,6 +555,9 @@ namespace RimAiVinci
 
         private void DrawBottomButtons(Rect inRect, float btnX)
         {
+            RAVTheme.Fill(new Rect(0f, inRect.height - 52f, inRect.width, 52f), RAVTheme.Page);
+            RAVTheme.Fill(new Rect(0f, inRect.height - 52f, inRect.width, 1f), RAVTheme.LineStrong);
+
             float btnHeight = 40f;
             float bottomY = inRect.height - 50f;
             float totalBtnWidth = inRect.width - btnX;
@@ -566,50 +570,43 @@ namespace RimAiVinci
 
             if (isGenerating)
             {
-                    GUI.color = Color.gray;
-                    Widgets.Label(btnFree, "RAV_ArtCreator_Generating".Translate());
-                    Widgets.Label(btnP2, "RAV_ArtCreator_Generating".Translate());
-                    Widgets.Label(btnPro, "RAV_ArtCreator_Generating".Translate());
-                GUI.color = Color.white;
+                RAVTheme.Label(btnFree, "RAV_ArtCreator_Generating".Translate(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
+                RAVTheme.Label(btnP2, "RAV_ArtCreator_Generating".Translate(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
+                RAVTheme.Label(btnPro, "RAV_ArtCreator_Generating".Translate(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
             }
             else
             {
                 if (currentMode == GenerationMode.ImageToImage && !PollinationsClient.HasUserKey)
                 {
-                    GUI.color = Color.gray;
-                    Widgets.ButtonText(btnFree, "RAV_ArtCreator_FreeNoImg2Img".Translate());
-                    GUI.color = Color.white;
+                    RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_FreeNoImg2Img".Translate(), false, false, GameFont.Tiny);
+                }
+                else if (PollinationsClient.HasUserKey)
+                {
+                    if (RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_PollinationsKey".Translate(), false, true, GameFont.Tiny)) StartGeneration(true, false);
                 }
                 else
                 {
-                    if (PollinationsClient.HasUserKey)
+                    int cooldown; bool isCoolingDown = PollinationsClient.IsCoolingDown(out cooldown);
+                    if (isCoolingDown)
                     {
-                        GUI.color = new Color(0.3f, 1f, 0.6f);
-                        if (Widgets.ButtonText(btnFree, "RAV_ArtCreator_PollinationsKey".Translate())) StartGeneration(true, false);
-                        GUI.color = Color.white;
+                        RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_Cooldown".Translate(cooldown), false, false, GameFont.Tiny);
                     }
-                    else
+                    else if (RAVTheme.ButtonText(btnFree, "RAV_ArtCreator_FreeTrial".Translate(), false, true, GameFont.Tiny))
                     {
-                        int cooldown; bool isCoolingDown = PollinationsClient.IsCoolingDown(out cooldown);
-                        if (isCoolingDown) { GUI.color = Color.gray; Widgets.ButtonText(btnFree, "RAV_ArtCreator_Cooldown".Translate(cooldown)); GUI.color = Color.white; }
-                        else { GUI.color = Color.cyan; if (Widgets.ButtonText(btnFree, "RAV_ArtCreator_FreeTrial".Translate())) StartGeneration(true, false); GUI.color = Color.white; }
+                        StartGeneration(true, false);
                     }
                 }
 
                 if (!Player2Client.IsAvailable)
                 {
-                    GUI.color = Color.gray;
-                    Widgets.ButtonText(btnP2, "RAV_Player2_BtnOffline".Translate());
-                    GUI.color = Color.white;
+                    RAVTheme.ButtonText(btnP2, "RAV_Player2_BtnOffline".Translate(), false, false, GameFont.Tiny);
                 }
                 else
                 {
-                    GUI.color = new Color(0.4f, 0.8f, 1f);
                     string p2ModeLabel = currentMode == GenerationMode.ImageToImage
                         ? "RAV_Player2_BtnImg2Img".Translate()
                         : "RAV_Player2_BtnTxt2Img".Translate();
-                    if (Widgets.ButtonText(btnP2, p2ModeLabel)) StartGeneration(false, true);
-                    GUI.color = Color.white;
+                    if (RAVTheme.ButtonText(btnP2, p2ModeLabel, false, true, GameFont.Tiny)) StartGeneration(false, true);
                 }
 
                 int provIdx = RimAiVinciMod.settings.providerIndex;
@@ -617,15 +614,15 @@ namespace RimAiVinci
                 string currentModel = currentMode == GenerationMode.ImageToImage ? RimAiVinciMod.settings.modelNameI2I : RimAiVinciMod.settings.modelName;
                 if (string.IsNullOrEmpty(currentModel)) currentModel = ApiProviders.IsLocalProvider(provIdx) ? "Local" : "Flux";
                 if (currentModel.Length > 18) currentModel = currentModel.Substring(0, 16) + "..";
-                if (Widgets.ButtonText(btnPro, provLabel + "\n(" + currentModel + ")")) StartGeneration(false, false);
+                if (RAVTheme.ButtonText(btnPro, provLabel + "\n(" + currentModel + ")", true, true, GameFont.Tiny)) StartGeneration(false, false);
             }
 
             bool canSave = generatedTexture != null || (currentMode == GenerationMode.ImageToImage && referenceTexture != null);
             if (canSave && !isGenerating)
             {
                 Rect btnSave = new Rect(btnX - btnWidth - gap, bottomY, btnWidth, btnHeight);
-                if (hasSavedCurrent) { GUI.color = Color.green; Widgets.ButtonText(btnSave, "RAV_ArtCreator_Saved".Translate()); GUI.color = Color.white; }
-                else if (Widgets.ButtonText(btnSave, "RAV_ArtCreator_SaveToAlbum".Translate())) SaveCurrentArt();
+                if (hasSavedCurrent) RAVTheme.ButtonText(btnSave, "RAV_ArtCreator_Saved".Translate(), false, false, GameFont.Tiny);
+                else if (RAVTheme.ButtonText(btnSave, "RAV_ArtCreator_SaveToAlbum".Translate(), true, true, GameFont.Tiny)) SaveCurrentArt();
             }
         }
 
@@ -1009,17 +1006,15 @@ namespace RimAiVinci
         private void DrawUploadOnlyWindow(Rect inRect)
         {
             string pawnLabel = targetPawn.Name != null ? targetPawn.Name.ToStringShort : targetPawn.def.label;
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0, 0, inRect.width, 40), "RAV_UploadOnly_Title".Translate(pawnLabel));
-            Text.Font = GameFont.Small;
 
-            GUI.color = Color.cyan;
-            Widgets.Label(new Rect(0, 45, inRect.width, 40), "RAV_UploadOnly_Desc".Translate());
-            GUI.color = Color.white;
+            RAVTheme.Fill(new Rect(1f, 8f, 3f, 26f), RAVTheme.Accent);
+            RAVTheme.Label(new Rect(12f, 0f, inRect.width - 12f, 40f), "RAV_UploadOnly_Title".Translate(pawnLabel), GameFont.Medium, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            RAVTheme.Fill(new Rect(0f, 42f, inRect.width, 1f), RAVTheme.LineStrong);
+
+            RAVTheme.Label(new Rect(0f, 48f, inRect.width, 40f), "RAV_UploadOnly_Desc".Translate(), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.UpperLeft);
 
             float imgSize = Mathf.Min(350f, inRect.width * 0.4f);
-            Rect imgRect = new Rect(20, 100, imgSize, imgSize);
-            Widgets.DrawMenuSection(imgRect);
+            Rect imgRect = RAVTheme.Frame(new Rect(20, 100, imgSize, imgSize), 8f);
 
             Texture2D displayTex = uploadedTexture;
             if (displayTex == null && referenceTexture != null) displayTex = referenceTexture;
@@ -1030,18 +1025,14 @@ namespace RimAiVinci
             }
             else
             {
-                Text.Anchor = TextAnchor.MiddleCenter;
-                GUI.color = Color.gray;
-                Widgets.Label(imgRect, "RAV_UploadOnly_Placeholder".Translate());
-                GUI.color = Color.white;
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Label(imgRect, "RAV_UploadOnly_Placeholder".Translate(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
             }
 
             float btnX = imgRect.xMax + 20;
             float btnW = inRect.width - btnX - 20;
             float btnY = 100;
 
-            if (Widgets.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_UploadOnly_PastePath".Translate()))
+            if (RAVTheme.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_UploadOnly_PastePath".Translate(), false, true, GameFont.Tiny))
             {
                 PasteFromClipboard();
                 uploadedTexture = referenceTexture;
@@ -1049,7 +1040,7 @@ namespace RimAiVinci
             }
             btnY += 38;
 
-            if (Widgets.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_UploadOnly_PickFile".Translate()))
+            if (RAVTheme.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_UploadOnly_PickFile".Translate(), false, true, GameFont.Tiny))
             {
                 OpenImportFloatMenu();
                 uploadedTexture = referenceTexture;
@@ -1057,7 +1048,7 @@ namespace RimAiVinci
             }
             btnY += 38;
 
-            if (Widgets.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_Btn_OpenFolder".Translate()))
+            if (RAVTheme.ButtonText(new Rect(btnX, btnY, btnW, 30), "RAV_Btn_OpenFolder".Translate(), false, true, GameFont.Tiny))
             {
                 Application.OpenURL(ArtFileSystem.GetImportDir());
             }
@@ -1065,12 +1056,10 @@ namespace RimAiVinci
 
             if (displayTex != null)
             {
-                GUI.color = Color.green;
-                if (Widgets.ButtonText(new Rect(btnX, btnY, btnW, 40), "RAV_UploadOnly_Save".Translate()))
+                if (RAVTheme.ButtonText(new Rect(btnX, btnY, btnW, 40), "RAV_UploadOnly_Save".Translate(), true, true, GameFont.Tiny))
                 {
                     SaveUploadedArt(displayTex);
                 }
-                GUI.color = Color.white;
             }
         }
 
