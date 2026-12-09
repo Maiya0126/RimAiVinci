@@ -3,7 +3,5 @@
 
 	<RAV_GalleryTab.label>AiVinci Gallery</RAV_GalleryTab.label>
 	<RAV_GalleryTab.description>Left Click: Open Gallery\nRight Click: Mod Settings</RAV_GalleryTab.description>
-	<RAV_CloudTab.label>Cloud Library</RAV_CloudTab.label>
-	<RAV_CloudTab.description>Left Click: browse shared portraits and prompts</RAV_CloudTab.description>
 
 </LanguageData>

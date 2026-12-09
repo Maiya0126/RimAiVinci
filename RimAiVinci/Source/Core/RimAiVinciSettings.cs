@@ -17,8 +17,6 @@ namespace RimAiVinci
 
         public bool showPortraitInInspectPane = true;
         public bool showBottomTab = true;
-        // 底部独立云库标签（与画廊标签分开，默认开启）
-        public bool showCloudTab = true;
         // 自动为逝去的殖民者保存纪念像（关掉可避免画廊里堆满遗像）
         public bool autoCaptureMemorial = true;
         public float portraitScale = 1.0f;
@@ -43,7 +41,6 @@ namespace RimAiVinci
 
             Scribe_Values.Look(ref showPortraitInInspectPane, "showPortraitInInspectPane", true);
             Scribe_Values.Look(ref showBottomTab, "showBottomTab", true);
-            Scribe_Values.Look(ref showCloudTab, "showCloudTab", true);
             Scribe_Values.Look(ref autoCaptureMemorial, "autoCaptureMemorial", true);
             Scribe_Values.Look(ref portraitScale, "portraitScale", 1.0f);
             Scribe_Values.Look(ref portraitOffsetX, "portraitOffsetX", 0f);

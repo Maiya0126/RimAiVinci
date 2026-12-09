@@ -26,10 +26,8 @@ namespace RimAiVinci
         private bool showAllPawns = false;
         private bool showDeadPawns = false;
         private static readonly string[] TabKeys = { "RAV_Gallery_TabHuman", "RAV_Gallery_TabAnimal", "RAV_Gallery_TabMechanoid" };
-        private static readonly Color TabSelectedBg = new Color(0.3f, 0.3f, 0.2f, 0.6f);
-        private static readonly Color TabSelectedText = new Color(1f, 0.85f, 0.3f);
 
-        public override Vector2 InitialSize => new Vector2(900f, 700f);
+        public override Vector2 InitialSize => new Vector2(1000f, 760f);
 
         public Window_Gallery() { this.doCloseX = true; this.doCloseButton = false; this.draggable = true; this.resizeable = true; }
         public override void PreOpen() { base.PreOpen(); RefreshData(); }
@@ -165,27 +163,23 @@ namespace RimAiVinci
                 if (actualCount != currentGallery.Count) RefreshCurrentGalleryList();
             }
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0, 0, 300, 30), "RAV_Gallery_Title".Translate());
-            Text.Font = GameFont.Small;
+            Rect cloudBtnRect = new Rect(inRect.width - 142f, 12f, 126f, 30f);
+            Rect header = new Rect(0f, 0f, inRect.width, 56f);
+            RAVTheme.HeaderBand(header, "RAV_Gallery_Title".Translate().ToString(), "RAV_Gallery_TitleDesc".Translate().ToString(), cloudBtnRect);
 
-            float topY = 30f;
-            float tabWidth = inRect.width / TabKeys.Length;
+            bool cloudReady = CloudConfig.IsReady && Current.ProgramState == ProgramState.Playing;
+            if (Widgets.ButtonText(cloudBtnRect, "RAV_Cloud_Open".Translate(), true, false, cloudReady))
+            {
+                Find.WindowStack.Add(new Window_CloudLibrary());
+            }
+
+            float topY = 66f;
+            float tabWidth = (inRect.width - 8f) / TabKeys.Length;
             for (int i = 0; i < TabKeys.Length; i++)
             {
-                Rect tabRect = new Rect(i * tabWidth, topY, tabWidth, 28f);
+                Rect tabRect = new Rect(i * (tabWidth + 4f), topY, tabWidth, 30f);
                 bool isSelected = (i == selectedTab);
-
-                if (isSelected)
-                {
-                    Widgets.DrawBoxSolid(tabRect, TabSelectedBg);
-                }
-                else
-                {
-                    Widgets.DrawHighlightIfMouseover(tabRect);
-                }
-
-                if (Widgets.ButtonInvisible(tabRect))
+                if (RAVTheme.Pill(tabRect, TabKeys[i].Translate().ToString(), isSelected))
                 {
                     if (selectedTab != i)
                     {
@@ -195,20 +189,14 @@ namespace RimAiVinci
                         if (displayPawns.Count > 0) SelectPawn(displayPawns[0]);
                     }
                 }
-
-                GUI.color = isSelected ? TabSelectedText : Color.white;
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(tabRect, TabKeys[i].Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
-                GUI.color = Color.white;
             }
-            topY += 30f;
+            topY += 38f;
 
             float btnHeight = 28f;
             float rightX = inRect.width;
 
-            Rect scanRect = new Rect(rightX - 180, topY, 180, btnHeight);
-            rightX -= 185;
+            Rect scanRect = new Rect(rightX - 180f, topY, 180f, btnHeight);
+            rightX -= 185f;
             if (Widgets.ButtonText(scanRect, "RAV_Gallery_ScanRecover".Translate()))
             {
                 int count = ArtFileSystem.ScanAndReconcile(dataStore);
@@ -216,13 +204,13 @@ namespace RimAiVinci
                 else Messages.Message("RAV_Gallery_NoLost".Translate(), MessageTypeDefOf.NeutralEvent);
             }
 
-            Rect folderRect = new Rect(rightX - 170, topY, 170, btnHeight);
-            rightX -= 175;
+            Rect folderRect = new Rect(rightX - 170f, topY, 170f, btnHeight);
+            rightX -= 175f;
             if (Widgets.ButtonText(folderRect, "RAV_Btn_OpenGallery".Translate())) Application.OpenURL(ArtFileSystem.GetActualSaveDir());
 
             string filterLabel = showAllPawns ? "RAV_Gallery_ShowColony".Translate() : "RAV_Gallery_ShowAll".Translate();
-            Rect filterRect = new Rect(rightX - 160, topY, 160, btnHeight);
-            rightX -= 165;
+            Rect filterRect = new Rect(rightX - 160f, topY, 160f, btnHeight);
+            rightX -= 165f;
             if (Widgets.ButtonText(filterRect, filterLabel))
             {
                 showAllPawns = !showAllPawns;
@@ -230,20 +218,20 @@ namespace RimAiVinci
             }
 
             string deadLabel = showDeadPawns ? "RAV_Gallery_OnlyAlive".Translate() : "RAV_Gallery_ShowDead".Translate();
-            Rect deadRect = new Rect(rightX - 130, topY, 130, btnHeight);
-            rightX -= 135;
+            Rect deadRect = new Rect(rightX - 130f, topY, 130f, btnHeight);
+            rightX -= 135f;
             if (Widgets.ButtonText(deadRect, deadLabel))
             {
                 showDeadPawns = !showDeadPawns;
                 RefreshData();
             }
 
-            topY += 34f;
+            topY += 38f;
 
-            float margin = 10f;
-            float leftWidth = 200f;
+            float margin = 12f;
+            float leftWidth = 210f;
             float contentHeight = inRect.height - topY;
-            Rect rectLeft = new Rect(0, topY, leftWidth, contentHeight);
+            Rect rectLeft = new Rect(0f, topY, leftWidth, contentHeight);
             DrawPawnList(rectLeft);
 
             Rect rectRight = new Rect(leftWidth + margin, topY, inRect.width - leftWidth - margin, contentHeight);
@@ -252,82 +240,85 @@ namespace RimAiVinci
 
         private void DrawPawnList(Rect rect)
         {
-            Widgets.DrawMenuSection(rect);
-            Rect inner = rect.ContractedBy(5);
+            RAVTheme.Card(rect, false, false);
+            Rect inner = rect.ContractedBy(12f);
 
-            Rect searchRect = new Rect(inner.x, inner.y, inner.width, 24f);
+            Rect searchRect = new Rect(inner.x, inner.y + 18f, inner.width, 28f);
+            RAVTheme.SectionTitle(new Rect(inner.x, inner.y, inner.width, 16f), "RAV_Gallery_Search".Translate().ToString());
             string oldSearch = searchKeyword;
             searchKeyword = Widgets.TextField(searchRect, searchKeyword);
             if (searchKeyword != oldSearch) UpdateDisplayList();
 
-            float listY = inner.y + 30f;
-            float listHeight = inner.height - 30f;
+            RAVTheme.Label(new Rect(inner.x, searchRect.yMax + 6f, inner.width, 16f),
+                "RAV_Gallery_PawnCount".Translate(displayPawns.Count).ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+
+            float listY = searchRect.yMax + 28f;
+            float listHeight = inner.yMax - listY;
             Rect listRect = new Rect(inner.x, listY, inner.width, listHeight);
 
-            Rect viewRect = new Rect(0, 0, listRect.width - 16, displayPawns.Count * 35);
+            Rect viewRect = new Rect(0f, 0f, listRect.width - 16f, displayPawns.Count * 34f);
             Widgets.BeginScrollView(listRect, ref scrollPosLeft, viewRect);
 
-            float y = 0;
+            float y = 0f;
             foreach (Pawn p in displayPawns)
             {
-                Rect rowRect = new Rect(0, y, viewRect.width, 30);
+                Rect rowRect = new Rect(0f, y, viewRect.width, 30f);
                 bool isSelected = (selectedPawn == p);
-                if (isSelected) Widgets.DrawHighlightSelected(rowRect);
-                else Widgets.DrawHighlightIfMouseover(rowRect);
+                if (isSelected)
+                {
+                    RAVTheme.Fill(rowRect, RAVTheme.AccentSoft);
+                    RAVTheme.Fill(new Rect(rowRect.x, rowRect.y, 3f, rowRect.height), RAVTheme.Accent);
+                }
+                else if (Mouse.IsOver(rowRect))
+                {
+                    RAVTheme.Fill(rowRect, RAVTheme.PanelAlt);
+                }
 
                 if (Widgets.ButtonInvisible(rowRect)) SelectPawn(p);
 
-                Rect nameRect = new Rect(5, y, viewRect.width, 30);
-                Text.Anchor = TextAnchor.MiddleLeft;
-
-                if (isSelected) GUI.color = Color.yellow;
+                Color nameColor = isSelected ? RAVTheme.Accent : (p.Dead ? RAVTheme.Danger : RAVTheme.TextMain);
                 string displayName = (p.Dead ? "† " : "") + (p.Name != null ? p.Name.ToStringShort : p.def.label);
-                if (p.Dead) GUI.color = new Color(1f, 0.5f, 0.5f);
-                Widgets.Label(nameRect, displayName);
-                GUI.color = Color.white;
-
-                Text.Anchor = TextAnchor.UpperLeft;
-                y += 35;
+                RAVTheme.Label(new Rect(8f, y, viewRect.width - 12f, 30f), displayName, GameFont.Small, nameColor, TextAnchor.MiddleLeft);
+                y += 34f;
             }
             Widgets.EndScrollView();
         }
 
         private void DrawGalleryGrid(Rect rect)
         {
-            Widgets.DrawMenuSection(rect);
-            float topBarHeight = 40f;
-            Rect topBarRect = new Rect(rect.x + 5, rect.y + 5, rect.width - 10, 30);
+            RAVTheme.Card(rect, false, false);
+            float topBarHeight = 46f;
+            Rect topBarRect = new Rect(rect.x + 12f, rect.y + 10f, rect.width - 24f, 30f);
 
             if (selectedPawn != null)
             {
                 string pawnLabel = selectedPawn.Name != null ? selectedPawn.Name.ToStringShort : selectedPawn.def.label;
                 string btnLabel = "RAV_Gallery_CreateNew".Translate(pawnLabel);
-                Rect createRect = new Rect(topBarRect.x, topBarRect.y, topBarRect.width - 150f, topBarRect.height);
-                Rect layoutRect = new Rect(topBarRect.xMax - 144f, topBarRect.y, 144f, topBarRect.height);
+                Rect createRect = new Rect(topBarRect.x, topBarRect.y, topBarRect.width - 156f, topBarRect.height);
+                Rect layoutRect = new Rect(topBarRect.xMax - 148f, topBarRect.y, 148f, topBarRect.height);
                 if (Widgets.ButtonText(createRect, btnLabel)) Find.WindowStack.Add(new Window_ArtCreator(selectedPawn));
                 if (Widgets.ButtonText(layoutRect, "RAV_Layout_OpenButton".Translate()))
                     Find.WindowStack.Add(new Window_PortraitLayout(selectedPawn));
             }
             else
             {
-                Widgets.Label(topBarRect, "RAV_Gallery_SelectPawn".Translate());
+                RAVTheme.Label(topBarRect, "RAV_Gallery_SelectPawn".Translate().ToString(), GameFont.Small, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
             }
 
-            Rect gridRect = new Rect(rect.x, rect.y + topBarHeight, rect.width, rect.height - topBarHeight);
+            Rect gridRect = new Rect(rect.x + 8f, rect.y + topBarHeight, rect.width - 8f, rect.height - topBarHeight);
             if (currentGallery == null || currentGallery.Count == 0)
             {
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(gridRect, "RAV_Gallery_NoArt".Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Label(gridRect, "RAV_Gallery_NoArt".Translate().ToString(), GameFont.Medium, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
                 return;
             }
 
-            float cellWidth = 160f;
-            float cellHeight = 262f;
-            int columns = Mathf.FloorToInt((gridRect.width - 20) / cellWidth);
-            if (columns < 1) columns = 1;
+            float cellGap = 12f;
+            float minCardWidth = 170f;
+            int columns = Mathf.Max(1, Mathf.FloorToInt((gridRect.width - 8f + cellGap) / (minCardWidth + cellGap)));
+            float cardWidth = (gridRect.width - 8f - (columns - 1) * cellGap) / columns;
+            float cellHeight = cardWidth + 100f;
             int rows = Mathf.CeilToInt((float)currentGallery.Count / columns);
-            Rect viewRect = new Rect(0, 0, gridRect.width - 16, rows * cellHeight);
+            Rect viewRect = new Rect(0f, 0f, gridRect.width - 16f, rows * cellHeight);
 
             Widgets.BeginScrollView(gridRect, ref scrollPosRight, viewRect);
             for (int i = 0; i < currentGallery.Count; i++)
@@ -335,7 +326,7 @@ namespace RimAiVinci
                 ArtData art = currentGallery[i];
                 int col = i % columns;
                 int row = i / columns;
-                Rect cellRect = new Rect(col * cellWidth + 5, row * cellHeight + 5, 150, 250);
+                Rect cellRect = new Rect(col * (cardWidth + cellGap) + 4f, row * cellHeight + 4f, cardWidth, cardWidth + 92f);
                 DrawArtCell(cellRect, art);
             }
             Widgets.EndScrollView();
@@ -343,70 +334,69 @@ namespace RimAiVinci
 
         private void DrawArtCell(Rect rect, ArtData art)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.1f, 0.1f, 0.1f));
-            Widgets.DrawHighlightIfMouseover(rect);
+            bool hover = Mouse.IsOver(rect);
+            RAVTheme.Card(rect, hover, art.relativePath == currentActivePath);
 
             Texture2D tex = null;
             if (textureCache.ContainsKey(art.relativePath)) tex = textureCache[art.relativePath];
             else { tex = ArtFileSystem.LoadTextureFromDisk(art.relativePath); if (tex != null) textureCache[art.relativePath] = tex; }
 
-            Rect imgRect = new Rect(rect.x + 5, rect.y + 5, 140, 140);
+            float imgSize = rect.width - 12f;
+            Rect imgRect = new Rect(rect.x + 6f, rect.y + 6f, imgSize, imgSize);
             bool isActive = (art.relativePath == currentActivePath);
+            RAVTheme.Fill(imgRect, RAVTheme.ThumbBg);
+
+            if (tex != null)
+            {
+                Widgets.DrawTextureFitted(imgRect.ContractedBy(1f), tex, 1f);
+                if (Widgets.ButtonInvisible(imgRect)) Find.WindowStack.Add(new Dialog_ShowImage(tex, art, selectedPawn));
+            }
+            else
+            {
+                RAVTheme.Label(imgRect, "RAV_Gallery_FileLost".Translate().ToString(), GameFont.Tiny, RAVTheme.Danger, TextAnchor.MiddleCenter);
+            }
 
             if (isActive)
             {
-                Widgets.DrawBoxSolidWithOutline(rect, new Color(0, 0, 0, 0), new Color(1f, 0.8f, 0f), 2);
-                GUI.color = new Color(1f, 0.8f, 0f);
-                Text.Anchor = TextAnchor.UpperCenter;
-                Widgets.Label(new Rect(rect.x, rect.y - 2, 150, 20), "★ " + "RAV_Gallery_Active".Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
-                GUI.color = Color.white;
+                RAVTheme.Badge(new Rect(rect.x + 6f, rect.y + 6f, 62f, 20f), "RAV_Gallery_Active".Translate().ToString(), RAVTheme.Accent, new Color(0.10f, 0.08f, 0.02f));
             }
 
             if (art.isMemorial)
             {
-                GUI.color = new Color(0.9f, 0.5f, 0.5f);
-                Text.Anchor = TextAnchor.UpperCenter;
-                Text.Font = GameFont.Tiny;
-                Widgets.Label(new Rect(rect.x, rect.y + 16, 150, 20), "RAV_ArtCreator_Memorial".Translate());
-                Text.Font = GameFont.Small;
-                Text.Anchor = TextAnchor.UpperLeft;
-                GUI.color = Color.white;
+                RAVTheme.Badge(new Rect(rect.xMax - 6f - 56f, rect.y + 6f, 56f, 20f), "RAV_ArtCreator_Memorial".Translate().ToString(), new Color(0.34f, 0.13f, 0.13f, 0.95f), RAVTheme.TextMain);
             }
 
-            if (tex != null)
-            {
-                GUI.DrawTexture(imgRect, tex, ScaleMode.ScaleToFit);
-                if (Widgets.ButtonInvisible(imgRect)) Find.WindowStack.Add(new Dialog_ShowImage(tex, art, selectedPawn));
-            }
-            else Widgets.Label(imgRect, "RAV_Gallery_FileLost".Translate());
+            float titleY = imgRect.yMax + 4f;
+            RAVTheme.Label(new Rect(rect.x + 8f, titleY, rect.width - 16f, 20f), art.title ?? "", GameFont.Small, RAVTheme.TextMain, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(rect.x + 8f, titleY + 18f, rect.width - 16f, 16f),
+                string.IsNullOrEmpty(art.model) ? "" : art.model, GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
 
-            float btnY = rect.y + 150;
+            float btnY = titleY + 38f;
+            float halfWidth = (rect.width - 22f) / 2f;
+            Rect activeRect = new Rect(rect.x + 8f, btnY, halfWidth, 26f);
+            Rect deleteRect = new Rect(activeRect.xMax + 6f, btnY, halfWidth, 26f);
 
             if (isActive)
             {
-                GUI.color = Color.gray;
-                Widgets.Label(new Rect(rect.x + 5, btnY, 140, 24), "RAV_Gallery_InUse".Translate());
-                GUI.color = Color.white;
+                RAVTheme.Fill(activeRect, RAVTheme.AccentSoft);
+                RAVTheme.Label(activeRect, "RAV_Gallery_InUse".Translate().ToString(), GameFont.Tiny, RAVTheme.Accent, TextAnchor.MiddleCenter);
             }
-            else
+            else if (Widgets.ButtonText(activeRect, "RAV_Gallery_SetActive".Translate()))
             {
-                if (Widgets.ButtonText(new Rect(rect.x + 5, btnY, 140, 24), "RAV_Gallery_SetActive".Translate()))
-                {
-                    dataStore.SetActivePortrait(selectedPawn.ThingID, art.relativePath);
-                    currentActivePath = art.relativePath;
-                    Messages.Message("RAV_Gallery_PortraitUpdated".Translate(), MessageTypeDefOf.TaskCompletion);
-                }
+                dataStore.SetActivePortrait(selectedPawn.ThingID, art.relativePath);
+                currentActivePath = art.relativePath;
+                Messages.Message("RAV_Gallery_PortraitUpdated".Translate(), MessageTypeDefOf.TaskCompletion);
             }
 
-            Rect deleteRect = new Rect(rect.x + 5, btnY + 30, 140, 24);
             if (Widgets.ButtonText(deleteRect, "RAV_Gallery_Delete".Translate(), true, true, true)) DeleteArt(art);
 
             if (PawnPortraitTypeHelper.CanAIGenerate(selectedPawn))
             {
-                Rect stateRect = new Rect(rect.x + 5, btnY + 58, 140, 22);
+                Rect stateRect = new Rect(rect.x + 8f, btnY + 31f, rect.width - 16f, 24f);
                 if (Widgets.ButtonText(stateRect, "RAV_Gallery_SetState".Translate())) OpenStateMenu(art);
             }
+
+            if (hover) RAVTheme.Outline(rect, RAVTheme.Accent, 2f);
         }
 
         private void OpenStateMenu(ArtData art)

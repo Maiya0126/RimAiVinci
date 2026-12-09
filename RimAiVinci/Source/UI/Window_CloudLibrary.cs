@@ -6,14 +6,12 @@ using RimWorld;
 
 namespace RimAiVinci
 {
-    public class Window_CloudLibrary : MainTabWindow
+    public class Window_CloudLibrary : Window
     {
         private const int PageSize = 24;
-        private const float CardGap = 10f;
-        private const float CardHeight = 200f;
-
-        private static readonly Color CardBg = new Color(0.13f, 0.13f, 0.15f, 0.9f);
-        private static readonly Color SelectedFilter = new Color(0.35f, 0.32f, 0.16f, 0.9f);
+        private const float CardGap = 12f;
+        private const float CardHeight = 212f;
+        private const float CardMinWidth = 196f;
 
         private string search = "";
         private int originFilter = 0;   // 0 全部，1 原创，2 转载
@@ -26,7 +24,7 @@ namespace RimAiVinci
         private List<CloudIndexEntry> filtered = new List<CloudIndexEntry>();
         private string filteredSignature = "";
 
-        public override Vector2 InitialSize => new Vector2(1120f, 760f);
+        public override Vector2 InitialSize => new Vector2(1120f, 780f);
 
         public Window_CloudLibrary()
         {
@@ -34,6 +32,7 @@ namespace RimAiVinci
             this.doCloseButton = false;
             this.draggable = true;
             this.resizeable = true;
+            this.absorbInputAroundWindow = true;
         }
 
         public override void PreOpen()
@@ -60,44 +59,39 @@ namespace RimAiVinci
 
             EnsureIndex();
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0, 0, 320, 32), "RAV_Cloud_Title".Translate());
-            Text.Font = GameFont.Small;
+            Rect header = new Rect(0f, 0f, inRect.width, 56f);
+            RAVTheme.HeaderBand(header, "RAV_Cloud_Title".Translate().ToString(), StatusText(), new Rect(inRect.width - 150f, 0f, 150f, 56f));
 
-            Rect refreshRect = new Rect(inRect.width - 110, 2, 110, 28);
-            if (Widgets.ButtonText(refreshRect, "RAV_Cloud_Refresh".Translate()))
+            if (Widgets.ButtonText(new Rect(inRect.width - 126f, 13f, 112f, 30f), "RAV_Cloud_Refresh".Translate()))
             {
                 page = 0;
                 CloudService.RefreshIndex((ok) => { RefreshFiltered(true); });
             }
 
-            Rect statusRect = new Rect(0, 32, inRect.width - 120, 22);
-            GUI.color = string.IsNullOrEmpty(CloudService.LastError) ? new Color(0.7f, 0.7f, 0.7f) : Color.red;
-            Widgets.Label(statusRect, StatusText());
-            GUI.color = Color.white;
+            float top = 68f;
+            float footerHeight = 42f;
+            float leftWidth = 214f;
+            float bodyHeight = inRect.height - top - footerHeight;
 
-            float top = 60f;
-            float leftWidth = 210f;
-            Rect leftRect = new Rect(0, top, leftWidth, inRect.height - top - 34);
+            Rect leftRect = new Rect(0f, top, leftWidth, bodyHeight);
             DrawFilters(leftRect);
 
-            Rect gridRect = new Rect(leftWidth + 10, top, inRect.width - leftWidth - 10, inRect.height - top - 34);
+            Rect gridRect = new Rect(leftWidth + 14f, top, inRect.width - leftWidth - 14f, bodyHeight);
             DrawGrid(gridRect);
 
-            DrawPagination(new Rect(0, inRect.height - 30, inRect.width, 30));
+            DrawPagination(new Rect(0f, inRect.height - footerHeight, inRect.width, footerHeight));
         }
 
         private void DrawNotConfigured(Rect inRect)
         {
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(inRect.ContractedBy(40), "RAV_Cloud_NotConfigured".Translate());
-            Text.Anchor = TextAnchor.UpperLeft;
-
-            string hint = "RAV_Cloud_ConfigHint".Translate();
-            Rect hintRect = new Rect(inRect.width * 0.1f, inRect.height * 0.55f, inRect.width * 0.8f, 60f);
-            GUI.color = new Color(0.7f, 0.7f, 0.7f);
-            Widgets.Label(hintRect, hint);
-            GUI.color = Color.white;
+            Rect card = new Rect(inRect.width * 0.5f - 260f, inRect.height * 0.35f, 520f, 170f);
+            RAVTheme.Card(card, false, false);
+            RAVTheme.Label(new Rect(card.x + 20f, card.y + 24f, card.width - 40f, 30f), "RAV_Cloud_NotConfigured".Translate().ToString(), GameFont.Medium, RAVTheme.TextMain, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(card.x + 20f, card.y + 62f, card.width - 40f, 80f), "RAV_Cloud_ConfigHint".Translate().ToString(), GameFont.Small, RAVTheme.TextMuted, TextAnchor.UpperLeft);
+            if (Widgets.ButtonText(new Rect(card.x + card.width - 130f, card.yMax - 46f, 110f, 32f), "RAV_Cloud_Close".Translate()))
+            {
+                Close();
+            }
         }
 
         private void EnsureIndex()
@@ -111,16 +105,16 @@ namespace RimAiVinci
 
         private string StatusText()
         {
-            if (CloudService.IsLoading) return "RAV_Cloud_Loading".Translate();
+            if (CloudService.IsLoading) return "RAV_Cloud_Loading".Translate().ToString();
 
             if (!string.IsNullOrEmpty(CloudService.LastError))
             {
-                return "RAV_Cloud_LoadFailed".Translate(CloudErrorText(CloudService.LastError));
+                return "RAV_Cloud_LoadFailed".Translate(CloudErrorText(CloudService.LastError)).ToString();
             }
 
             string mirror = string.IsNullOrEmpty(CloudService.MirrorName) ? "GitHub" : CloudService.MirrorName;
             string latency = CloudService.MirrorLatency >= 0 ? (CloudService.MirrorLatency + " ms") : "-";
-            return "RAV_Cloud_Status".Translate(mirror, latency, CloudService.Count);
+            return "RAV_Cloud_Status".Translate(mirror, latency, CloudService.Count).ToString();
         }
 
         public static string CloudErrorText(string code)
@@ -136,75 +130,59 @@ namespace RimAiVinci
 
         private void DrawFilters(Rect rect)
         {
-            Widgets.DrawMenuSection(rect);
-            Rect inner = rect.ContractedBy(8);
+            RAVTheme.Card(rect, false, false);
+            Rect inner = rect.ContractedBy(14f);
 
             float y = inner.y;
-            GUI.color = new Color(0.8f, 0.8f, 0.8f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 20), "RAV_Cloud_Search".Translate());
-            GUI.color = Color.white;
-            y += 20f;
-            search = Widgets.TextField(new Rect(inner.x, y, inner.width, 26), search ?? "");
-            y += 34f;
+            RAVTheme.SectionTitle(new Rect(inner.x, y, inner.width, 18f), "RAV_Cloud_Search".Translate().ToString());
+            y += 21f;
+            search = Widgets.TextField(new Rect(inner.x, y, inner.width, 28f), search ?? "");
+            y += 42f;
 
-            GUI.color = new Color(0.8f, 0.8f, 0.8f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 20), "RAV_Cloud_Filter".Translate());
-            GUI.color = Color.white;
-            y += 20f;
+            RAVTheme.Divider(new Rect(inner.x, y, inner.width, 1f));
+            y += 14f;
 
-            if (DrawFilterButton(new Rect(inner.x, y, inner.width, 24), "RAV_Cloud_Filter_All".Translate(), originFilter == 0)) originFilter = 0;
-            y += 26f;
-            if (DrawFilterButton(new Rect(inner.x, y, inner.width, 24), "RAV_Cloud_Filter_Original".Translate(), originFilter == 1)) originFilter = 1;
-            y += 26f;
-            if (DrawFilterButton(new Rect(inner.x, y, inner.width, 24), "RAV_Cloud_Filter_Repost".Translate(), originFilter == 2)) originFilter = 2;
-            y += 32f;
+            RAVTheme.SectionTitle(new Rect(inner.x, y, inner.width, 18f), "RAV_Cloud_Filter".Translate().ToString());
+            y += 24f;
 
-            GUI.color = new Color(0.8f, 0.8f, 0.8f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 20), "RAV_Cloud_Type".Translate());
-            GUI.color = Color.white;
-            y += 20f;
+            if (RAVTheme.Pill(new Rect(inner.x, y, inner.width, 26f), "RAV_Cloud_Filter_All".Translate().ToString(), originFilter == 0)) originFilter = 0;
+            y += 30f;
+            if (RAVTheme.Pill(new Rect(inner.x, y, inner.width, 26f), "RAV_Cloud_Filter_Original".Translate().ToString(), originFilter == 1)) originFilter = 1;
+            y += 30f;
+            if (RAVTheme.Pill(new Rect(inner.x, y, inner.width, 26f), "RAV_Cloud_Filter_Repost".Translate().ToString(), originFilter == 2)) originFilter = 2;
+            y += 40f;
 
-            float bw = (inner.width - 6) / 2f;
-            if (DrawFilterButton(new Rect(inner.x, y, bw, 24), "RAV_Cloud_Type_All".Translate(), typeFilter == -1)) typeFilter = -1;
-            if (DrawFilterButton(new Rect(inner.x + bw + 6, y, bw, 24), "RAV_Cloud_Type_Human".Translate(), typeFilter == 0)) typeFilter = 0;
-            y += 26f;
-            if (DrawFilterButton(new Rect(inner.x, y, bw, 24), "RAV_Cloud_Type_Animal".Translate(), typeFilter == 1)) typeFilter = 1;
-            if (DrawFilterButton(new Rect(inner.x + bw + 6, y, bw, 24), "RAV_Cloud_Type_Mechanoid".Translate(), typeFilter == 2)) typeFilter = 2;
-            y += 32f;
+            RAVTheme.SectionTitle(new Rect(inner.x, y, inner.width, 18f), "RAV_Cloud_Type".Translate().ToString());
+            y += 24f;
 
-            GUI.color = new Color(0.65f, 0.65f, 0.65f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 40), "RAV_Cloud_PromptFirstHint".Translate());
-            GUI.color = Color.white;
+            float bw = (inner.width - 8f) / 2f;
+            if (RAVTheme.Pill(new Rect(inner.x, y, bw, 26f), "RAV_Cloud_Type_All".Translate().ToString(), typeFilter == -1)) typeFilter = -1;
+            if (RAVTheme.Pill(new Rect(inner.x + bw + 8f, y, bw, 26f), "RAV_Cloud_Type_Human".Translate().ToString(), typeFilter == 0)) typeFilter = 0;
+            y += 30f;
+            if (RAVTheme.Pill(new Rect(inner.x, y, bw, 26f), "RAV_Cloud_Type_Animal".Translate().ToString(), typeFilter == 1)) typeFilter = 1;
+            if (RAVTheme.Pill(new Rect(inner.x + bw + 8f, y, bw, 26f), "RAV_Cloud_Type_Mechanoid".Translate().ToString(), typeFilter == 2)) typeFilter = 2;
+            y += 38f;
+
+            RAVTheme.Divider(new Rect(inner.x, y, inner.width, 1f));
+            y += 14f;
+            RAVTheme.Label(new Rect(inner.x, y, inner.width, 80f), "RAV_Cloud_PromptFirstHint".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.UpperLeft);
 
             RefreshFiltered(false);
         }
 
-        private bool DrawFilterButton(Rect rect, string label, bool selected)
-        {
-            if (selected) Widgets.DrawBoxSolid(rect, SelectedFilter);
-            else Widgets.DrawHighlightIfMouseover(rect);
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = selected ? new Color(1f, 0.85f, 0.3f) : Color.white;
-            Widgets.Label(rect, label);
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
-            return Widgets.ButtonInvisible(rect);
-        }
-
         private void DrawGrid(Rect rect)
         {
+            RefreshFiltered(false);
+
             if (filtered.Count == 0)
             {
-                Text.Anchor = TextAnchor.MiddleCenter;
-                GUI.color = new Color(0.7f, 0.7f, 0.7f);
+                RAVTheme.Card(rect, false, false);
                 string key = CloudService.IsLoaded ? "RAV_Cloud_NoMatch" : "RAV_Cloud_Empty";
-                Widgets.Label(rect, key.Translate());
-                GUI.color = Color.white;
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Label(rect.ContractedBy(30f), key.Translate().ToString(), GameFont.Medium, RAVTheme.TextMuted, TextAnchor.MiddleCenter);
                 return;
             }
 
-            int cols = Mathf.Max(2, Mathf.FloorToInt(rect.width / 210f));
+            int cols = Mathf.Max(2, Mathf.FloorToInt((rect.width + CardGap) / (CardMinWidth + CardGap)));
             float cardW = (rect.width - (cols - 1) * CardGap) / cols;
             int pages = Mathf.Max(1, Mathf.CeilToInt(filtered.Count / (float)PageSize));
             page = Mathf.Clamp(page, 0, pages - 1);
@@ -212,7 +190,7 @@ namespace RimAiVinci
             int end = Mathf.Min(filtered.Count, start + PageSize);
             int rows = Mathf.CeilToInt((end - start) / (float)cols);
 
-            Rect viewRect = new Rect(0, 0, rect.width - 16, rows * (CardHeight + CardGap));
+            Rect viewRect = new Rect(0f, 0f, rect.width - 16f, rows * (CardHeight + CardGap));
             Widgets.BeginScrollView(rect, ref scrollCards, viewRect);
 
             for (int i = start; i < end; i++)
@@ -229,51 +207,45 @@ namespace RimAiVinci
 
         private void DrawCard(Rect rect, CloudIndexEntry entry)
         {
-            Widgets.DrawBoxSolid(rect, CardBg);
-            Widgets.DrawHighlightIfMouseover(rect);
+            bool hover = Mouse.IsOver(rect);
+            RAVTheme.Card(rect, hover, false);
 
-            Rect thumbRect = new Rect(rect.x + (rect.width - 128) / 2f, rect.y + 8, 128, 128);
+            Rect thumbRect = new Rect(rect.x + 8f, rect.y + 8f, rect.width - 16f, 146f);
             Texture2D tex;
             if (CloudService.TryGetThumb(entry.i, out tex) && tex != null)
             {
-                Widgets.DrawTextureFitted(thumbRect, tex, 1f);
+                RAVTheme.Fill(thumbRect, RAVTheme.ThumbBg);
+                Widgets.DrawTextureFitted(thumbRect.ContractedBy(2f), tex, 1f);
             }
             else
             {
-                Widgets.DrawBoxSolid(thumbRect, new Color(0.19f, 0.19f, 0.21f));
-                Text.Anchor = TextAnchor.MiddleCenter;
-                GUI.color = new Color(0.5f, 0.5f, 0.5f);
-                Widgets.Label(thumbRect, "RAV_Cloud_Loading".Translate());
-                GUI.color = Color.white;
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Fill(thumbRect, RAVTheme.ThumbBg);
+                RAVTheme.Label(thumbRect, "RAV_Cloud_Loading".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
                 CloudService.RequestThumb(entry, null);
             }
 
             if (!entry.IsOriginal)
             {
-                Rect badge = new Rect(rect.x + 6, rect.y + 6, 52, 20);
-                Widgets.DrawBoxSolid(badge, new Color(0.35f, 0.35f, 0.35f, 0.95f));
-                Text.Anchor = TextAnchor.MiddleCenter;
-                GUI.color = new Color(0.85f, 0.85f, 0.85f);
-                Widgets.Label(badge, "RAV_Cloud_RepostShort".Translate());
-                GUI.color = Color.white;
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Badge(new Rect(rect.x + 8f, rect.y + 8f, 54f, 20f), "RAV_Cloud_RepostShort".Translate().ToString(),
+                    new Color(0.10f, 0.10f, 0.12f, 0.9f), RAVTheme.TextMuted);
             }
 
-            string title = string.IsNullOrEmpty(entry.t) ? "RAV_Cloud_Untitled".Translate().ToString() : entry.t;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(new Rect(rect.x + 4, rect.y + 140, rect.width - 8, 20), title);
+            string cardTitle = string.IsNullOrEmpty(entry.t) ? "RAV_Cloud_Untitled".Translate().ToString() : entry.t;
+            RAVTheme.Label(new Rect(rect.x + 10f, rect.y + 160f, rect.width - 20f, 20f), cardTitle, GameFont.Small, RAVTheme.TextMain, TextAnchor.MiddleLeft);
 
-            GUI.color = new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(new Rect(rect.x + 4, rect.y + 160, rect.width - 8, 18), entry.a ?? "");
-            GUI.color = Color.white;
+            RAVTheme.Label(new Rect(rect.x + 10f, rect.y + 180f, rect.width - 20f, 16f),
+                string.IsNullOrEmpty(entry.a) ? "RAV_Cloud_Anonymous".Translate().ToString() : entry.a,
+                GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
 
-            GUI.color = new Color(0.6f, 0.6f, 0.6f);
-            Widgets.Label(new Rect(rect.x + 4, rect.y + 178, rect.width - 8, 18), "RAV_Cloud_Stats".Translate(entry.l, entry.d));
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
+            RAVTheme.Label(new Rect(rect.x + 10f, rect.y + 196f, rect.width - 20f, 14f),
+                "RAV_Cloud_Stats".Translate(entry.l, entry.d).ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
 
-            if (Widgets.ButtonInvisible(rect))
+            if (hover)
+            {
+                RAVTheme.Outline(rect, RAVTheme.Accent, 2f);
+            }
+
+            if (Widgets.ButtonInvisible(new Rect(rect.x, rect.y, rect.width, 160f)))
             {
                 Find.WindowStack.Add(new Dialog_CloudEntry(entry));
             }
@@ -284,16 +256,19 @@ namespace RimAiVinci
             int pages = Mathf.Max(1, Mathf.CeilToInt(filtered.Count / (float)PageSize));
             page = Mathf.Clamp(page, 0, pages - 1);
 
-            Rect prev = new Rect(0, rect.y + 2, 80, 26);
-            Rect next = new Rect(90, rect.y + 2, 80, 26);
-            if (page > 0 && Widgets.ButtonText(prev, "RAV_Cloud_Prev".Translate())) page--;
-            if (page < pages - 1 && Widgets.ButtonText(next, "RAV_Cloud_Next".Translate())) page++;
+            RAVTheme.Fill(rect, RAVTheme.PanelDeep);
+            RAVTheme.Fill(new Rect(rect.x, rect.y, rect.width, 1f), RAVTheme.BorderSoft);
 
-            Text.Anchor = TextAnchor.MiddleLeft;
-            GUI.color = new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(new Rect(next.xMax + 10, rect.y + 2, 260, 24), "RAV_Cloud_Page".Translate(page + 1, pages, filtered.Count));
-            GUI.color = Color.white;
-            Text.Anchor = TextAnchor.UpperLeft;
+            Rect prev = new Rect(rect.x + 4f, rect.y + 7f, 88f, 28f);
+            Rect next = new Rect(prev.xMax + 8f, rect.y + 7f, 88f, 28f);
+            if (Widgets.ButtonText(prev, "RAV_Cloud_Prev".Translate(), true, true, page > 0)) page--;
+            if (Widgets.ButtonText(next, "RAV_Cloud_Next".Translate(), true, true, page < pages - 1)) page++;
+
+            RAVTheme.Label(new Rect(next.xMax + 16f, rect.y + 7f, 300f, 28f),
+                "RAV_Cloud_Page".Translate(page + 1, pages, filtered.Count).ToString(), GameFont.Small, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
+
+            RAVTheme.Label(new Rect(rect.xMax - 240f, rect.y + 7f, 232f, 28f),
+                "RAV_Cloud_CountLabel".Translate(filtered.Count).ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleRight);
         }
 
         private void RefreshFiltered(bool resetPage)

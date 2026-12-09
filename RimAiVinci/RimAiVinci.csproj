@@ -119,9 +119,9 @@
     <Compile Include="Source\Cloud\CloudUploadHistory.cs" />
     <Compile Include="Source\Cloud\CloudService.cs" />
     <Compile Include="Source\UI\Window_CloudLibrary.cs" />
+    <Compile Include="Source\UI\RAVTheme.cs" />
     <Compile Include="Source\UI\Dialog_CloudEntry.cs" />
     <Compile Include="Source\UI\Dialog_CloudUpload.cs" />
-    <Compile Include="Source\UI\MainButtonWorker_Cloud.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Assemblies\" />

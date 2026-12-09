@@ -116,7 +116,10 @@
 	<RAV_Gallery_PortraitUpdated>已更新展示画像！</RAV_Gallery_PortraitUpdated>
 	<RAV_Gallery_Delete>删除</RAV_Gallery_Delete>
 	<RAV_Gallery_FileLost>文件丢失</RAV_Gallery_FileLost>
-	<RAV_Gallery_Title>AiVinci 艺术画廊</RAV_Gallery_Title>
+	<RAV_Gallery_Title>AiVinci艺术画廊</RAV_Gallery_Title>
+	<RAV_Gallery_TitleDesc>为角色挑选、生成和管理立绘</RAV_Gallery_TitleDesc>
+	<RAV_Gallery_PawnCount>共 {0} 个角色</RAV_Gallery_PawnCount>
+	<RAV_Gallery_Search>搜索角色</RAV_Gallery_Search>
 	<RAV_Gallery_Recovered>找回了 {0} 张画像。</RAV_Gallery_Recovered>
 	<RAV_Gallery_NoLost>本地未发现丢失的画像记录。</RAV_Gallery_NoLost>
 	<RAV_Gallery_ShowAll>点击显示全部</RAV_Gallery_ShowAll>

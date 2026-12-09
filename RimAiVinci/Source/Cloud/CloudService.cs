@@ -2,7 +2,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -427,7 +430,7 @@ namespace RimAiVinci
             });
         }
 
-        public static void Upload(CloudUploadRequest request, Action<bool, string, string> callback)
+        public static void Upload(CloudUploadRequest request, Action<float> progress, Action<bool, string, string> callback)
         {
             PostJson("/portrait-upload", JsonUtility.ToJson(request), 120, (json, error) =>
             {
@@ -448,7 +451,12 @@ namespace RimAiVinci
                     return;
                 }
                 if (callback != null) callback(resp.ok, null, resp.id);
-            });
+            }, progress);
+        }
+
+        public static void Upload(CloudUploadRequest request, Action<bool, string, string> callback)
+        {
+            Upload(request, null, callback);
         }
 
         public static void Delete(string portraitId, Action<bool, string> callback)
@@ -487,7 +495,7 @@ namespace RimAiVinci
             catch { return null; }
         }
 
-        private static void PostJson(string path, string body, int timeoutSeconds, Action<string, string> done)
+        private static void PostJson(string path, string body, int timeoutSeconds, Action<string, string> done, Action<float> progress = null)
         {
             if (!CloudConfig.IsReady)
             {
@@ -496,6 +504,7 @@ namespace RimAiVinci
             }
 
             string url = CloudConfig.FunctionsBase + path;
+            byte[] payload = Encoding.UTF8.GetBytes(body ?? "");
             Task.Run(async () =>
             {
                 string responseBody = null;
@@ -504,7 +513,10 @@ namespace RimAiVinci
                 {
                     using (CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds)))
                     {
-                        StringContent content = new StringContent(body, Encoding.UTF8, "application/json");
+                        HttpContent content = progress != null
+                            ? (HttpContent)new ProgressContent(payload, progress)
+                            : new ByteArrayContent(payload);
+                        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
                         HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, url);
                         req.Content = content;
                         req.Headers.TryAddWithoutValidation("User-Agent", "RimAiVinci/1.9");
@@ -524,6 +536,39 @@ namespace RimAiVinci
 
                 Enqueue(() => { if (done != null) done(responseBody, error); });
             });
+        }
+
+        // 分块写出请求体，让上传界面能拿到真实发送进度。
+        private sealed class ProgressContent : HttpContent
+        {
+            private const int ChunkSize = 32 * 1024;
+            private readonly byte[] data;
+            private readonly Action<float> onProgress;
+
+            public ProgressContent(byte[] data, Action<float> onProgress)
+            {
+                this.data = data;
+                this.onProgress = onProgress;
+            }
+
+            protected override async Task SerializeToStreamAsync(Stream stream, TransportContext context)
+            {
+                int offset = 0;
+                while (offset < data.Length)
+                {
+                    int count = Math.Min(ChunkSize, data.Length - offset);
+                    await stream.WriteAsync(data, offset, count);
+                    offset += count;
+                    if (onProgress != null) onProgress(data.Length == 0 ? 1f : (float)offset / data.Length);
+                }
+                if (onProgress != null) onProgress(1f);
+            }
+
+            protected override bool TryComputeLength(out long length)
+            {
+                length = data.Length;
+                return true;
+            }
         }
 
         private static async Task<string> GetStringAsync(string url)

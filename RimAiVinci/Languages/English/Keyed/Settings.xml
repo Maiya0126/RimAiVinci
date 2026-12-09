@@ -117,6 +117,9 @@
 	<RAV_Gallery_Delete>Delete</RAV_Gallery_Delete>
 	<RAV_Gallery_FileLost>File missing</RAV_Gallery_FileLost>
 	<RAV_Gallery_Title>AiVinci Art Gallery</RAV_Gallery_Title>
+	<RAV_Gallery_TitleDesc>Pick, generate and manage portraits for each pawn</RAV_Gallery_TitleDesc>
+	<RAV_Gallery_PawnCount>{0} pawns</RAV_Gallery_PawnCount>
+	<RAV_Gallery_Search>Search pawns</RAV_Gallery_Search>
 	<RAV_Gallery_Recovered>Recovered {0} portraits.</RAV_Gallery_Recovered>
 	<RAV_Gallery_NoLost>No lost portraits found locally.</RAV_Gallery_NoLost>
 	<RAV_Gallery_ShowAll>Click to Show All</RAV_Gallery_ShowAll>

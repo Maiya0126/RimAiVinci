@@ -2,6 +2,9 @@
 <LanguageData>
 
 	<RAV_Cloud_Title>Cloud Library</RAV_Cloud_Title>
+	<RAV_Cloud_Open>Open Cloud Library</RAV_Cloud_Open>
+	<RAV_Cloud_OpenPlayingOnly>The cloud library can only be opened in game.</RAV_Cloud_OpenPlayingOnly>
+	<RAV_Cloud_SettingsDesc>Browse and upload portraits and prompts shared by players.</RAV_Cloud_SettingsDesc>
 	<RAV_Cloud_Refresh>Refresh</RAV_Cloud_Refresh>
 	<RAV_Cloud_Loading>Loading cloud library...</RAV_Cloud_Loading>
 	<RAV_Cloud_NotConfigured>The cloud library is not configured.</RAV_Cloud_NotConfigured>
@@ -22,6 +25,8 @@
 	<RAV_Cloud_NoMatch>No entries match the current filters.</RAV_Cloud_NoMatch>
 	<RAV_Cloud_Empty>The cloud library is empty. Upload the first portrait from the gallery.</RAV_Cloud_Empty>
 	<RAV_Cloud_Untitled>Untitled</RAV_Cloud_Untitled>
+	<RAV_Cloud_Anonymous>Anonymous</RAV_Cloud_Anonymous>
+	<RAV_Cloud_CountLabel>{0} entries</RAV_Cloud_CountLabel>
 	<RAV_Cloud_RepostShort>Repost</RAV_Cloud_RepostShort>
 	<RAV_Cloud_RepostBadge>[Repost]</RAV_Cloud_RepostBadge>
 	<RAV_Cloud_Stats>Likes {0} / Downloads {1}</RAV_Cloud_Stats>
@@ -66,6 +71,11 @@
 	<RAV_Cloud_Report_Other>Other</RAV_Cloud_Report_Other>
 
 	<RAV_Cloud_Upload_Title>Upload to Cloud Library</RAV_Cloud_Upload_Title>
+	<RAV_Cloud_Upload_HeaderHint>Prompt and style first; images are previews only.</RAV_Cloud_Upload_HeaderHint>
+	<RAV_Cloud_Upload_Preview>Preview</RAV_Cloud_Upload_Preview>
+	<RAV_Cloud_Upload_SectionContent>Details</RAV_Cloud_Upload_SectionContent>
+	<RAV_Cloud_Upload_SectionSource>Source and permission</RAV_Cloud_Upload_SectionSource>
+	<RAV_Cloud_Upload_FooterHint>Original works can be uploaded directly; reposts need a source note.</RAV_Cloud_Upload_FooterHint>
 	<RAV_Cloud_Upload_NoTexture>Failed to read the local image.</RAV_Cloud_Upload_NoTexture>
 	<RAV_Cloud_Upload_LocalMeta>Local generation info</RAV_Cloud_Upload_LocalMeta>
 	<RAV_Cloud_Upload_MetaMissing>This portrait has no generation info. You can still upload it, but model and style will be empty.</RAV_Cloud_Upload_MetaMissing>
@@ -83,6 +93,7 @@
 	<RAV_Cloud_Upload_NoteRequired>Required for reposts. e.g. from a Tieba post, or a character from a mod</RAV_Cloud_Upload_NoteRequired>
 	<RAV_Cloud_Upload_Consent>I confirm I have the right to share this, and agree to let the cloud library display and distribute this prompt and preview.</RAV_Cloud_Upload_Consent>
 	<RAV_Cloud_Upload_Running>Uploading...</RAV_Cloud_Upload_Running>
+	<RAV_Cloud_Upload_Processing>Processing on server...</RAV_Cloud_Upload_Processing>
 	<RAV_Cloud_Upload_Button>Upload</RAV_Cloud_Upload_Button>
 	<RAV_Cloud_Upload_EncodeFailed>Image encoding failed: {0}</RAV_Cloud_Upload_EncodeFailed>
 	<RAV_Cloud_Upload_OK>Upload succeeded. It will appear after the index refreshes.</RAV_Cloud_Upload_OK>
@@ -119,7 +130,5 @@
 	<RAV_Cloud_Error_encode_failed>Image encoding failed.</RAV_Cloud_Error_encode_failed>
 	<RAV_Cloud_Error_index_parse_failed>Failed to parse the index.</RAV_Cloud_Error_index_parse_failed>
 	<RAV_Cloud_Error_bad_response>Unexpected cloud response.</RAV_Cloud_Error_bad_response>
-
-	<RAV_Check_ShowCloudTab>Show cloud library tab</RAV_Check_ShowCloudTab>
 
 </LanguageData>

@@ -310,10 +310,22 @@ namespace RimAiVinci
                     if (def != null) def.buttonVisible = settings.showBottomTab;
                 }
 
-                listing.CheckboxLabeled("RAV_Check_ShowCloudTab".Translate(), ref settings.showCloudTab);
+                listing.Gap(6f);
+                listing.Label("<b>" + "RAV_Cloud_Title".Translate() + "</b>");
+                listing.Label("<color=grey>" + "RAV_Cloud_SettingsDesc".Translate() + "</color>");
+                Rect cloudBtnRect = listing.GetRect(30f);
+                bool cloudEnabled = CloudConfig.IsReady && Current.ProgramState == ProgramState.Playing;
+                if (Widgets.ButtonText(cloudBtnRect, "RAV_Cloud_Open".Translate(), true, false, cloudEnabled))
+                {
+                    Find.WindowStack.Add(new Window_CloudLibrary());
+                }
                 if (!CloudConfig.IsReady)
                 {
                     listing.Label("<color=grey>" + "RAV_Cloud_NotConfigured".Translate() + "</color>");
+                }
+                else if (Current.ProgramState != ProgramState.Playing)
+                {
+                    listing.Label("<color=grey>" + "RAV_Cloud_OpenPlayingOnly".Translate() + "</color>");
                 }
 
                 listing.CheckboxLabeled("RAV_Check_AutoMemorial".Translate(), ref settings.autoCaptureMemorial);
