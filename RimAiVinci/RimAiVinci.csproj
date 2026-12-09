@@ -103,6 +103,7 @@
     <Compile Include="Source\Core\RimAiVinciSettings.cs" />
     <Compile Include="Source\Patches\HarmonyInit.cs" />
     <Compile Include="Source\Patches\HarmonyPatches.cs" />
+    <Compile Include="Source\Patches\Patch_MainButtonCompact.cs" />
     <Compile Include="Source\Patches\Patch_PortraitDisplay.cs" />
     <Compile Include="Source\UI\Dialog_ShowImage.cs" />
     <Compile Include="Source\UI\MainButtonWorker_Gallery.cs" />
