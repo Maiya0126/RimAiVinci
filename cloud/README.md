@@ -109,12 +109,19 @@ SteamID64 可以从游戏的开发者工具里用「复制云端ID」拿到。
 
 ## 7. 客户端配置
 
-客户端只需要两个值：
+客户端不需要任何密钥。把 `cloud-config.example.json` 复制为模组根目录的 `cloud-config.json`，然后填写：
 
-- Supabase Project URL：`https://<project-ref>.supabase.co`
-- 函数基址：`https://<project-ref>.supabase.co/functions/v1`
+```json
+{
+  "enabled": true,
+  "functions_base": "https://<project-ref>.supabase.co/functions/v1",
+  "mirror_owner": "Maiya0126",
+  "mirror_repo": "RimAiVinci-Portraits",
+  "mirror_branch": "main"
+}
+```
 
-这两个值会写在 `Source/Cloud/CloudConfig.cs`。函数已关闭 JWT 校验，客户端不需要 anon key，也不需要在 DLL 里放任何密钥。
+缺少这个文件或 `enabled` 为 `false` 时，云库标签自动隐藏，不会报红字。函数已关闭 JWT 校验，客户端不需要 anon key，也不需要在 DLL 里放任何密钥。
 
 ## 8. 联调检查
 

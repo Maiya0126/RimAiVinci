@@ -1,4 +1,5 @@
 ﻿using LudeonTK;
+using UnityEngine;
 using Verse;
 using RimWorld;
 
@@ -23,6 +24,22 @@ namespace RimAiVinci
         {
             if (p == null) return;
             Find.WindowStack.Add(new Window_ArtCreator(p));
+        }
+
+        // ==========================================
+        // 2.5 云端身份：复制 SteamID64，用于白名单与封禁
+        // ==========================================
+        [DebugAction("Rim Ai Vinci", "复制云端ID (Copy Cloud ID)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void CopyCloudId()
+        {
+            string id = SteamIdentity.SteamId64;
+            if (string.IsNullOrEmpty(id))
+            {
+                Messages.Message("未读取到云端ID。", MessageTypeDefOf.RejectInput);
+                return;
+            }
+            GUIUtility.systemCopyBuffer = id;
+            Messages.Message("已复制云端ID：" + id, MessageTypeDefOf.TaskCompletion);
         }
 
         // ==========================================

@@ -176,6 +176,7 @@ xcopy /s /y /i "$(ProjectDir)About" %25MOD_DIR%25\About
 xcopy /s /y /i "$(ProjectDir)Textures" %25MOD_DIR%25\Textures
 xcopy /s /y /i "$(ProjectDir)Languages" %25MOD_DIR%25\Languages
 copy /y "$(ProjectDir)LoadFolders.xml" %25MOD_DIR%25\LoadFolders.xml
+if exist "$(ProjectDir)cloud-config.json" copy /y "$(ProjectDir)cloud-config.json" %25MOD_DIR%25\cloud-config.json
 
 echo [MaiyaMod] 部署完成！1.6/1.7 双版本结构已同步。</PostBuildEvent>
   </PropertyGroup>
