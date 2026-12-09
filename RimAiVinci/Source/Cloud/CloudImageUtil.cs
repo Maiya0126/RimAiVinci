@@ -7,14 +7,14 @@ namespace RimAiVinci
     // 不透明图走 JPEG（体积小），带透明的图走 PNG（保留 alpha）。
     public static class CloudImageUtil
     {
-        public const int ThumbSize = 320;
+        public const int ThumbSize = 256;
         public const int PreviewSize = 512;
 
         public static byte[] EncodeThumb(Texture2D src, bool keepAlpha, out string error)
         {
             return keepAlpha
-                ? EncodeSquarePngUnderLimit(src, ThumbSize, 128 * 1024, out error)
-                : EncodeSquareJpegUnderLimit(src, ThumbSize, 64 * 1024, out error);
+                ? EncodeSquarePngUnderLimit(src, ThumbSize, 96 * 1024, out error)
+                : EncodeSquareJpegUnderLimit(src, ThumbSize, 48 * 1024, out error);
         }
 
         public static byte[] EncodePreview(Texture2D src, bool keepAlpha, out string error)

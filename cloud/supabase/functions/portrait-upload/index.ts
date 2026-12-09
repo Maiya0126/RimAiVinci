@@ -25,9 +25,10 @@ const STEAM_HASH_SECRET = Deno.env.get("STEAM_HASH_SECRET") || "";
 const DAILY_LIMIT = Number(Deno.env.get("DAILY_LIMIT") || "5");
 const TOTAL_LIMIT = Number(Deno.env.get("TOTAL_LIMIT") || "50");
 const GLOBAL_DAILY_LIMIT = Number(Deno.env.get("GLOBAL_DAILY_LIMIT") || "100");
-const GLOBAL_TOTAL_LIMIT = Number(Deno.env.get("GLOBAL_TOTAL_LIMIT") || "5000");
+const GLOBAL_TOTAL_LIMIT = Number(Deno.env.get("GLOBAL_TOTAL_LIMIT") || "20000");
 
-// 5000 条按 512 预览估算约 0.5GB，给 Git 历史留出余量。
+// 20000 条按 512 预览加 256 缩略估算约 1.6GB，仍在 GitHub 仓库 5GB 硬上限内。
+// 超过 1GB 时 GitHub 只给建议性警告，不影响公开读取。
 const MAX_THUMB_BYTES = 128 * 1024;
 const MAX_PREVIEW_BYTES = 450 * 1024;
 const MAX_PROMPT = 4000;
