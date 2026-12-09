@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
-	<RAV_Cloud_Title>云库</RAV_Cloud_Title>
-	<RAV_Cloud_Open>打开云库</RAV_Cloud_Open>
-	<RAV_Cloud_OpenPlayingOnly>云库只能在游戏内打开。</RAV_Cloud_OpenPlayingOnly>
+	<RAV_Cloud_Title>云端艺廊</RAV_Cloud_Title>
+	<RAV_Cloud_Open>云端艺廊</RAV_Cloud_Open>
+	<RAV_Cloud_OpenPlayingOnly>云端艺廊只能在游戏内打开。</RAV_Cloud_OpenPlayingOnly>
 	<RAV_Cloud_SettingsDesc>浏览、上传玩家分享的立绘与提示词。</RAV_Cloud_SettingsDesc>
 	<RAV_Cloud_Refresh>刷新</RAV_Cloud_Refresh>
 	<RAV_Cloud_Loading>正在读取云库...</RAV_Cloud_Loading>

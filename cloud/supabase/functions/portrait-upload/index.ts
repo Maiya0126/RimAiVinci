@@ -2,7 +2,7 @@
  * RimAiVinci cloud portrait upload.
  *
  * Validates the uploader, enforces ban/whitelist/quota, writes the entry JSON
- * plus thumb/preview JPEGs to the public storage repo through the GitHub Git
+ * plus thumb/preview images (JPEG or PNG) to the public storage repo through the GitHub Git
  * Data API, and records metadata in Supabase.
  *
  * Required function secrets:
@@ -25,10 +25,11 @@ const STEAM_HASH_SECRET = Deno.env.get("STEAM_HASH_SECRET") || "";
 const DAILY_LIMIT = Number(Deno.env.get("DAILY_LIMIT") || "5");
 const TOTAL_LIMIT = Number(Deno.env.get("TOTAL_LIMIT") || "50");
 const GLOBAL_DAILY_LIMIT = Number(Deno.env.get("GLOBAL_DAILY_LIMIT") || "100");
-const GLOBAL_TOTAL_LIMIT = Number(Deno.env.get("GLOBAL_TOTAL_LIMIT") || "20000");
+const GLOBAL_TOTAL_LIMIT = Number(Deno.env.get("GLOBAL_TOTAL_LIMIT") || "5000");
 
-const MAX_THUMB_BYTES = 64 * 1024;
-const MAX_PREVIEW_BYTES = 200 * 1024;
+// 5000 条按 768 预览估算约 0.8GB，落在 GitHub 仓库 1GB 建议线内。
+const MAX_THUMB_BYTES = 128 * 1024;
+const MAX_PREVIEW_BYTES = 600 * 1024;
 const MAX_PROMPT = 4000;
 const MAX_NEGATIVE = 2000;
 const MAX_NOTE = 200;
@@ -110,6 +111,17 @@ function toBase64(bytes: Uint8Array): string {
 
 function isJpeg(bytes: Uint8Array): boolean {
   return bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
+// PNG 签名：89 50 4E 47 0D 0A 1A 0A
+function isPng(bytes: Uint8Array): boolean {
+  return bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+}
+
+function imageExt(bytes: Uint8Array): string {
+  if (isJpeg(bytes)) return "jpg";
+  if (isPng(bytes)) return "png";
+  return "";
 }
 
 function text(value: unknown, max: number): string {
@@ -215,7 +227,9 @@ Deno.serve(async (req) => {
   } catch {
     return fail("bad_base64", 400);
   }
-  if (!isJpeg(thumb) || !isJpeg(preview)) return fail("not_jpeg", 400);
+  const thumbExt = imageExt(thumb);
+  const previewExt = imageExt(preview);
+  if (!thumbExt || !previewExt) return fail("not_jpeg", 400);
   if (thumb.length > MAX_THUMB_BYTES) return fail("thumb_too_large", 413);
   if (preview.length > MAX_PREVIEW_BYTES) return fail("preview_too_large", 413);
 
@@ -273,8 +287,8 @@ Deno.serve(async (req) => {
   }
 
   const id = crypto.randomUUID();
-  const thumbPath = `thumbs/${id}.jpg`;
-  const previewPath = `previews/${id}.jpg`;
+  const thumbPath = `thumbs/${id}.${thumbExt}`;
+  const previewPath = `previews/${id}.${previewExt}`;
   const entryPath = `entries/${id}.json`;
   const createdAt = new Date().toISOString();
 

@@ -59,7 +59,7 @@ namespace RimAiVinci
             float scrollY = inRect.y + topBtnHeight + 4f;
             float scrollHeight = inRect.height - topBtnHeight - 4f;
             Rect topRect = new Rect(inRect.x, scrollY, inRect.width, scrollHeight);
-            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 1600f);
+            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 1900f);
 
             Widgets.BeginScrollView(topRect, ref scrollPos, viewRect);
             Listing_Standard listing = new Listing_Standard();

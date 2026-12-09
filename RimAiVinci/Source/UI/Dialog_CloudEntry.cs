@@ -15,7 +15,7 @@ namespace RimAiVinci
         private bool liked;
         private Vector2 scrollRight = Vector2.zero;
 
-        public override Vector2 InitialSize => new Vector2(840f, 680f);
+        public override Vector2 InitialSize => new Vector2(860f, 700f);
 
         public Dialog_CloudEntry(CloudIndexEntry entry)
         {
@@ -55,42 +55,43 @@ namespace RimAiVinci
 
         public override void DoWindowContents(Rect inRect)
         {
+            RAVTheme.Fill(inRect, RAVTheme.Page);
+
             CloudService.Pump();
 
             string title = summary != null && !string.IsNullOrEmpty(summary.t) ? summary.t : "RAV_Cloud_Untitled".Translate().ToString();
             bool isOwn = summary != null && CloudUploadHistory.Has(summary.i);
 
-            Rect header = new Rect(0f, 0f, inRect.width, 56f);
+            Rect header = new Rect(0f, 0f, inRect.width, 64f);
             string subtitle = summary == null ? "" : (string.IsNullOrEmpty(summary.a) ? "RAV_Cloud_Anonymous".Translate().ToString() : summary.a);
-            float rightAreaWidth = isOwn ? 210f : 130f;
-            RAVTheme.HeaderBand(header, title, subtitle, new Rect(inRect.width - rightAreaWidth, 0f, rightAreaWidth, 56f));
+            float rightAreaWidth = isOwn ? 220f : 140f;
+            RAVTheme.HeaderBand(header, title, subtitle, new Rect(inRect.width - rightAreaWidth, 0f, rightAreaWidth, 64f));
 
             if (summary != null && !summary.IsOriginal)
             {
-                RAVTheme.Badge(new Rect(inRect.width - (isOwn ? 206f : 116f), 18f, 76f, 22f), "RAV_Cloud_RepostBadge".Translate().ToString(),
+                RAVTheme.Badge(new Rect(inRect.width - (isOwn ? 214f : 124f), 20f, 78f, 22f), "RAV_Cloud_RepostBadge".Translate().ToString(),
                     RAVTheme.PanelAlt, RAVTheme.TextMuted);
             }
 
             if (isOwn)
             {
-                if (Widgets.ButtonText(new Rect(inRect.width - 120f, 13f, 106f, 28f), "RAV_Cloud_Delete".Translate()))
+                if (RAVTheme.ButtonText(new Rect(inRect.width - 126f, 15f, 112f, 30f), "RAV_Cloud_Delete".Translate()))
                 {
                     ConfirmDelete();
                 }
             }
 
-            float top = 68f;
-            float bottomHeight = 58f;
-            float leftWidth = 332f;
+            float top = 78f;
+            float bottomHeight = 60f;
+            float leftWidth = 340f;
             float contentHeight = inRect.height - top - bottomHeight;
 
-            Rect previewCard = new Rect(0f, top, leftWidth, leftWidth);
-            RAVTheme.Card(previewCard, false, false);
-            Rect previewInner = previewCard.ContractedBy(10f);
+            Rect frameRect = new Rect(0f, top, leftWidth, leftWidth);
+            Rect previewInner = RAVTheme.Frame(frameRect, 10f);
             RAVTheme.Fill(previewInner, RAVTheme.ThumbBg);
             if (preview != null)
             {
-                Widgets.DrawTextureFitted(previewInner.ContractedBy(2f), preview, 1f);
+                Widgets.DrawTextureFitted(previewInner, preview, 1f);
             }
             else
             {
@@ -98,18 +99,18 @@ namespace RimAiVinci
                     GameFont.Small, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
             }
 
-            Rect infoCard = new Rect(0f, previewCard.yMax + 10f, leftWidth, contentHeight - previewCard.height - 10f);
+            Rect infoCard = new Rect(0f, frameRect.yMax + 12f, leftWidth, contentHeight - frameRect.height - 12f);
             RAVTheme.Card(infoCard, false, false);
-            DrawMeta(infoCard.ContractedBy(12f));
+            DrawMeta(infoCard.ContractedBy(14f));
 
-            Rect rightCard = new Rect(leftWidth + 12f, top, inRect.width - leftWidth - 12f, contentHeight);
+            Rect rightCard = new Rect(leftWidth + 14f, top, inRect.width - leftWidth - 14f, contentHeight);
             RAVTheme.Card(rightCard, false, false);
-            DrawPrompt(rightCard.ContractedBy(14f));
+            DrawPrompt(rightCard.ContractedBy(16f));
 
             Rect bottom = new Rect(0f, inRect.height - bottomHeight, inRect.width, bottomHeight);
-            RAVTheme.Fill(bottom, RAVTheme.PanelDeep);
-            RAVTheme.Fill(new Rect(bottom.x, bottom.y, bottom.width, 1f), RAVTheme.BorderSoft);
-            DrawButtons(new Rect(12f, bottom.y + 13f, inRect.width - 24f, 32f));
+            RAVTheme.Fill(bottom, RAVTheme.Page);
+            RAVTheme.Fill(new Rect(bottom.x, bottom.y, bottom.width, 1f), RAVTheme.LineStrong);
+            DrawButtons(new Rect(16f, bottom.y + 14f, inRect.width - 32f, 32f));
         }
 
         private void DrawMeta(Rect rect)
@@ -137,8 +138,8 @@ namespace RimAiVinci
         private float DrawMetaLine(Rect rect, float y, string labelKey, string value)
         {
             if (string.IsNullOrEmpty(value)) return y;
-            RAVTheme.Label(new Rect(rect.x, rect.y + y, 84f, 18f), labelKey.Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
-            RAVTheme.Label(new Rect(rect.x + 88f, rect.y + y, rect.width - 88f, 18f), value, GameFont.Tiny, RAVTheme.TextMain, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(rect.x, rect.y + y, 86f, 18f), labelKey.Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(rect.x + 90f, rect.y + y, rect.width - 90f, 18f), value, GameFont.Tiny, RAVTheme.Ink, TextAnchor.MiddleLeft);
             return y + 19f;
         }
 
@@ -148,34 +149,34 @@ namespace RimAiVinci
 
             if (detail == null)
             {
-                RAVTheme.Label(new Rect(rect.x, rect.y + 26f, rect.width, 40f), detailFailed ? "RAV_Cloud_DetailFailed".Translate().ToString() : "RAV_Cloud_Loading".Translate().ToString(),
+                RAVTheme.Label(new Rect(rect.x, rect.y + 28f, rect.width, 40f), detailFailed ? "RAV_Cloud_DetailFailed".Translate().ToString() : "RAV_Cloud_Loading".Translate().ToString(),
                     GameFont.Small, RAVTheme.TextFaint, TextAnchor.UpperLeft);
                 return;
             }
 
-            Rect viewRect = new Rect(rect.x, rect.y + 26f, rect.width, rect.height - 26f);
+            Rect viewRect = new Rect(rect.x, rect.y + 28f, rect.width, rect.height - 28f);
             float textWidth = viewRect.width - 16f;
             float promptHeight = Mathf.Max(60f, Text.CalcHeight(detail.prompt ?? "", textWidth));
             float noteHeight = 0f;
             if (!detail.is_original && !string.IsNullOrEmpty(detail.note))
             {
-                noteHeight = 34f + Mathf.Max(30f, Text.CalcHeight(detail.note, textWidth));
+                noteHeight = 38f + Mathf.Max(30f, Text.CalcHeight(detail.note, textWidth));
             }
 
             Rect contentRect = new Rect(0f, 0f, textWidth, promptHeight + noteHeight + 8f);
             Widgets.BeginScrollView(viewRect, ref scrollRight, contentRect);
 
             float y = 0f;
-            RAVTheme.Label(new Rect(0f, y, textWidth, promptHeight), detail.prompt ?? "", GameFont.Small, RAVTheme.TextMain, TextAnchor.UpperLeft);
-            y += promptHeight + 10f;
+            RAVTheme.Label(new Rect(0f, y, textWidth, promptHeight), detail.prompt ?? "", GameFont.Small, RAVTheme.Ink, TextAnchor.UpperLeft);
+            y += promptHeight + 12f;
 
             if (noteHeight > 0f)
             {
                 RAVTheme.Divider(new Rect(0f, y, textWidth, 1f));
-                y += 10f;
+                y += 12f;
                 RAVTheme.Label(new Rect(0f, y, textWidth, 18f), "RAV_Cloud_Source".Translate().ToString(), GameFont.Tiny, RAVTheme.Accent, TextAnchor.MiddleLeft);
-                y += 20f;
-                RAVTheme.Label(new Rect(0f, y, textWidth, noteHeight - 20f), detail.note, GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.UpperLeft);
+                y += 22f;
+                RAVTheme.Label(new Rect(0f, y, textWidth, noteHeight - 22f), detail.note, GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.UpperLeft);
             }
 
             Widgets.EndScrollView();
@@ -185,13 +186,13 @@ namespace RimAiVinci
         {
             float x = rect.x;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, 100f, 32f), liked ? "RAV_Cloud_Unlike".Translate() : "RAV_Cloud_Like".Translate()))
+            if (RAVTheme.ButtonText(new Rect(x, rect.y, 100f, 32f), liked ? "RAV_Cloud_Unlike".Translate() : "RAV_Cloud_Like".Translate(), liked))
             {
                 ToggleLike();
             }
             x += 108f;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, 118f, 32f), "RAV_Cloud_CopyPrompt".Translate()))
+            if (RAVTheme.ButtonText(new Rect(x, rect.y, 118f, 32f), "RAV_Cloud_CopyPrompt".Translate()))
             {
                 if (detail != null && !string.IsNullOrEmpty(detail.prompt))
                 {
@@ -201,24 +202,24 @@ namespace RimAiVinci
             }
             x += 126f;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, 118f, 32f), "RAV_Cloud_ApplyPrompt".Translate()))
+            if (RAVTheme.ButtonText(new Rect(x, rect.y, 118f, 32f), "RAV_Cloud_ApplyPrompt".Translate(), true))
             {
                 ApplyPrompt();
             }
             x += 126f;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, 152f, 32f), "RAV_Cloud_SavePreview".Translate()))
+            if (RAVTheme.ButtonText(new Rect(x, rect.y, 152f, 32f), "RAV_Cloud_SavePreview".Translate()))
             {
                 SavePreview();
             }
             x += 160f;
 
-            if (Widgets.ButtonText(new Rect(x, rect.y, 88f, 32f), "RAV_Cloud_Report".Translate()))
+            if (RAVTheme.ButtonText(new Rect(x, rect.y, 88f, 32f), "RAV_Cloud_Report".Translate()))
             {
                 OpenReportMenu();
             }
 
-            if (Widgets.ButtonText(new Rect(rect.xMax - 96f, rect.y, 96f, 32f), "RAV_Cloud_Close".Translate()))
+            if (RAVTheme.ButtonText(new Rect(rect.xMax - 96f, rect.y, 96f, 32f), "RAV_Cloud_Close".Translate()))
             {
                 Close();
             }

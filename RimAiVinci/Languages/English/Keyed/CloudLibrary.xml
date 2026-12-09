@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
-	<RAV_Cloud_Title>Cloud Library</RAV_Cloud_Title>
-	<RAV_Cloud_Open>Open Cloud Library</RAV_Cloud_Open>
-	<RAV_Cloud_OpenPlayingOnly>The cloud library can only be opened in game.</RAV_Cloud_OpenPlayingOnly>
+	<RAV_Cloud_Title>Cloud Gallery</RAV_Cloud_Title>
+	<RAV_Cloud_Open>Cloud Gallery</RAV_Cloud_Open>
+	<RAV_Cloud_OpenPlayingOnly>The cloud gallery can only be opened in game.</RAV_Cloud_OpenPlayingOnly>
 	<RAV_Cloud_SettingsDesc>Browse and upload portraits and prompts shared by players.</RAV_Cloud_SettingsDesc>
 	<RAV_Cloud_Refresh>Refresh</RAV_Cloud_Refresh>
 	<RAV_Cloud_Loading>Loading cloud library...</RAV_Cloud_Loading>
