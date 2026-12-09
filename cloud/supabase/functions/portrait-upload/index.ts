@@ -27,9 +27,9 @@ const TOTAL_LIMIT = Number(Deno.env.get("TOTAL_LIMIT") || "50");
 const GLOBAL_DAILY_LIMIT = Number(Deno.env.get("GLOBAL_DAILY_LIMIT") || "100");
 const GLOBAL_TOTAL_LIMIT = Number(Deno.env.get("GLOBAL_TOTAL_LIMIT") || "5000");
 
-// 5000 条按 768 预览估算约 0.8GB，落在 GitHub 仓库 1GB 建议线内。
+// 5000 条按 512 预览估算约 0.5GB，给 Git 历史留出余量。
 const MAX_THUMB_BYTES = 128 * 1024;
-const MAX_PREVIEW_BYTES = 600 * 1024;
+const MAX_PREVIEW_BYTES = 450 * 1024;
 const MAX_PROMPT = 4000;
 const MAX_NEGATIVE = 2000;
 const MAX_NOTE = 200;

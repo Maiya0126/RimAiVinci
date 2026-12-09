@@ -8,7 +8,7 @@ namespace RimAiVinci
     public static class CloudImageUtil
     {
         public const int ThumbSize = 320;
-        public const int PreviewSize = 768;
+        public const int PreviewSize = 512;
 
         public static byte[] EncodeThumb(Texture2D src, bool keepAlpha, out string error)
         {
@@ -20,8 +20,8 @@ namespace RimAiVinci
         public static byte[] EncodePreview(Texture2D src, bool keepAlpha, out string error)
         {
             return keepAlpha
-                ? EncodeSquarePngUnderLimit(src, PreviewSize, 600 * 1024, out error)
-                : EncodeSquareJpegUnderLimit(src, PreviewSize, 200 * 1024, out error);
+                ? EncodeSquarePngUnderLimit(src, PreviewSize, 450 * 1024, out error)
+                : EncodeSquareJpegUnderLimit(src, PreviewSize, 120 * 1024, out error);
         }
 
         public static bool HasTransparency(Texture2D src)
