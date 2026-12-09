@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Verse;
 using RimWorld;
 using System.Collections.Generic;
@@ -198,7 +198,7 @@ namespace RimAiVinci
 
             Rect scanRect = new Rect(rightX - 178f, topY, 178f, btnHeight);
             rightX -= 184f;
-            if (RAVTheme.ButtonText(scanRect, "RAV_Gallery_ScanRecover".Translate()))
+            if (RAVTheme.ButtonText(scanRect, "RAV_Gallery_ScanRecover".Translate(), false, true, GameFont.Tiny))
             {
                 int count = ArtFileSystem.ScanAndReconcile(dataStore);
                 if (count > 0) { Messages.Message("RAV_Gallery_Recovered".Translate(count), MessageTypeDefOf.TaskCompletion); RefreshData(); }
@@ -207,12 +207,12 @@ namespace RimAiVinci
 
             Rect folderRect = new Rect(rightX - 170f, topY, 170f, btnHeight);
             rightX -= 176f;
-            if (RAVTheme.ButtonText(folderRect, "RAV_Btn_OpenGallery".Translate())) Application.OpenURL(ArtFileSystem.GetActualSaveDir());
+            if (RAVTheme.ButtonText(folderRect, "RAV_Btn_OpenGallery".Translate(), false, true, GameFont.Tiny)) Application.OpenURL(ArtFileSystem.GetActualSaveDir());
 
             string filterLabel = showAllPawns ? "RAV_Gallery_ShowColony".Translate() : "RAV_Gallery_ShowAll".Translate();
             Rect filterRect = new Rect(rightX - 160f, topY, 160f, btnHeight);
             rightX -= 166f;
-            if (RAVTheme.ButtonText(filterRect, filterLabel))
+            if (RAVTheme.ButtonText(filterRect, filterLabel, false, true, GameFont.Tiny))
             {
                 showAllPawns = !showAllPawns;
                 RefreshData();
@@ -221,7 +221,7 @@ namespace RimAiVinci
             string deadLabel = showDeadPawns ? "RAV_Gallery_OnlyAlive".Translate() : "RAV_Gallery_ShowDead".Translate();
             Rect deadRect = new Rect(rightX - 130f, topY, 130f, btnHeight);
             rightX -= 136f;
-            if (RAVTheme.ButtonText(deadRect, deadLabel))
+            if (RAVTheme.ButtonText(deadRect, deadLabel, false, true, GameFont.Tiny))
             {
                 showDeadPawns = !showDeadPawns;
                 RefreshData();
@@ -279,7 +279,7 @@ namespace RimAiVinci
 
                 Color nameColor = isSelected ? RAVTheme.Ink : (p.Dead ? RAVTheme.Danger : RAVTheme.TextMain);
                 string displayName = (p.Dead ? "† " : "") + (p.Name != null ? p.Name.ToStringShort : p.def.label);
-                RAVTheme.Label(new Rect(10f, y, viewRect.width - 14f, 30f), displayName, GameFont.Small, nameColor, TextAnchor.MiddleLeft);
+                RAVTheme.Label(new Rect(10f, y, viewRect.width - 14f, 30f), displayName, GameFont.Tiny, nameColor, TextAnchor.MiddleLeft);
                 y += 32f;
             }
             Widgets.EndScrollView();
@@ -296,8 +296,8 @@ namespace RimAiVinci
                 string btnLabel = "RAV_Gallery_CreateNew".Translate(pawnLabel);
                 Rect createRect = new Rect(topBarRect.x, topBarRect.y, Mathf.Min(360f, topBarRect.width - 158f), topBarRect.height);
                 Rect layoutRect = new Rect(topBarRect.xMax - 150f, topBarRect.y, 150f, topBarRect.height);
-                if (RAVTheme.ButtonText(createRect, btnLabel, true)) Find.WindowStack.Add(new Window_ArtCreator(selectedPawn));
-                if (RAVTheme.ButtonText(layoutRect, "RAV_Layout_OpenButton".Translate()))
+                if (RAVTheme.ButtonText(createRect, btnLabel, true, true, GameFont.Tiny)) Find.WindowStack.Add(new Window_ArtCreator(selectedPawn));
+                if (RAVTheme.ButtonText(layoutRect, "RAV_Layout_OpenButton".Translate(), false, true, GameFont.Tiny))
                     Find.WindowStack.Add(new Window_PortraitLayout(selectedPawn));
             }
             else
@@ -368,7 +368,7 @@ namespace RimAiVinci
             }
 
             float titleY = frameRect.yMax + 8f;
-            RAVTheme.Label(new Rect(rect.x + 2f, titleY, rect.width - 4f, 20f), art.title ?? "", GameFont.Small, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(rect.x + 2f, titleY, rect.width - 4f, 20f), art.title ?? "", GameFont.Tiny, RAVTheme.Ink, TextAnchor.MiddleLeft);
             RAVTheme.Label(new Rect(rect.x + 2f, titleY + 18f, rect.width - 4f, 16f),
                 string.IsNullOrEmpty(art.model) ? "" : art.model, GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
 
@@ -385,7 +385,7 @@ namespace RimAiVinci
                 RAVTheme.Outline(activeRect, RAVTheme.Accent, 1f);
                 RAVTheme.Label(activeRect, "RAV_Gallery_InUse".Translate().ToString(), GameFont.Tiny, RAVTheme.Accent, TextAnchor.MiddleCenter);
             }
-            else if (RAVTheme.ButtonText(activeRect, "RAV_Gallery_SetActive".Translate()))
+            else if (RAVTheme.ButtonText(activeRect, "RAV_Gallery_SetActive".Translate(), false, true, GameFont.Tiny))
             {
                 dataStore.SetActivePortrait(selectedPawn.ThingID, art.relativePath);
                 currentActivePath = art.relativePath;
@@ -394,10 +394,10 @@ namespace RimAiVinci
 
             if (PawnPortraitTypeHelper.CanAIGenerate(selectedPawn))
             {
-                if (RAVTheme.ButtonText(stateRect, "RAV_Gallery_SetState".Translate())) OpenStateMenu(art);
+                if (RAVTheme.ButtonText(stateRect, "RAV_Gallery_SetState".Translate(), false, true, GameFont.Tiny)) OpenStateMenu(art);
             }
 
-            if (RAVTheme.ButtonText(deleteRect, "RAV_Gallery_Delete".Translate())) DeleteArt(art);
+            if (RAVTheme.ButtonText(deleteRect, "RAV_Gallery_Delete".Translate(), false, true, GameFont.Tiny)) DeleteArt(art);
 
             if (hover) RAVTheme.Outline(frameRect, RAVTheme.Accent, 2f);
         }

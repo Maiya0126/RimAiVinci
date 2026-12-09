@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
 	<RAV_Group_Player2>Player2 (Free AI Assistant)</RAV_Group_Player2>
@@ -106,13 +106,13 @@
 	<RAV_Gallery_TabHuman>Human</RAV_Gallery_TabHuman>
 	<RAV_Gallery_TabAnimal>Animal</RAV_Gallery_TabAnimal>
 	<RAV_Gallery_TabMechanoid>Mechanoid</RAV_Gallery_TabMechanoid>
-	<RAV_Gallery_ScanRecover>Recover Lost Portraits</RAV_Gallery_ScanRecover>
+	<RAV_Gallery_ScanRecover>Recover Lost</RAV_Gallery_ScanRecover>
 	<RAV_Gallery_CreateNew>Create New Portrait for {0}</RAV_Gallery_CreateNew>
 	<RAV_Gallery_SelectPawn>Select a character from the left...</RAV_Gallery_SelectPawn>
 	<RAV_Gallery_NoArt>No portraits yet. Click the button above to create one!</RAV_Gallery_NoArt>
 	<RAV_Gallery_Active>Active</RAV_Gallery_Active>
-	<RAV_Gallery_InUse>Currently in use</RAV_Gallery_InUse>
-	<RAV_Gallery_SetActive>Set as Portrait</RAV_Gallery_SetActive>
+	<RAV_Gallery_InUse>In use</RAV_Gallery_InUse>
+	<RAV_Gallery_SetActive>Use</RAV_Gallery_SetActive>
 	<RAV_Gallery_PortraitUpdated>Portrait updated!</RAV_Gallery_PortraitUpdated>
 	<RAV_Gallery_Delete>Delete</RAV_Gallery_Delete>
 	<RAV_Gallery_FileLost>File missing</RAV_Gallery_FileLost>
@@ -122,8 +122,8 @@
 	<RAV_Gallery_Search>Search pawns</RAV_Gallery_Search>
 	<RAV_Gallery_Recovered>Recovered {0} portraits.</RAV_Gallery_Recovered>
 	<RAV_Gallery_NoLost>No lost portraits found locally.</RAV_Gallery_NoLost>
-	<RAV_Gallery_ShowAll>Click to Show All</RAV_Gallery_ShowAll>
-	<RAV_Gallery_ShowColony>Click to Show Current Map</RAV_Gallery_ShowColony>
+	<RAV_Gallery_ShowAll>Show All</RAV_Gallery_ShowAll>
+	<RAV_Gallery_ShowColony>Current Map</RAV_Gallery_ShowColony>
 	<RAV_Gallery_Filter_AllWithCaravan>All Pawns (incl. Caravans) ▸</RAV_Gallery_Filter_AllWithCaravan>
 	<RAV_Gallery_Filter_MapOnly>Current Map Only ▸</RAV_Gallery_Filter_MapOnly>
 	<RAV_Gallery_ShowMapOnly>Current Map Only</RAV_Gallery_ShowMapOnly>
@@ -254,7 +254,7 @@
 	<RAV_State_Combat>In Combat</RAV_State_Combat>
 	<RAV_State_GenNew>+ Generate New State Portrait...</RAV_State_GenNew>
 	<RAV_State_ModeHint>State Portrait Mode: {0} (auto-assigned on save)</RAV_State_ModeHint>
-	<RAV_Gallery_SetState>State Portrait</RAV_Gallery_SetState>
+	<RAV_Gallery_SetState>State</RAV_Gallery_SetState>
 	<RAV_State_ClearAll>Clear All State Mappings</RAV_State_ClearAll>
 	<RAV_Btn_RaceEditor>Race Descriptions</RAV_Btn_RaceEditor>
 	<RAV_RaceEditor_Title>Race Description Editor</RAV_RaceEditor_Title>

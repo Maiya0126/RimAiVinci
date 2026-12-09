@@ -74,18 +74,19 @@ namespace RimAiVinci
 
         public override void DoWindowContents(Rect inRect)
         {
+            RAVTheme.Fill(inRect, RAVTheme.Page);
+
             if (!canOperate)
             {
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(inRect, "RAV_Layout_EntryHint".Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Label(inRect, "RAV_Layout_EntryHint".Translate().ToString(), GameFont.Small, RAVTheme.TextMuted, TextAnchor.MiddleCenter);
                 return;
             }
 
             string pawnName = pawn != null ? (pawn.Name != null ? pawn.Name.ToStringShort : pawn.def.label) : "";
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0, 0, inRect.width, 30f), "RAV_Layout_Title".Translate(pawnName));
-            Text.Font = GameFont.Small;
+            RAVTheme.Fill(new Rect(0f, 7f, 3f, 22f), RAVTheme.Accent);
+            RAVTheme.Label(new Rect(10f, 2f, inRect.width - 10f, 30f), "RAV_Layout_Title".Translate(pawnName).ToString(),
+                GameFont.Medium, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            RAVTheme.Fill(new Rect(0f, 33f, inRect.width, 1f), RAVTheme.LineStrong);
 
             Rect previewRect = new Rect(0, PREVIEW_TOP, PREVIEW_WIDTH, PREVIEW_HEIGHT);
             DrawPreview(previewRect);
@@ -98,12 +99,13 @@ namespace RimAiVinci
 
         private void DrawPreview(Rect previewRect)
         {
-            Widgets.DrawMenuSection(previewRect);
+            RAVTheme.Shadow(previewRect);
+            RAVTheme.Fill(previewRect, RAVTheme.Mat);
+            RAVTheme.Outline(previewRect, RAVTheme.LineStrong, 1f);
+
             if (portraitTex == null)
             {
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(previewRect, "RAV_Layout_NoPortrait".Translate());
-                Text.Anchor = TextAnchor.UpperLeft;
+                RAVTheme.Label(previewRect, "RAV_Layout_NoPortrait".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleCenter);
                 return;
             }
 
@@ -122,14 +124,11 @@ namespace RimAiVinci
             GUI.DrawTexture(localRect, portraitTex, ScaleMode.StretchToFill);
 
             // 参考线：信息面板底部
-            Widgets.DrawBoxSolid(new Rect(0, previewRect.height - 2f, previewRect.width, 2f), new Color(0.4f, 0.4f, 0.4f, 0.6f));
+            RAVTheme.Fill(new Rect(0, previewRect.height - 2f, previewRect.width, 2f), new Color(0.663f, 0.616f, 0.545f, 0.9f));
             GUI.EndClip();
 
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.8f, 0.8f, 0.8f);
-            Widgets.Label(new Rect(previewRect.x + 6f, previewRect.yMax + 2f, previewRect.width - 12f, 18f), "RAV_Layout_Hint".Translate());
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
+            RAVTheme.Label(new Rect(previewRect.x + 4f, previewRect.yMax + 3f, previewRect.width - 8f, 18f),
+                "RAV_Layout_Hint".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
 
             HandleDrag(previewRect, displayedHeight);
         }
@@ -168,39 +167,36 @@ namespace RimAiVinci
 
         private void DrawSidePanel(Rect rect)
         {
-            Widgets.DrawMenuSection(rect);
-            Rect inner = rect.ContractedBy(10f);
+            RAVTheme.Card(rect, false, false);
+            Rect inner = rect.ContractedBy(12f);
             float y = inner.y;
 
-            GUI.color = new Color(1f, 0.9f, 0.5f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "RAV_Layout_OffsetX".Translate(layout.offsetX.ToString("P0")));
-            GUI.color = Color.white;
-            y += 22f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "RAV_Layout_OffsetY".Translate(layout.offsetY.ToString("P0")));
-            y += 22f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 22f), "RAV_Layout_Scale".Translate(layout.scale.ToString("P0")));
-            y += 30f;
+            RAVTheme.SectionTitle(new Rect(inner.x, y, inner.width, 16f), "RAV_Layout_OffsetX".Translate(layout.offsetX.ToString("P0")).ToString());
+            y += 20f;
+            RAVTheme.Label(new Rect(inner.x, y, inner.width, 18f), "RAV_Layout_OffsetY".Translate(layout.offsetY.ToString("P0")).ToString(),
+                GameFont.Tiny, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            y += 18f;
+            RAVTheme.Label(new Rect(inner.x, y, inner.width, 18f), "RAV_Layout_Scale".Translate(layout.scale.ToString("P0")).ToString(),
+                GameFont.Tiny, RAVTheme.Ink, TextAnchor.MiddleLeft);
+            y += 24f;
 
             float step = Event.current.shift ? 0.05f : 0.01f;
-            float btnW = 56f;
-            float btnH = 26f;
+            float btnW = 52f;
+            float btnH = 24f;
             float centerX = inner.x + (inner.width - btnW) / 2f;
 
-            if (Widgets.ButtonText(new Rect(centerX, y, btnW, btnH), "↑")) layout.offsetY += step;
+            if (RAVTheme.ButtonText(new Rect(centerX, y, btnW, btnH), "↑", false, true, GameFont.Tiny)) layout.offsetY += step;
             y += btnH + 4f;
-            if (Widgets.ButtonText(new Rect(centerX - btnW - 4f, y, btnW, btnH), "←")) layout.offsetX -= step;
-            if (Widgets.ButtonText(new Rect(centerX, y, btnW, btnH), "•")) { layout.offsetX = 0f; layout.offsetY = 0f; }
-            if (Widgets.ButtonText(new Rect(centerX + btnW + 4f, y, btnW, btnH), "→")) layout.offsetX += step;
+            if (RAVTheme.ButtonText(new Rect(centerX - btnW - 4f, y, btnW, btnH), "←", false, true, GameFont.Tiny)) layout.offsetX -= step;
+            if (RAVTheme.ButtonText(new Rect(centerX, y, btnW, btnH), "•", false, true, GameFont.Tiny)) { layout.offsetX = 0f; layout.offsetY = 0f; }
+            if (RAVTheme.ButtonText(new Rect(centerX + btnW + 4f, y, btnW, btnH), "→", false, true, GameFont.Tiny)) layout.offsetX += step;
             y += btnH + 4f;
-            if (Widgets.ButtonText(new Rect(centerX, y, btnW, btnH), "↓")) layout.offsetY -= step;
-            y += btnH + 8f;
+            if (RAVTheme.ButtonText(new Rect(centerX, y, btnW, btnH), "↓", false, true, GameFont.Tiny)) layout.offsetY -= step;
+            y += btnH + 10f;
 
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.75f, 0.75f, 0.75f);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 36f), "RAV_Layout_NudgeHint".Translate());
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
-            y += 40f;
+            RAVTheme.Label(new Rect(inner.x, y, inner.width, 48f), "RAV_Layout_NudgeHint".Translate().ToString(),
+                GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.UpperLeft);
+            y += 52f;
 
             // 数值越界时也做一次夹紧，避免按钮微调把立绘推飞
             layout.offsetX = Mathf.Clamp(layout.offsetX, -3f, 3f);
@@ -210,10 +206,10 @@ namespace RimAiVinci
 
         private void DrawBottomButtons(Rect inRect)
         {
-            float y = PREVIEW_TOP + PREVIEW_HEIGHT + 24f;
+            float y = PREVIEW_TOP + PREVIEW_HEIGHT + 26f;
             float half = (inRect.width - 6f) / 2f;
 
-            if (Widgets.ButtonText(new Rect(0, y, half, 30f), "RAV_Layout_ApplyPawn".Translate()))
+            if (RAVTheme.ButtonText(new Rect(0, y, half, 28f), "RAV_Layout_ApplyPawn".Translate(), true, true, GameFont.Tiny))
             {
                 var store = Find.World.GetComponent<ArtDataStore>();
                 if (store != null && pawn != null)
@@ -222,7 +218,7 @@ namespace RimAiVinci
                     Messages.Message("RAV_Layout_Saved".Translate(), MessageTypeDefOf.TaskCompletion, false);
                 }
             }
-            if (Widgets.ButtonText(new Rect(half + 6f, y, half, 30f), "RAV_Layout_ApplyGlobal".Translate()))
+            if (RAVTheme.ButtonText(new Rect(half + 6f, y, half, 28f), "RAV_Layout_ApplyGlobal".Translate(), false, true, GameFont.Tiny))
             {
                 RimAiVinciMod.settings.portraitOffsetX = layout.offsetX;
                 RimAiVinciMod.settings.portraitOffsetY = layout.offsetY;
@@ -233,8 +229,8 @@ namespace RimAiVinci
                 Messages.Message("RAV_Layout_GlobalSaved".Translate(), MessageTypeDefOf.TaskCompletion, false);
             }
 
-            y += 36f;
-            if (Widgets.ButtonText(new Rect(0, y, half, 30f), "RAV_Layout_UseGlobal".Translate()))
+            y += 34f;
+            if (RAVTheme.ButtonText(new Rect(0, y, half, 28f), "RAV_Layout_UseGlobal".Translate(), false, true, GameFont.Tiny))
             {
                 var store = Find.World.GetComponent<ArtDataStore>();
                 if (store != null && pawn != null) store.ClearPortraitLayout(pawn.ThingID);
@@ -243,7 +239,7 @@ namespace RimAiVinci
                 layout.scale = RimAiVinciMod.settings.portraitScale;
                 Messages.Message("RAV_Layout_ResetDone".Translate(), MessageTypeDefOf.TaskCompletion, false);
             }
-            if (Widgets.ButtonText(new Rect(half + 6f, y, half, 30f), "RAV_Layout_Reset".Translate()))
+            if (RAVTheme.ButtonText(new Rect(half + 6f, y, half, 28f), "RAV_Layout_Reset".Translate(), false, true, GameFont.Tiny))
             {
                 layout.offsetX = 0f;
                 layout.offsetY = 0f;

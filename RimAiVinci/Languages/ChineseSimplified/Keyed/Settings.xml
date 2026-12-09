@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
 	<RAV_Group_Player2>Player2 (免费 AI 助手)</RAV_Group_Player2>
@@ -106,13 +106,13 @@
 	<RAV_Gallery_TabHuman>人类</RAV_Gallery_TabHuman>
 	<RAV_Gallery_TabAnimal>动物</RAV_Gallery_TabAnimal>
 	<RAV_Gallery_TabMechanoid>机械体</RAV_Gallery_TabMechanoid>
-	<RAV_Gallery_ScanRecover>扫描找回丢失画像</RAV_Gallery_ScanRecover>
+	<RAV_Gallery_ScanRecover>恢复丢失立绘</RAV_Gallery_ScanRecover>
 	<RAV_Gallery_CreateNew>为 {0} 创作新画像</RAV_Gallery_CreateNew>
 	<RAV_Gallery_SelectPawn>请先在左侧选择一位角色...</RAV_Gallery_SelectPawn>
 	<RAV_Gallery_NoArt>暂无画像，点击上方按钮开始创作！</RAV_Gallery_NoArt>
 	<RAV_Gallery_Active>展示中</RAV_Gallery_Active>
-	<RAV_Gallery_InUse>当前使用中</RAV_Gallery_InUse>
-	<RAV_Gallery_SetActive>设为展示立绘</RAV_Gallery_SetActive>
+	<RAV_Gallery_InUse>使用中</RAV_Gallery_InUse>
+	<RAV_Gallery_SetActive>设为立绘</RAV_Gallery_SetActive>
 	<RAV_Gallery_PortraitUpdated>已更新展示画像！</RAV_Gallery_PortraitUpdated>
 	<RAV_Gallery_Delete>删除</RAV_Gallery_Delete>
 	<RAV_Gallery_FileLost>文件丢失</RAV_Gallery_FileLost>
@@ -122,8 +122,8 @@
 	<RAV_Gallery_Search>搜索角色</RAV_Gallery_Search>
 	<RAV_Gallery_Recovered>找回了 {0} 张画像。</RAV_Gallery_Recovered>
 	<RAV_Gallery_NoLost>本地未发现丢失的画像记录。</RAV_Gallery_NoLost>
-	<RAV_Gallery_ShowAll>点击显示全部</RAV_Gallery_ShowAll>
-	<RAV_Gallery_ShowColony>点击显示当前地图</RAV_Gallery_ShowColony>
+	<RAV_Gallery_ShowAll>显示全部</RAV_Gallery_ShowAll>
+	<RAV_Gallery_ShowColony>当前地图</RAV_Gallery_ShowColony>
 	<RAV_Gallery_Filter_AllWithCaravan>全部角色（含远征队） ▸</RAV_Gallery_Filter_AllWithCaravan>
 	<RAV_Gallery_Filter_MapOnly>仅当前地图 ▸</RAV_Gallery_Filter_MapOnly>
 	<RAV_Gallery_ShowMapOnly>仅显示当前地图</RAV_Gallery_ShowMapOnly>
@@ -254,7 +254,7 @@
 	<RAV_State_Combat>战斗中</RAV_State_Combat>
 	<RAV_State_GenNew>＋ 生成新的状态立绘...</RAV_State_GenNew>
 	<RAV_State_ModeHint>状态立绘模式: {0} (保存后自动指派)</RAV_State_ModeHint>
-	<RAV_Gallery_SetState>状态立绘</RAV_Gallery_SetState>
+	<RAV_Gallery_SetState>状态</RAV_Gallery_SetState>
 	<RAV_State_ClearAll>清除全部状态映射</RAV_State_ClearAll>
 	<RAV_Btn_RaceEditor>种族描述管理</RAV_Btn_RaceEditor>
 	<RAV_RaceEditor_Title>种族描述编辑器</RAV_RaceEditor_Title>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -8,9 +9,9 @@ namespace RimAiVinci
     public static class RAVTheme
     {
         // 纸面与墨色
-        public static readonly Color Page = new Color(0.918f, 0.894f, 0.847f, 1f);
-        public static readonly Color Panel = new Color(0.965f, 0.949f, 0.914f, 1f);
-        public static readonly Color PanelAlt = new Color(0.988f, 0.976f, 0.949f, 1f);
+        public static readonly Color Page = new Color(0.878f, 0.851f, 0.800f, 1f);
+        public static readonly Color Panel = new Color(0.937f, 0.918f, 0.878f, 1f);
+        public static readonly Color PanelAlt = new Color(0.965f, 0.949f, 0.914f, 1f);
         public static readonly Color Mat = new Color(1f, 0.996f, 0.984f, 1f);
         public static readonly Color Ink = new Color(0.145f, 0.129f, 0.114f, 1f);
         public static readonly Color InkSoft = new Color(0.243f, 0.216f, 0.188f, 1f);
@@ -101,29 +102,90 @@ namespace RimAiVinci
             Text.Font = oldFont;
         }
 
-        // 主题按钮：primary 为墨底纸字，普通为纸底墨字
-        public static bool ButtonText(Rect rect, string label, bool primary = false, bool enabled = true)
+        // 圆角贴图：按尺寸缓存，SDF 采样做抗锯齿
+        private static readonly Dictionary<string, Texture2D> roundCache = new Dictionary<string, Texture2D>();
+
+        private static Texture2D RoundTexture(int width, int height, float radius)
+        {
+            width = Mathf.Max(2, width);
+            height = Mathf.Max(2, height);
+            radius = Mathf.Clamp(radius, 0f, Mathf.Min(width, height) * 0.5f);
+            string key = width + "x" + height + "r" + Mathf.RoundToInt(radius * 10f);
+
+            Texture2D cached;
+            if (roundCache.TryGetValue(key, out cached) && cached != null) return cached;
+
+            if (roundCache.Count > 320)
+            {
+                foreach (Texture2D old in roundCache.Values) if (old != null) Object.Destroy(old);
+                roundCache.Clear();
+            }
+
+            Texture2D tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+
+            float halfW = width * 0.5f;
+            float halfH = height * 0.5f;
+            Color32[] pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float px = x + 0.5f - halfW;
+                    float py = y + 0.5f - halfH;
+                    float qx = Mathf.Abs(px) - (halfW - radius);
+                    float qy = Mathf.Abs(py) - (halfH - radius);
+                    float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+                    float dist = Mathf.Min(Mathf.Max(qx, qy), 0f) + outside - radius;
+                    float alpha = Mathf.Clamp01(0.5f - dist);
+                    pixels[y * width + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            roundCache[key] = tex;
+            return tex;
+        }
+
+        public static void FillRound(Rect rect, Color color, float radius = 6f)
+        {
+            if (rect.width < 1f || rect.height < 1f) return;
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(rect, RoundTexture(Mathf.RoundToInt(rect.width), Mathf.RoundToInt(rect.height), radius));
+            GUI.color = old;
+        }
+
+        // 圆角描边：先铺边色，再在内侧铺填充色
+        public static void RoundOutline(Rect rect, Color border, Color fill, float radius = 6f, float thickness = 1f)
+        {
+            FillRound(rect, border, radius);
+            FillRound(rect.ContractedBy(thickness), fill, Mathf.Max(0f, radius - thickness));
+        }
+
+        // 主题按钮：primary 为墨底纸字，普通为纸底墨字，均为圆角
+        public static bool ButtonText(Rect rect, string label, bool primary = false, bool enabled = true, GameFont font = GameFont.Small)
         {
             if (enabled)
             {
                 bool hover = Mouse.IsOver(rect);
                 if (primary)
                 {
-                    Fill(rect, hover ? InkSoft : Ink);
-                    Label(rect, label, GameFont.Small, Mat, TextAnchor.MiddleCenter);
+                    FillRound(rect, hover ? InkSoft : Ink);
+                    Label(rect, label, font, Mat, TextAnchor.MiddleCenter);
                 }
                 else
                 {
-                    Fill(rect, hover ? PanelAlt : Panel);
-                    Outline(rect, hover ? LineStrong : Line, 1f);
-                    Label(rect, label, GameFont.Small, Ink, TextAnchor.MiddleCenter);
+                    RoundOutline(rect, hover ? LineStrong : Line, hover ? PanelAlt : Panel);
+                    Label(rect, label, font, Ink, TextAnchor.MiddleCenter);
                 }
             }
             else
             {
-                Fill(rect, Panel);
-                Outline(rect, Line, 1f);
-                Label(rect, label, GameFont.Small, TextFaint, TextAnchor.MiddleCenter);
+                RoundOutline(rect, Line, Panel);
+                Label(rect, label, font, TextFaint, TextAnchor.MiddleCenter);
             }
             return enabled && Widgets.ButtonInvisible(rect);
         }
@@ -145,24 +207,22 @@ namespace RimAiVinci
 
         public static bool Pill(Rect rect, string label, bool selected, bool enabled = true)
         {
+            float radius = Mathf.Min(rect.height * 0.5f, 12f);
             if (!enabled)
             {
-                Fill(rect, Panel);
-                Outline(rect, Line, 1f);
+                RoundOutline(rect, Line, Panel, radius);
                 Label(rect, label, GameFont.Small, TextFaint, TextAnchor.MiddleCenter);
                 return false;
             }
 
             if (selected)
             {
-                Fill(rect, InkSoft);
+                FillRound(rect, InkSoft, radius);
                 Label(rect, label, GameFont.Small, Mat, TextAnchor.MiddleCenter);
             }
             else
             {
-                if (Mouse.IsOver(rect)) Fill(rect, PanelAlt);
-                else Fill(rect, Panel);
-                Outline(rect, Mouse.IsOver(rect) ? LineStrong : Line, 1f);
+                RoundOutline(rect, Mouse.IsOver(rect) ? LineStrong : Line, Mouse.IsOver(rect) ? PanelAlt : Panel, radius);
                 Label(rect, label, GameFont.Small, TextMuted, TextAnchor.MiddleCenter);
             }
             return Widgets.ButtonInvisible(rect);
@@ -170,18 +230,17 @@ namespace RimAiVinci
 
         public static void Badge(Rect rect, string text, Color bg, Color fg)
         {
-            Fill(rect, bg);
+            FillRound(rect, bg, 4f);
             Label(rect, text, GameFont.Tiny, fg, TextAnchor.MiddleCenter);
         }
 
         public static void ProgressBar(Rect rect, float progress)
         {
             progress = Mathf.Clamp01(progress);
-            Fill(rect, Panel);
-            Outline(rect, LineStrong, 1f);
+            RoundOutline(rect, LineStrong, Panel, 4f);
             if (progress > 0f)
             {
-                Fill(new Rect(rect.x + 1f, rect.y + 1f, (rect.width - 2f) * progress, rect.height - 2f), InkSoft);
+                FillRound(new Rect(rect.x + 1f, rect.y + 1f, (rect.width - 2f) * progress, rect.height - 2f), InkSoft, 3f);
             }
         }
 

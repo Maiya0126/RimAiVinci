@@ -179,6 +179,27 @@ namespace RimAiVinci
             return -1;
         }
 
+        private static async Task<List<CloudIndexEntry>> FetchIndexAsync(string root)
+        {
+            string indexJson = await GetStringAsync(root + "index.json");
+            CloudIndex index = JsonUtility.FromJson<CloudIndex>(indexJson);
+            if (index == null) throw new Exception("index_parse_failed");
+
+            List<CloudIndexEntry> all = new List<CloudIndexEntry>();
+            if (index.entries != null) all.AddRange(index.entries);
+
+            if (index.parts != null && index.parts.Length > 0)
+            {
+                for (int i = 0; i < index.parts.Length; i++)
+                {
+                    string partJson = await GetStringAsync(root + index.parts[i]);
+                    CloudIndex part = JsonUtility.FromJson<CloudIndex>(partJson);
+                    if (part != null && part.entries != null) all.AddRange(part.entries);
+                }
+            }
+            return all;
+        }
+
         public static void RefreshIndex(Action<bool> done)
         {
             if (!CloudConfig.IsReady)
@@ -209,25 +230,34 @@ namespace RimAiVinci
 
                 try
                 {
-                    string indexJson = await GetStringAsync(root + "index.json");
-                    CloudIndex index = JsonUtility.FromJson<CloudIndex>(indexJson);
-                    if (index == null) throw new Exception("index_parse_failed");
+                    List<CloudIndexEntry> all = await FetchIndexAsync(root);
+                    string usedRoot = root;
+                    string usedName = mirrorName;
 
-                    List<CloudIndexEntry> all = new List<CloudIndexEntry>();
-                    if (index.entries != null) all.AddRange(index.entries);
-
-                    if (index.parts != null && index.parts.Length > 0)
+                    // CDN 可能缓存了上传前的空索引，空结果时回源 GitHub 再确认一次
+                    if (all.Count == 0)
                     {
-                        for (int i = 0; i < index.parts.Length; i++)
+                        string origin = BuildCandidates()[0].Url;
+                        if (root != origin)
                         {
-                            string partJson = await GetStringAsync(root + index.parts[i]);
-                            CloudIndex part = JsonUtility.FromJson<CloudIndex>(partJson);
-                            if (part != null && part.entries != null) all.AddRange(part.entries);
+                            try
+                            {
+                                List<CloudIndexEntry> fresh = await FetchIndexAsync(origin);
+                                if (fresh.Count > 0)
+                                {
+                                    all = fresh;
+                                    usedRoot = origin;
+                                    usedName = "GitHub";
+                                }
+                            }
+                            catch { }
                         }
                     }
 
                     Enqueue(() =>
                     {
+                        baseUrl = usedRoot;
+                        mirrorName = usedName;
                         entries = all;
                         indexLoaded = true;
                         indexLoading = false;
