@@ -304,7 +304,7 @@ Deno.serve(async (req) => {
     model,
     style: text(body.style, 40),
     mode,
-    i2i_strength: mode === 1 ? i2iStrength : null,
+    i2i_strength: mode === 1 ? i2iStrength : 0,
     pawn_type: [0, 1, 2].includes(Number(body.pawn_type)) ? Number(body.pawn_type) : 0,
     race: text(body.race, MAX_RACE),
     gender: text(body.gender, 20),

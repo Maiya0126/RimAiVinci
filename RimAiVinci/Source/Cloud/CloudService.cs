@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -388,6 +389,14 @@ namespace RimAiVinci
             });
         }
 
+        // Unity 的 JsonUtility 不能把 null 赋给 int/float 字段，服务端模式0会把 i2i_strength 写成 null。
+        // 解析前把这些数值字段的 null 补成 0，兼容已经写进存储仓库的旧条目。
+        private static string RepairJsonNumbers(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return json;
+            return Regex.Replace(json, "(\"(?:v|mode|i2i_strength|pawn_type|state)\"\\s*:\\s*)null", "$1" + "0");
+        }
+
         public static void RequestDetail(string id, Action<CloudEntryDetail> callback)
         {
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(baseUrl))
@@ -404,9 +413,12 @@ namespace RimAiVinci
                 try
                 {
                     string json = await GetStringAsync(root + path);
-                    detail = JsonUtility.FromJson<CloudEntryDetail>(json);
+                    detail = JsonUtility.FromJson<CloudEntryDetail>(RepairJsonNumbers(json));
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Log.Warning("[Rim AiVinci] 云端条目详情解析失败: " + ex.Message);
+                }
 
                 Enqueue(() =>
                 {
