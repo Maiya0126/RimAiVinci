@@ -161,18 +161,33 @@ namespace RimAiVinci
             Rect viewRect = new Rect(rect.x, rect.y + 28f, rect.width, rect.height - 28f);
             float textWidth = viewRect.width - 16f;
             float promptHeight = Mathf.Max(60f, Text.CalcHeight(detail.prompt ?? "", textWidth));
+            float negativeHeight = 0f;
+            if (!string.IsNullOrEmpty(detail.negative))
+            {
+                negativeHeight = 38f + Mathf.Max(30f, Text.CalcHeight(detail.negative, textWidth));
+            }
             float noteHeight = 0f;
             if (!detail.is_original && !string.IsNullOrEmpty(detail.note))
             {
                 noteHeight = 38f + Mathf.Max(30f, Text.CalcHeight(detail.note, textWidth));
             }
 
-            Rect contentRect = new Rect(0f, 0f, textWidth, promptHeight + noteHeight + 8f);
+            Rect contentRect = new Rect(0f, 0f, textWidth, promptHeight + negativeHeight + noteHeight + 8f);
             Widgets.BeginScrollView(viewRect, ref scrollRight, contentRect);
 
             float y = 0f;
             RAVTheme.Label(new Rect(0f, y, textWidth, promptHeight), detail.prompt ?? "", GameFont.Small, RAVTheme.Ink, TextAnchor.UpperLeft);
             y += promptHeight + 12f;
+
+            if (negativeHeight > 0f)
+            {
+                RAVTheme.Divider(new Rect(0f, y, textWidth, 1f));
+                y += 12f;
+                RAVTheme.Label(new Rect(0f, y, textWidth, 18f), "RAV_Cloud_NegativePrompt".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+                y += 22f;
+                RAVTheme.Label(new Rect(0f, y, textWidth, negativeHeight - 22f), detail.negative, GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.UpperLeft);
+                y += negativeHeight;
+            }
 
             if (noteHeight > 0f)
             {
