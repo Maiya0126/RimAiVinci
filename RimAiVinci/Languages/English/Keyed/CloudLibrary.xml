@@ -75,6 +75,9 @@
 	<RAV_Cloud_Upload_Preview>Preview</RAV_Cloud_Upload_Preview>
 	<RAV_Cloud_Upload_SectionContent>Details</RAV_Cloud_Upload_SectionContent>
 	<RAV_Cloud_Upload_SectionSource>Source and permission</RAV_Cloud_Upload_SectionSource>
+	<RAV_Cloud_Upload_NoticeTitle>Before you upload</RAV_Cloud_Upload_NoticeTitle>
+	<RAV_Cloud_Upload_Notice>Share only portraits and prompts you made yourself or have permission to share. Identical prompts are treated as duplicates and will not overwrite older works. Please create responsibly: illegal content or explicit material may be taken down, and abuse of upload limits will be restricted. Thanks for keeping this a friendly place.</RAV_Cloud_Upload_Notice>
+	<RAV_Cloud_Upload_ConsentShort>I have the right to share this and agree to public display</RAV_Cloud_Upload_ConsentShort>
 	<RAV_Cloud_Upload_FooterHint>Original works can be uploaded directly; reposts need a source note.</RAV_Cloud_Upload_FooterHint>
 	<RAV_Cloud_Upload_NoTexture>Failed to read the local image.</RAV_Cloud_Upload_NoTexture>
 	<RAV_Cloud_Upload_LocalMeta>Local generation info</RAV_Cloud_Upload_LocalMeta>

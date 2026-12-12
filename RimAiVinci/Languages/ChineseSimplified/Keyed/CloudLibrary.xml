@@ -75,6 +75,9 @@
 	<RAV_Cloud_Upload_Preview>预览</RAV_Cloud_Upload_Preview>
 	<RAV_Cloud_Upload_SectionContent>作品信息</RAV_Cloud_Upload_SectionContent>
 	<RAV_Cloud_Upload_SectionSource>来源与授权</RAV_Cloud_Upload_SectionSource>
+	<RAV_Cloud_Upload_NoticeTitle>分享须知</RAV_Cloud_Upload_NoticeTitle>
+	<RAV_Cloud_Upload_Notice>只分享自己创作或已获授权的立绘与提示词。相同提示词会被识别为重复作品，不会覆盖旧作。请合理创作：违法违规、过度暴露等内容会被下架，恶意刷量会被限制上传。感谢共同维护轻松的分享环境。</RAV_Cloud_Upload_Notice>
+	<RAV_Cloud_Upload_ConsentShort>我确认拥有分享权并同意公开展示</RAV_Cloud_Upload_ConsentShort>
 	<RAV_Cloud_Upload_FooterHint>原创可直接上传，转载需写明来源。</RAV_Cloud_Upload_FooterHint>
 	<RAV_Cloud_Upload_NoTexture>无法读取本地图片。</RAV_Cloud_Upload_NoTexture>
 	<RAV_Cloud_Upload_LocalMeta>本地生成信息</RAV_Cloud_Upload_LocalMeta>

@@ -97,12 +97,37 @@ namespace RimAiVinci
             RAVTheme.Card(formCard, false, false);
             Rect formInner = formCard.ContractedBy(16f);
 
-            float contentHeight = 680f;
-            Rect viewRect = new Rect(0f, 0f, formInner.width - 16f, contentHeight);
+            string noticeText = "<b>" + "RAV_Cloud_Upload_NoticeTitle".Translate().ToString() + "</b>\n" +
+                                "RAV_Cloud_Upload_Notice".Translate().ToString();
+            float formViewWidth = formInner.width - 16f;
+            GameFont oldNoticeFont = Text.Font;
+            Text.Font = GameFont.Tiny;
+            float noticeTextHeight = Text.CalcHeight(noticeText, formViewWidth - 24f);
+            Text.Font = oldNoticeFont;
+            float noticeHeight = noticeTextHeight + 24f;
+
+            // 按各区块固定行高预算滚动内容高度，避免底部被裁切（规则21）。
+            float contentHeight = noticeHeight + 14f
+                + 26f
+                + 81f * 3f
+                + 163f
+                + 14f + 26f + 32f
+                + (isOriginal ? 0f : 38f)
+                + 115f
+                + 66f
+                + 16f;
+            Rect viewRect = new Rect(0f, 0f, formViewWidth, contentHeight);
             Widgets.BeginScrollView(formInner, ref scroll, viewRect);
 
             float y = 0f;
             float width = viewRect.width;
+
+            Rect noticeRect = new Rect(0f, y, width, noticeHeight);
+            RAVTheme.FillRound(noticeRect, RAVTheme.PanelAlt, 5f);
+            RAVTheme.RoundOutline(noticeRect, RAVTheme.Accent, RAVTheme.PanelAlt, 5f);
+            RAVTheme.Label(new Rect(noticeRect.x + 12f, noticeRect.y + 10f, noticeRect.width - 24f, noticeTextHeight + 4f),
+                noticeText, GameFont.Tiny, RAVTheme.Ink, TextAnchor.UpperLeft);
+            y += noticeHeight + 14f;
 
             RAVTheme.SectionTitle(new Rect(0f, y, width, 18f), "RAV_Cloud_Upload_SectionContent".Translate().ToString());
             y += 26f;
@@ -132,7 +157,7 @@ namespace RimAiVinci
             RAVTheme.SectionTitle(new Rect(0f, y, width, 18f), "RAV_Cloud_Upload_SectionSource".Translate().ToString());
             y += 26f;
 
-            Widgets.CheckboxLabeled(new Rect(0f, y, width, 24f), "RAV_Cloud_Upload_Original".Translate(), ref isOriginal);
+            RAVTheme.CheckboxLabeled(new Rect(0f, y, width, 24f), "RAV_Cloud_Upload_Original".Translate(), ref isOriginal, GameFont.Tiny);
             y += 32f;
 
             if (!isOriginal)
@@ -146,10 +171,10 @@ namespace RimAiVinci
             note = TrimTo(note, 200);
             y += 76f;
 
-            Rect checkRect = new Rect(0f, y + 2f, 24f, 24f);
-            Widgets.Checkbox(new Vector2(checkRect.x, checkRect.y), ref consented, 24f);
-            RAVTheme.Label(new Rect(28f, y, width - 28f, 48f), "RAV_Cloud_Upload_Consent".Translate().ToString(),
-                GameFont.Tiny, consented ? RAVTheme.Ink : RAVTheme.TextMuted, TextAnchor.UpperLeft);
+            RAVTheme.CheckboxLabeled(new Rect(0f, y, width, 24f), "RAV_Cloud_Upload_ConsentShort".Translate(), ref consented, GameFont.Tiny);
+            y += 28f;
+            RAVTheme.Label(new Rect(0f, y, width, 38f), "RAV_Cloud_Upload_Consent".Translate().ToString(),
+                GameFont.Tiny, consented ? RAVTheme.TextMuted : RAVTheme.TextFaint, TextAnchor.UpperLeft);
 
             Widgets.EndScrollView();
 
