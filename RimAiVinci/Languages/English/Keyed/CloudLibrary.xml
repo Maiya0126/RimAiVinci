@@ -133,5 +133,18 @@
 	<RAV_Cloud_Error_encode_failed>Image encoding failed.</RAV_Cloud_Error_encode_failed>
 	<RAV_Cloud_Error_index_parse_failed>Failed to parse the index.</RAV_Cloud_Error_index_parse_failed>
 	<RAV_Cloud_Error_bad_response>Unexpected cloud response.</RAV_Cloud_Error_bad_response>
+	<RAV_Cloud_Edit>Edit</RAV_Cloud_Edit>
+	<RAV_Cloud_EditTitle>Edit work</RAV_Cloud_EditTitle>
+	<RAV_Cloud_EditHint>Change the title, tags and prompt</RAV_Cloud_EditHint>
+	<RAV_Cloud_EditSave>Save changes</RAV_Cloud_EditSave>
+	<RAV_Cloud_EditSaved>Work updated.</RAV_Cloud_EditSaved>
+	<RAV_Cloud_EditNoteOriginal>Original works do not need a source note.</RAV_Cloud_EditNoteOriginal>
+	<RAV_Cloud_NegativePrompt>Negative prompt</RAV_Cloud_NegativePrompt>
+	<RAV_Cloud_Cancel>Cancel</RAV_Cloud_Cancel>
+	<RAV_Cloud_Error_Ssl>Network handshake failed, please retry.</RAV_Cloud_Error_Ssl>
+	<RAV_Cloud_Error_title_long>Title is too long, 60 characters max.</RAV_Cloud_Error_title_long>
+	<RAV_Cloud_Error_tags_long>Tags are too long, 120 characters max.</RAV_Cloud_Error_tags_long>
+	<RAV_Cloud_Error_negative_long>Negative prompt is too long, 2000 characters max.</RAV_Cloud_Error_negative_long>
+	<RAV_Cloud_Error_note_long>Source note is too long, 200 characters max.</RAV_Cloud_Error_note_long>
 
 </LanguageData>

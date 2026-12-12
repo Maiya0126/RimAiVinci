@@ -133,5 +133,18 @@
 	<RAV_Cloud_Error_encode_failed>图片编码失败。</RAV_Cloud_Error_encode_failed>
 	<RAV_Cloud_Error_index_parse_failed>索引解析失败。</RAV_Cloud_Error_index_parse_failed>
 	<RAV_Cloud_Error_bad_response>云端返回格式异常。</RAV_Cloud_Error_bad_response>
+	<RAV_Cloud_Edit>编辑</RAV_Cloud_Edit>
+	<RAV_Cloud_EditTitle>编辑作品</RAV_Cloud_EditTitle>
+	<RAV_Cloud_EditHint>修改标题、标签与提示词</RAV_Cloud_EditHint>
+	<RAV_Cloud_EditSave>保存修改</RAV_Cloud_EditSave>
+	<RAV_Cloud_EditSaved>作品已更新。</RAV_Cloud_EditSaved>
+	<RAV_Cloud_EditNoteOriginal>原创作品无需填写来源说明。</RAV_Cloud_EditNoteOriginal>
+	<RAV_Cloud_NegativePrompt>负面提示词</RAV_Cloud_NegativePrompt>
+	<RAV_Cloud_Cancel>取消</RAV_Cloud_Cancel>
+	<RAV_Cloud_Error_Ssl>网络握手失败，请重试。</RAV_Cloud_Error_Ssl>
+	<RAV_Cloud_Error_title_long>标题太长，最多60字。</RAV_Cloud_Error_title_long>
+	<RAV_Cloud_Error_tags_long>标签太长，最多120字。</RAV_Cloud_Error_tags_long>
+	<RAV_Cloud_Error_negative_long>负面提示词太长，最多2000字。</RAV_Cloud_Error_negative_long>
+	<RAV_Cloud_Error_note_long>来源说明太长，最多200字。</RAV_Cloud_Error_note_long>
 
 </LanguageData>

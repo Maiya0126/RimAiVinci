@@ -64,17 +64,21 @@ namespace RimAiVinci
 
             Rect header = new Rect(0f, 0f, inRect.width, 64f);
             string subtitle = summary == null ? "" : (string.IsNullOrEmpty(summary.a) ? "RAV_Cloud_Anonymous".Translate().ToString() : summary.a);
-            float rightAreaWidth = isOwn ? 220f : 140f;
+            float rightAreaWidth = isOwn ? 370f : 140f;
             RAVTheme.HeaderBand(header, title, subtitle, new Rect(inRect.width - rightAreaWidth, 0f, rightAreaWidth, 64f));
 
             if (summary != null && !summary.IsOriginal)
             {
-                RAVTheme.Badge(new Rect(inRect.width - (isOwn ? 214f : 124f), 20f, 78f, 22f), "RAV_Cloud_RepostBadge".Translate().ToString(),
+                RAVTheme.Badge(new Rect(inRect.width - (isOwn ? 348f : 124f), 20f, 78f, 22f), "RAV_Cloud_RepostBadge".Translate().ToString(),
                     RAVTheme.PanelAlt, RAVTheme.TextMuted);
             }
 
             if (isOwn)
             {
+                if (RAVTheme.ButtonText(new Rect(inRect.width - 234f, 15f, 96f, 30f), "RAV_Cloud_Edit".Translate(), false, detail != null))
+                {
+                    Find.WindowStack.Add(new Dialog_CloudEdit(detail, ApplyEdited));
+                }
                 if (RAVTheme.ButtonText(new Rect(inRect.width - 126f, 15f, 112f, 30f), "RAV_Cloud_Delete".Translate()))
                 {
                     ConfirmDelete();
@@ -262,6 +266,14 @@ namespace RimAiVinci
             Find.WindowStack.Add(new Window_ArtCreator(pawn, detail.prompt));
             CloudService.Interact(summary.i, "apply", null);
             Close();
+        }
+
+        private void ApplyEdited()
+        {
+            if (detail == null || summary == null) return;
+            summary.t = detail.title;
+            summary.n = detail.note;
+            CloudService.RefreshIndex(null);
         }
 
         private void ConfirmDelete()

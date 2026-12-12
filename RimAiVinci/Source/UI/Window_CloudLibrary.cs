@@ -124,6 +124,8 @@ namespace RimAiVinci
         {
             if (string.IsNullOrEmpty(code)) return "RAV_Cloud_Error_Unknown".Translate();
             if (code.StartsWith("http_")) return "RAV_Cloud_Error_Http".Translate(code.Substring(5));
+            if (code.IndexOf("ssl", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "RAV_Cloud_Error_Ssl".Translate();
 
             string key = "RAV_Cloud_Error_" + code;
             string text = key.Translate();

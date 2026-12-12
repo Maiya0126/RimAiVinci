@@ -123,6 +123,7 @@
     <Compile Include="Source\UI\RAVTheme.cs" />
     <Compile Include="Source\UI\Dialog_CloudEntry.cs" />
     <Compile Include="Source\UI\Dialog_CloudUpload.cs" />
+    <Compile Include="Source\UI\Dialog_CloudEdit.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Assemblies\" />

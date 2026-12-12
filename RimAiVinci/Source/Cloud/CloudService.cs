@@ -25,6 +25,9 @@ namespace RimAiVinci
         private static readonly ConcurrentQueue<Action> mainQueue = new ConcurrentQueue<Action>();
 
         private static string baseUrl = "";
+        // 索引和条目详情必须读新鲜数据，不能走会缓存的 CDN。这里单独记住原始地址与 Pages 地址。
+        private static string metaOrigin = "";
+        private static string metaPages = "";
         private static string mirrorName = "";
         private static long mirrorLatency = -1;
         private static bool mirrorProbing;
@@ -142,9 +145,13 @@ namespace RimAiVinci
                 string finalUrl = bestUrl;
                 string finalName = bestName;
                 long finalMs = bestMs;
+                string originUrl = candidates[0].Url;
+                string pagesUrl = candidates.Count > 1 ? candidates[1].Url : "";
                 Enqueue(() =>
                 {
                     baseUrl = finalUrl;
+                    metaOrigin = originUrl;
+                    metaPages = pagesUrl;
                     mirrorName = finalName;
                     mirrorLatency = finalMs;
                     mirrorProbing = false;
@@ -180,9 +187,16 @@ namespace RimAiVinci
             return -1;
         }
 
-        private static async Task<List<CloudIndexEntry>> FetchIndexAsync(string root)
+        private static string CacheBust(string url)
         {
-            string indexJson = await GetStringAsync(root + "index.json");
+            return url + (url.Contains("?") ? "&" : "?") + "t=" + DateTime.UtcNow.Ticks;
+        }
+
+        private static async Task<List<CloudIndexEntry>> FetchIndexAsync(string root, bool bustCache = false)
+        {
+            string indexUrl = root + "index.json";
+            if (bustCache) indexUrl = CacheBust(indexUrl);
+            string indexJson = await GetStringAsync(indexUrl);
             CloudIndex index = JsonUtility.FromJson<CloudIndex>(indexJson);
             if (index == null) throw new Exception("index_parse_failed");
 
@@ -193,7 +207,9 @@ namespace RimAiVinci
             {
                 for (int i = 0; i < index.parts.Length; i++)
                 {
-                    string partJson = await GetStringAsync(root + index.parts[i]);
+                    string partUrl = root + index.parts[i];
+                    if (bustCache) partUrl = CacheBust(partUrl);
+                    string partJson = await GetStringAsync(partUrl);
                     CloudIndex part = JsonUtility.FromJson<CloudIndex>(partJson);
                     if (part != null && part.entries != null) all.AddRange(part.entries);
                 }
@@ -231,33 +247,31 @@ namespace RimAiVinci
 
                 try
                 {
-                    List<CloudIndexEntry> all = await FetchIndexAsync(root);
-                    string usedRoot = root;
-                    string usedName = mirrorName;
-
-                    // CDN 可能缓存了上传前的空索引，空结果时回源 GitHub 再确认一次
-                    if (all.Count == 0)
+                    // 索引一律从原始地址读，并加时间戳绕过缓存；CDN 会滞后到上传前的版本。
+                    string freshRoot = !string.IsNullOrEmpty(metaOrigin) ? metaOrigin : root;
+                    string usedName = freshRoot == root ? mirrorName : "GitHub";
+                    List<CloudIndexEntry> all = null;
+                    try
                     {
-                        string origin = BuildCandidates()[0].Url;
-                        if (root != origin)
+                        all = await FetchIndexAsync(freshRoot, true);
+                    }
+                    catch
+                    {
+                        if (!string.IsNullOrEmpty(metaPages) && metaPages != freshRoot)
                         {
-                            try
-                            {
-                                List<CloudIndexEntry> fresh = await FetchIndexAsync(origin);
-                                if (fresh.Count > 0)
-                                {
-                                    all = fresh;
-                                    usedRoot = origin;
-                                    usedName = "GitHub";
-                                }
-                            }
-                            catch { }
+                            all = await FetchIndexAsync(metaPages, true);
+                            freshRoot = metaPages;
+                            usedName = "GitHub Pages";
+                        }
+                        else
+                        {
+                            throw;
                         }
                     }
 
                     Enqueue(() =>
                     {
-                        baseUrl = usedRoot;
+                        // 图片继续走最快的镜像，图片地址不参与索引的新鲜度判断
                         mirrorName = usedName;
                         entries = all;
                         indexLoaded = true;
@@ -391,10 +405,28 @@ namespace RimAiVinci
 
         // Unity 的 JsonUtility 不能把 null 赋给 int/float 字段，服务端模式0会把 i2i_strength 写成 null。
         // 解析前把这些数值字段的 null 补成 0，兼容已经写进存储仓库的旧条目。
+        // 注意替换串必须写成 ${1}0，写成 "$1" + "0" 会被当成第 10 个捕获组。
         private static string RepairJsonNumbers(string json)
         {
             if (string.IsNullOrEmpty(json)) return json;
-            return Regex.Replace(json, "(\"(?:v|mode|i2i_strength|pawn_type|state)\"\\s*:\\s*)null", "$1" + "0");
+            return Regex.Replace(json, "(\"(?:v|mode|i2i_strength|pawn_type|state)\"\\s*:\\s*)null", "${1}0");
+        }
+
+        // 条目详情也走原始地址，避免 CDN 返回旧文件。
+        private static async Task<string> GetEntryJsonAsync(string path)
+        {
+            List<string> roots = new List<string>();
+            if (!string.IsNullOrEmpty(metaOrigin)) roots.Add(metaOrigin);
+            if (!string.IsNullOrEmpty(metaPages)) roots.Add(metaPages);
+            if (!string.IsNullOrEmpty(baseUrl)) roots.Add(baseUrl);
+
+            Exception last = null;
+            for (int i = 0; i < roots.Count; i++)
+            {
+                try { return await GetStringAsync(CacheBust(roots[i] + path)); }
+                catch (Exception ex) { last = ex; }
+            }
+            throw last ?? new Exception("no_meta_source");
         }
 
         public static void RequestDetail(string id, Action<CloudEntryDetail> callback)
@@ -405,14 +437,13 @@ namespace RimAiVinci
                 return;
             }
 
-            string root = baseUrl;
             string path = "entries/" + id + ".json";
             Task.Run(async () =>
             {
                 CloudEntryDetail detail = null;
                 try
                 {
-                    string json = await GetStringAsync(root + path);
+                    string json = await GetEntryJsonAsync(path);
                     detail = JsonUtility.FromJson<CloudEntryDetail>(RepairJsonNumbers(json));
                 }
                 catch (Exception ex)
@@ -501,6 +532,44 @@ namespace RimAiVinci
             Upload(request, null, callback);
         }
 
+        public static void UpdateEntry(string portraitId, string title, string tags, string prompt, string negative, string note, Action<bool, string> callback)
+        {
+            CloudInteractRequest req = new CloudInteractRequest
+            {
+                steam_id64 = SteamIdentity.SteamId64,
+                portrait_id = portraitId,
+                action = "update",
+                fields = new CloudEditFields
+                {
+                    title = title ?? "",
+                    tags = tags ?? "",
+                    prompt = prompt ?? "",
+                    negative = negative ?? "",
+                    note = note ?? ""
+                }
+            };
+            PostJson("/portrait-interact", JsonUtility.ToJson(req), 45, (json, error) =>
+            {
+                if (!string.IsNullOrEmpty(error))
+                {
+                    if (callback != null) callback(false, error);
+                    return;
+                }
+                CloudSimpleResponse resp = SafeParse<CloudSimpleResponse>(json);
+                if (resp == null)
+                {
+                    if (callback != null) callback(false, "bad_response");
+                    return;
+                }
+                if (!string.IsNullOrEmpty(resp.error))
+                {
+                    if (callback != null) callback(false, resp.error);
+                    return;
+                }
+                if (callback != null) callback(resp.ok, null);
+            });
+        }
+
         public static void Delete(string portraitId, Action<bool, string> callback)
         {
             CloudInteractRequest req = new CloudInteractRequest
@@ -551,29 +620,42 @@ namespace RimAiVinci
             {
                 string responseBody = null;
                 string error = null;
-                try
+                for (int attempt = 0; attempt < 2; attempt++)
                 {
-                    using (CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds)))
+                    responseBody = null;
+                    error = null;
+                    bool retryable = false;
+                    try
                     {
-                        HttpContent content = progress != null
-                            ? (HttpContent)new ProgressContent(payload, progress)
-                            : new ByteArrayContent(payload);
-                        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-                        HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, url);
-                        req.Content = content;
-                        req.Headers.TryAddWithoutValidation("User-Agent", "RimAiVinci/1.9");
-                        HttpResponseMessage resp = await http.SendAsync(req, cts.Token);
-                        responseBody = await resp.Content.ReadAsStringAsync();
-                        if (!resp.IsSuccessStatusCode && (int)resp.StatusCode != 409)
+                        using (CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds)))
                         {
-                            // 服务端错误码本身仍有 JSON body，交给下一步解析
-                            if (string.IsNullOrEmpty(responseBody)) error = "http_" + (int)resp.StatusCode;
+                            HttpContent content = progress != null
+                                ? (HttpContent)new ProgressContent(payload, progress)
+                                : new ByteArrayContent(payload);
+                            content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+                            HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Post, url);
+                            req.Content = content;
+                            req.Headers.TryAddWithoutValidation("User-Agent", "RimAiVinci/1.9");
+                            HttpResponseMessage resp = await http.SendAsync(req, cts.Token);
+                            responseBody = await resp.Content.ReadAsStringAsync();
+                            if (!resp.IsSuccessStatusCode && (int)resp.StatusCode != 409)
+                            {
+                                // 服务端错误码本身仍有 JSON body，交给下一步解析
+                                if (string.IsNullOrEmpty(responseBody)) error = "http_" + (int)resp.StatusCode;
+                            }
                         }
                     }
-                }
-                catch (Exception ex)
-                {
-                    error = ex.Message;
+                    catch (Exception ex)
+                    {
+                        error = ex.Message;
+                        string lower = error.ToLowerInvariant();
+                        // 首次 TLS 握手偶尔会直接失败，稍等重试一次通常就能通
+                        retryable = lower.Contains("ssl") || lower.Contains("connection") || lower.Contains("timed out")
+                            || ex is HttpRequestException || ex is TaskCanceledException || ex is IOException;
+                    }
+
+                    if (error == null || !retryable || attempt == 1) break;
+                    await Task.Delay(800);
                 }
 
                 Enqueue(() => { if (done != null) done(responseBody, error); });

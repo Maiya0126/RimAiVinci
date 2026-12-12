@@ -108,6 +108,18 @@ namespace RimAiVinci
         public string steam_id64;
         public string portrait_id;
         public string action;
+        public CloudEditFields fields;
+    }
+
+    // update 动作携带的可编辑字段
+    [Serializable]
+    public class CloudEditFields
+    {
+        public string title;
+        public string tags;
+        public string prompt;
+        public string negative;
+        public string note;
     }
 
     // POST /portrait-report
