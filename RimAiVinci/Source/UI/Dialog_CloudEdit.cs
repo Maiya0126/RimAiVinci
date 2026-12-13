@@ -70,6 +70,7 @@ namespace RimAiVinci
                 + 18f + 34f + 14f
                 + 18f + 164f + 14f
                 + 18f + 124f + 14f
+                + 18f + 24f + 14f
                 + 18f + (isOriginal ? 24f : 74f) + 14f;
 
             Rect viewRect = new Rect(0f, 0f, inner.width - 16f, contentHeight);
@@ -80,6 +81,12 @@ namespace RimAiVinci
             y = DrawField(viewRect.width, y, "RAV_Cloud_Upload_TagsLabel", ref tags, 34f, false);
             y = DrawField(viewRect.width, y, "RAV_Cloud_Prompt", ref prompt, 164f, true);
             y = DrawField(viewRect.width, y, "RAV_Cloud_NegativePrompt", ref negative, 124f, true);
+
+            RAVTheme.SectionTitle(new Rect(0f, y, viewRect.width, 18f), "RAV_Cloud_Upload_SectionSource".Translate().ToString());
+            y += 22f;
+            RAVTheme.CheckboxLabeled(new Rect(0f, y, viewRect.width, 24f),
+                "RAV_Cloud_Upload_Original".Translate(), ref isOriginal, GameFont.Tiny);
+            y += 24f + 14f;
 
             RAVTheme.SectionTitle(new Rect(0f, y, viewRect.width, 18f), "RAV_Cloud_Source".Translate().ToString());
             y += 22f;
@@ -151,6 +158,7 @@ namespace RimAiVinci
             if (cleanTitle.Length > 60) { Fail("RAV_Cloud_Error_title_long"); return; }
             if (cleanTags.Length > 120) { Fail("RAV_Cloud_Error_tags_long"); return; }
             if (cleanNegative.Length > 2000) { Fail("RAV_Cloud_Error_negative_long"); return; }
+            if (!isOriginal && cleanNote.Length == 0) { Fail("RAV_Cloud_Error_note_required_for_repost"); return; }
             if (!isOriginal && cleanNote.Length > 200) { Fail("RAV_Cloud_Error_note_long"); return; }
 
             saving = true;
@@ -158,7 +166,7 @@ namespace RimAiVinci
             statusIsError = false;
 
             CloudService.UpdateEntry(detail.id, cleanTitle, cleanTags, cleanPrompt, cleanNegative,
-                isOriginal ? "" : cleanNote, (ok, error) =>
+                isOriginal ? "" : cleanNote, isOriginal, (ok, error) =>
                 {
                     saving = false;
                     if (!ok)
@@ -173,6 +181,7 @@ namespace RimAiVinci
                     detail.prompt = cleanPrompt;
                     detail.negative = cleanNegative;
                     detail.note = isOriginal ? "" : cleanNote;
+                    detail.is_original = isOriginal;
 
                     Messages.Message("RAV_Cloud_EditSaved".Translate(), MessageTypeDefOf.TaskCompletion);
                     if (onSaved != null) onSaved();

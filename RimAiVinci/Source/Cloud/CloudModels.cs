@@ -120,6 +120,7 @@ namespace RimAiVinci
         public string prompt;
         public string negative;
         public string note;
+        public bool is_original;
     }
 
     // POST /portrait-report

@@ -1120,6 +1120,7 @@ namespace RimAiVinci
                     pawnID = targetPawn.ThingID,
                     relativePath = relPath,
                     prompt = "User Uploaded",
+                    mode = 2,
                     timestamp = System.DateTime.Now.Ticks,
                     authorName = targetPawn.Name != null ? targetPawn.Name.ToStringShort : targetPawn.def.label,
                     pawnType = PawnPortraitTypeHelper.GetPawnType(targetPawn)

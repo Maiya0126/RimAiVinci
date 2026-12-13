@@ -146,5 +146,6 @@
 	<RAV_Cloud_Error_tags_long>Tags are too long, 120 characters max.</RAV_Cloud_Error_tags_long>
 	<RAV_Cloud_Error_negative_long>Negative prompt is too long, 2000 characters max.</RAV_Cloud_Error_negative_long>
 	<RAV_Cloud_Error_note_long>Source note is too long, 200 characters max.</RAV_Cloud_Error_note_long>
+	<RAV_Cloud_Mode_Import>Imported image</RAV_Cloud_Mode_Import>
 
 </LanguageData>

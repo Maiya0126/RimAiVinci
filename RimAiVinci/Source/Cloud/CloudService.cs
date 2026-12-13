@@ -532,7 +532,7 @@ namespace RimAiVinci
             Upload(request, null, callback);
         }
 
-        public static void UpdateEntry(string portraitId, string title, string tags, string prompt, string negative, string note, Action<bool, string> callback)
+        public static void UpdateEntry(string portraitId, string title, string tags, string prompt, string negative, string note, bool isOriginal, Action<bool, string> callback)
         {
             CloudInteractRequest req = new CloudInteractRequest
             {
@@ -545,7 +545,8 @@ namespace RimAiVinci
                     tags = tags ?? "",
                     prompt = prompt ?? "",
                     negative = negative ?? "",
-                    note = note ?? ""
+                    note = note ?? "",
+                    is_original = isOriginal
                 }
             };
             PostJson("/portrait-interact", JsonUtility.ToJson(req), 45, (json, error) =>

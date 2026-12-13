@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RimAiVinci
 {
-    // 把本地立绘压成云端用的方形图：
+    // 把本地立绘压成云端用的图：保持原始宽高比，长边不超过上限。
     // 不透明图走 JPEG（体积小），带透明的图走 PNG（保留 alpha）。
     public static class CloudImageUtil
     {
@@ -13,15 +13,15 @@ namespace RimAiVinci
         public static byte[] EncodeThumb(Texture2D src, bool keepAlpha, out string error)
         {
             return keepAlpha
-                ? EncodeSquarePngUnderLimit(src, ThumbSize, 96 * 1024, out error)
-                : EncodeSquareJpegUnderLimit(src, ThumbSize, 48 * 1024, out error);
+                ? EncodePngUnderLimit(src, ThumbSize, 96 * 1024, out error)
+                : EncodeJpegUnderLimit(src, ThumbSize, 48 * 1024, out error);
         }
 
         public static byte[] EncodePreview(Texture2D src, bool keepAlpha, out string error)
         {
             return keepAlpha
-                ? EncodeSquarePngUnderLimit(src, PreviewSize, 450 * 1024, out error)
-                : EncodeSquareJpegUnderLimit(src, PreviewSize, 120 * 1024, out error);
+                ? EncodePngUnderLimit(src, PreviewSize, 450 * 1024, out error)
+                : EncodeJpegUnderLimit(src, PreviewSize, 120 * 1024, out error);
         }
 
         public static bool HasTransparency(Texture2D src)
@@ -39,14 +39,14 @@ namespace RimAiVinci
             return false;
         }
 
-        private static byte[] EncodeSquareJpegUnderLimit(Texture2D src, int size, int maxBytes, out string error)
+        private static byte[] EncodeJpegUnderLimit(Texture2D src, int maxSide, int maxBytes, out string error)
         {
             error = null;
             int[] qualities = new int[] { 86, 80, 74, 68, 60, 52 };
             byte[] last = null;
             for (int i = 0; i < qualities.Length; i++)
             {
-                byte[] bytes = EncodeJpeg(src, size, qualities[i], out error);
+                byte[] bytes = EncodeJpeg(src, maxSide, qualities[i], out error);
                 if (bytes == null) return null;
                 last = bytes;
                 if (bytes.Length <= maxBytes) return bytes;
@@ -54,14 +54,14 @@ namespace RimAiVinci
             return last;
         }
 
-        private static byte[] EncodeSquarePngUnderLimit(Texture2D src, int size, int maxBytes, out string error)
+        private static byte[] EncodePngUnderLimit(Texture2D src, int maxSide, int maxBytes, out string error)
         {
             error = null;
-            int[] sizes = new int[] { size, Mathf.RoundToInt(size * 0.84f), Mathf.RoundToInt(size * 0.7f), Mathf.RoundToInt(size * 0.56f) };
+            float[] scales = new float[] { 1f, 0.84f, 0.7f, 0.56f };
             byte[] last = null;
-            for (int i = 0; i < sizes.Length; i++)
+            for (int i = 0; i < scales.Length; i++)
             {
-                byte[] bytes = EncodePng(src, sizes[i], out error);
+                byte[] bytes = EncodePng(src, Mathf.RoundToInt(maxSide * scales[i]), out error);
                 if (bytes == null) return null;
                 last = bytes;
                 if (bytes.Length <= maxBytes) return bytes;
@@ -69,12 +69,14 @@ namespace RimAiVinci
             return last;
         }
 
-        private static byte[] EncodeJpeg(Texture2D src, int size, int quality, out string error)
+        private static byte[] EncodeJpeg(Texture2D src, int maxSide, int quality, out string error)
         {
-            Color32[] pixels = ResizeSquare(src, size, false, out error);
+            int width;
+            int height;
+            Color32[] pixels = ResizeFit(src, maxSide, false, out width, out height, out error);
             if (pixels == null) return null;
 
-            Texture2D tmp = new Texture2D(size, size, TextureFormat.RGB24, false);
+            Texture2D tmp = new Texture2D(width, height, TextureFormat.RGB24, false);
             tmp.SetPixels32(pixels);
             tmp.Apply();
             byte[] jpg = tmp.EncodeToJPG(quality);
@@ -88,12 +90,14 @@ namespace RimAiVinci
             return jpg;
         }
 
-        private static byte[] EncodePng(Texture2D src, int size, out string error)
+        private static byte[] EncodePng(Texture2D src, int maxSide, out string error)
         {
-            Color32[] pixels = ResizeSquare(src, size, true, out error);
+            int width;
+            int height;
+            Color32[] pixels = ResizeFit(src, maxSide, true, out width, out height, out error);
             if (pixels == null) return null;
 
-            Texture2D tmp = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Texture2D tmp = new Texture2D(width, height, TextureFormat.RGBA32, false);
             tmp.SetPixels32(pixels);
             tmp.Apply();
             byte[] png = tmp.EncodeToPNG();
@@ -107,9 +111,12 @@ namespace RimAiVinci
             return png;
         }
 
-        private static Color32[] ResizeSquare(Texture2D src, int size, bool keepAlpha, out string error)
+        // 等比缩放，整张图都保留，不裁切。长边缩到 maxSide。
+        private static Color32[] ResizeFit(Texture2D src, int maxSide, bool keepAlpha, out int outWidth, out int outHeight, out string error)
         {
             error = null;
+            outWidth = 0;
+            outHeight = 0;
             if (src == null)
             {
                 error = "no_texture";
@@ -126,23 +133,26 @@ namespace RimAiVinci
                 Color32[] source = src.GetPixels32();
                 int sw = src.width;
                 int sh = src.height;
-                int side = Mathf.Min(sw, sh);
-                int ox = (sw - side) / 2;
-                int oy = (sh - side) / 2;
+                float scale = (float)maxSide / (float)Mathf.Max(sw, sh);
+                if (scale > 1f) scale = 1f;
 
-                Color32[] dst = new Color32[size * size];
-                float step = (float)side / (float)size;
+                outWidth = Mathf.Max(1, Mathf.RoundToInt(sw * scale));
+                outHeight = Mathf.Max(1, Mathf.RoundToInt(sh * scale));
 
-                for (int y = 0; y < size; y++)
+                Color32[] dst = new Color32[outWidth * outHeight];
+                float sampleX = (float)sw / (float)outWidth;
+                float sampleY = (float)sh / (float)outHeight;
+
+                for (int y = 0; y < outHeight; y++)
                 {
-                    float fy = oy + (y + 0.5f) * step - 0.5f;
+                    float fy = (y + 0.5f) * sampleY - 0.5f;
                     int y0 = Mathf.Clamp(Mathf.FloorToInt(fy), 0, sh - 1);
                     int y1 = Mathf.Clamp(y0 + 1, 0, sh - 1);
                     float ty = Mathf.Clamp01(fy - y0);
 
-                    for (int x = 0; x < size; x++)
+                    for (int x = 0; x < outWidth; x++)
                     {
-                        float fx = ox + (x + 0.5f) * step - 0.5f;
+                        float fx = (x + 0.5f) * sampleX - 0.5f;
                         int x0 = Mathf.Clamp(Mathf.FloorToInt(fx), 0, sw - 1);
                         int x1 = Mathf.Clamp(x0 + 1, 0, sw - 1);
                         float tx = Mathf.Clamp01(fx - x0);
@@ -159,7 +169,7 @@ namespace RimAiVinci
                         if (keepAlpha)
                         {
                             float a = Mathf.Lerp(Mathf.Lerp(c00.a, c10.a, tx), Mathf.Lerp(c01.a, c11.a, tx), ty);
-                            dst[y * size + x] = new Color32(
+                            dst[y * outWidth + x] = new Color32(
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(r), 0, 255),
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(g), 0, 255),
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(b), 0, 255),
@@ -168,7 +178,7 @@ namespace RimAiVinci
                         else
                         {
                             float a = Mathf.Lerp(Mathf.Lerp(c00.a, c10.a, tx), Mathf.Lerp(c01.a, c11.a, tx), ty) / 255f;
-                            dst[y * size + x] = new Color32(
+                            dst[y * outWidth + x] = new Color32(
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(r * a + 255f * (1f - a)), 0, 255),
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(g * a + 255f * (1f - a)), 0, 255),
                                 (byte)Mathf.Clamp(Mathf.RoundToInt(b * a + 255f * (1f - a)), 0, 255),

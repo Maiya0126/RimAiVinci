@@ -161,7 +161,9 @@ Deno.serve(async (req) => {
     const newPrompt = clean(rawFields.prompt, 4000);
     const newNegative = clean(rawFields.negative, 2000);
     const newNote = clean(rawFields.note, 200);
+    const wantsOriginal = rawFields.is_original === true;
     if (!newPrompt) return json({ ok: false, error: "prompt_required" }, 400);
+    if (!wantsOriginal && !newNote) return json({ ok: false, error: "note_required_for_repost" }, 400);
 
     const rowRes = await fetch(
       `${SUPABASE_URL}/rest/v1/portraits?id=eq.${portraitId}&select=id,author_steam_hash,provider,model,is_active,is_original&limit=1`,
@@ -202,7 +204,8 @@ Deno.serve(async (req) => {
         entry.tags = newTags;
         entry.prompt = newPrompt;
         entry.negative = newNegative;
-        entry.note = row.is_original === true ? "" : newNote;
+        entry.note = wantsOriginal ? "" : newNote;
+        entry.is_original = wantsOriginal;
 
         const putRes = await gh(`/repos/${GITHUB_REPO}/contents/${entryPath}`, {
           method: "PUT",
@@ -234,7 +237,8 @@ Deno.serve(async (req) => {
         tags: newTags,
         prompt: newPrompt,
         negative: newNegative,
-        note: row.is_original === true ? "" : newNote,
+        note: wantsOriginal ? "" : newNote,
+        is_original: wantsOriginal,
         prompt_hash: newHash,
         updated_at: new Date().toISOString()
       })

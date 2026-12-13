@@ -146,5 +146,6 @@
 	<RAV_Cloud_Error_tags_long>标签太长，最多120字。</RAV_Cloud_Error_tags_long>
 	<RAV_Cloud_Error_negative_long>负面提示词太长，最多2000字。</RAV_Cloud_Error_negative_long>
 	<RAV_Cloud_Error_note_long>来源说明太长，最多200字。</RAV_Cloud_Error_note_long>
+	<RAV_Cloud_Mode_Import>导入图片</RAV_Cloud_Mode_Import>
 
 </LanguageData>

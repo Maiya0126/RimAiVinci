@@ -117,6 +117,13 @@ namespace RimAiVinci
             DrawButtons(new Rect(16f, bottom.y + 14f, inRect.width - 32f, 32f));
         }
 
+        private static string ModeLabel(int mode)
+        {
+            if (mode == 1) return "RAV_Cloud_Mode_I2I".Translate().ToString();
+            if (mode == 2) return "RAV_Cloud_Mode_Import".Translate().ToString();
+            return "RAV_Cloud_Mode_T2I".Translate().ToString();
+        }
+
         private void DrawMeta(Rect rect)
         {
             if (detail == null)
@@ -131,7 +138,7 @@ namespace RimAiVinci
             y = DrawMetaLine(rect, y, "RAV_Cloud_Provider", detail.provider);
             y = DrawMetaLine(rect, y, "RAV_Cloud_Model", detail.model);
             y = DrawMetaLine(rect, y, "RAV_Cloud_Style", detail.style);
-            y = DrawMetaLine(rect, y, "RAV_Cloud_Mode", detail.mode == 1 ? "RAV_Cloud_Mode_I2I".Translate().ToString() : "RAV_Cloud_Mode_T2I".Translate().ToString());
+            y = DrawMetaLine(rect, y, "RAV_Cloud_Mode", ModeLabel(detail.mode));
             if (detail.mode == 1) y = DrawMetaLine(rect, y, "RAV_Cloud_Strength", detail.i2i_strength.ToString("P0"));
             y = DrawMetaLine(rect, y, "RAV_Cloud_Race", detail.race);
             y = DrawMetaLine(rect, y, "RAV_Cloud_Gender", detail.gender);
@@ -288,6 +295,7 @@ namespace RimAiVinci
             if (detail == null || summary == null) return;
             summary.t = detail.title;
             summary.n = detail.note;
+            summary.o = detail.is_original ? 1 : 0;
             CloudService.RefreshIndex(null);
         }
 
