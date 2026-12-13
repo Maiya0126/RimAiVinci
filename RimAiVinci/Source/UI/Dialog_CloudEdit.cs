@@ -18,6 +18,7 @@ namespace RimAiVinci
         private string note;
 
         private bool isOriginal;
+        private int mode;
         private bool saving;
         private string statusText = "";
         private bool statusIsError;
@@ -41,6 +42,7 @@ namespace RimAiVinci
             negative = detail != null ? (detail.negative ?? "") : "";
             note = detail != null ? (detail.note ?? "") : "";
             isOriginal = detail != null && detail.is_original;
+            mode = detail != null ? Mathf.Clamp(detail.mode, 0, 2) : 0;
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -68,6 +70,7 @@ namespace RimAiVinci
 
             float contentHeight = 18f + 34f + 14f
                 + 18f + 34f + 14f
+                + 18f + 28f + 14f
                 + 18f + 164f + 14f
                 + 18f + 124f + 14f
                 + 18f + 24f + 14f
@@ -79,6 +82,16 @@ namespace RimAiVinci
             float y = 0f;
             y = DrawField(viewRect.width, y, "RAV_Cloud_Upload_TitleLabel", ref title, 34f, false);
             y = DrawField(viewRect.width, y, "RAV_Cloud_Upload_TagsLabel", ref tags, 34f, false);
+
+            RAVTheme.SectionTitle(new Rect(0f, y, viewRect.width, 18f), "RAV_Cloud_Mode".Translate().ToString());
+            y += 22f;
+            float modeGap = 6f;
+            float modeWidth = (viewRect.width - modeGap * 2f) / 3f;
+            if (RAVTheme.Toggle(new Rect(0f, y, modeWidth, 26f), "RAV_Cloud_Mode_T2I".Translate(), mode == 0, GameFont.Tiny)) mode = 0;
+            if (RAVTheme.Toggle(new Rect(modeWidth + modeGap, y, modeWidth, 26f), "RAV_Cloud_Mode_I2I".Translate(), mode == 1, GameFont.Tiny)) mode = 1;
+            if (RAVTheme.Toggle(new Rect((modeWidth + modeGap) * 2f, y, modeWidth, 26f), "RAV_Cloud_Mode_Import".Translate(), mode == 2, GameFont.Tiny)) mode = 2;
+            y += 26f + 14f;
+
             y = DrawField(viewRect.width, y, "RAV_Cloud_Prompt", ref prompt, 164f, true);
             y = DrawField(viewRect.width, y, "RAV_Cloud_NegativePrompt", ref negative, 124f, true);
 
@@ -166,7 +179,7 @@ namespace RimAiVinci
             statusIsError = false;
 
             CloudService.UpdateEntry(detail.id, cleanTitle, cleanTags, cleanPrompt, cleanNegative,
-                isOriginal ? "" : cleanNote, isOriginal, (ok, error) =>
+                isOriginal ? "" : cleanNote, isOriginal, mode, (ok, error) =>
                 {
                     saving = false;
                     if (!ok)
@@ -182,6 +195,7 @@ namespace RimAiVinci
                     detail.negative = cleanNegative;
                     detail.note = isOriginal ? "" : cleanNote;
                     detail.is_original = isOriginal;
+                    detail.mode = mode;
 
                     Messages.Message("RAV_Cloud_EditSaved".Translate(), MessageTypeDefOf.TaskCompletion);
                     if (onSaved != null) onSaved();

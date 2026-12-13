@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
     if (!wantsOriginal && !newNote) return json({ ok: false, error: "note_required_for_repost" }, 400);
 
     const rowRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/portraits?id=eq.${portraitId}&select=id,author_steam_hash,provider,model,is_active,is_original&limit=1`,
+      `${SUPABASE_URL}/rest/v1/portraits?id=eq.${portraitId}&select=id,author_steam_hash,provider,model,mode,is_active,is_original&limit=1`,
       { headers: dbHeaders() }
     );
     if (!rowRes.ok) {
@@ -177,6 +177,13 @@ Deno.serve(async (req) => {
     const row = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
     if (!row || row.is_active !== true) return json({ ok: false, error: "not_found_or_hidden" }, 404);
     if (row.author_steam_hash !== hash) return json({ ok: false, error: "not_owner" }, 403);
+
+    // 模式：0 文生图、1 图生图、2 导入图片。只接受 0..2，缺省时保留原值。
+    const rawMode = rawFields.mode;
+    const newMode =
+      typeof rawMode === "number" && Number.isFinite(rawMode)
+        ? Math.max(0, Math.min(2, Math.trunc(rawMode)))
+        : Number(row.mode ?? 0);
 
     const newHash = await sha256Hex(`${row.provider}|${row.model}|${newPrompt}`);
     const dupRes = await fetch(
@@ -206,6 +213,7 @@ Deno.serve(async (req) => {
         entry.negative = newNegative;
         entry.note = wantsOriginal ? "" : newNote;
         entry.is_original = wantsOriginal;
+        entry.mode = newMode;
 
         const putRes = await gh(`/repos/${GITHUB_REPO}/contents/${entryPath}`, {
           method: "PUT",
@@ -239,6 +247,7 @@ Deno.serve(async (req) => {
         negative: newNegative,
         note: wantsOriginal ? "" : newNote,
         is_original: wantsOriginal,
+        mode: newMode,
         prompt_hash: newHash,
         updated_at: new Date().toISOString()
       })
