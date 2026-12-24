@@ -179,11 +179,17 @@ namespace RimAiVinci
                     options.ApplyModeDefaults(currentMode == GenerationMode.ImageToImage);
                 }
                 lastStyle = options.style;
-                // 游戏立绘参考图在全身与半身样式间切换时重新抓取，保证参考图构图与当前样式一致
-                if (bustToggled && !IsStateEditMode && currentMode == GenerationMode.ImageToImage &&
-                    referenceFromInGameSprite && referenceTexture != null)
+                // 图生图点到半身肖像时立即按上半身方式提取或重抓底图；手动上传/粘贴的底图保持不动
+                if (bustToggled && !IsStateEditMode && currentMode == GenerationMode.ImageToImage)
                 {
-                    CaptureInGameReference();
+                    if (referenceTexture == null)
+                    {
+                        if (options.style == ArtStyle.BustPortrait) CaptureInGameReference();
+                    }
+                    else if (referenceFromInGameSprite)
+                    {
+                        CaptureInGameReference();
+                    }
                 }
             }
 
@@ -217,6 +223,12 @@ namespace RimAiVinci
                     {
                         currentMode = GenerationMode.ImageToImage;
                         options.ApplyModeDefaults(true);
+                        // 半身肖像切入图生图且尚无底图时立即提取上半身底图；来自游戏立绘的底图按当前样式重抓
+                        if (!IsStateEditMode &&
+                            (referenceFromInGameSprite || (referenceTexture == null && options.style == ArtStyle.BustPortrait)))
+                        {
+                            CaptureInGameReference();
+                        }
                     }
                 }
             }
