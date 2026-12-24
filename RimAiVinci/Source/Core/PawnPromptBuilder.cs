@@ -256,11 +256,11 @@ namespace RimAiVinci
             "feature", "appearance", "look"
         };
 
-        public const string SoloGuardNl = "Show exactly one character in one single view, centered, as a single portrait. Do not draw multiple people, duplicates, multiple angles, turnaround views, reference sheets, split panels, frames, UI, checkboxes, or any text, letters, numbers, labels or captions.";
-        public const string SoloGuardNlEnd = "One single character, one view only, no text or labels.";
-        public const string SoloGuardTag = "single character, solo, one figure, one view, single portrait, no text, no labels, no watermark, no multiple views, no character sheet";
-        public const string TransparentNl = "Background: fully transparent RGBA alpha 0, clean edges, no checkerboard pattern, no gradients, no cast shadow, no scenery.";
-        public const string TransparentTag = "transparent background, clean edges";
+        public const string SoloGuardNl = "One single character alone in one clear view, natural composition with comfortable framing and breathing room around the figure.";
+        public const string SoloGuardNlEnd = "One single character alone, single clear view, natural composition.";
+        public const string SoloGuardTag = "single character, solo, one figure, one view, natural composition";
+        public const string TransparentNl = "Background: clean plain solid light neutral color backdrop, simple flat studio background, soft even light, clear silhouette.";
+        public const string TransparentTag = "clean plain solid light background, simple flat backdrop";
 
         private const string BustTag = "RimWorld colonist portrait, single half-length bust, head shoulders and upper torso, three-quarter view, centered, thick dark-brown outlines, muted browns grays and cream palette, 2 to 3 tone cel shading, large distinct hair shapes, small expressive eyes with minimal highlights, simple nose and mouth, calm slightly indifferent frontier colonist expression, clear readable silhouette";
         private const string BustNlTxt = "A polished RimWorld-style colonist portrait shown as a single half-length bust: head, shoulders and upper torso, three-quarter view, centered with enough padding for hair, ears, horns and headwear. Art style: thick clean dark-brown outlines; muted browns, grays and cream palette; 2 to 3 tone cel shading with subtle shadows and highlights; hair in large distinct shapes without fine strands; small expressive eyes with minimal highlights; simple nose and mouth; a calm, slightly indifferent frontier-colonist expression; clear readable silhouette at small UI sizes.";
@@ -321,7 +321,7 @@ namespace RimAiVinci
                             sb.Append($"chibi style, super deformed, 2 heads tall, cute adorable proportions, big expressive sparkling eyes, clean thick lineart, soft vibrant colors{(nl ? ", complete chibi body with arms and legs, " : ", (cute chibi body with arms and legs:1.3), ")}");
                             break;
                         case ArtStyle.Storyteller:
-                            sb.Append($"masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi portrait illustration, dramatic rimworld storyteller illustration aesthetic, {breakStructure}strong chiaroscuro lighting, ");
+                            sb.Append($"masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi concept art portrait, dramatic rimworld storyteller illustration aesthetic, {breakStructure}strong chiaroscuro lighting, ");
                             break;
                         case ArtStyle.EasternInk:
                             sb.Append($"masterpiece, best quality, eastern fantasy illustration, traditional chinese ink wash and gongbi painting style, delicate brushwork, flowing robes, ethereal xianxia martial arts aesthetic, {breakStructure}poetic ink splash accents, ");
@@ -339,10 +339,10 @@ namespace RimAiVinci
                     switch (opt.style)
                     {
                         case ArtStyle.Standard:
-                            sb.Append("masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, portrait, ");
+                            sb.Append("masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, character concept art, ");
                             break;
                         case ArtStyle.Realistic:
-                            sb.Append("photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details, sci-fi portrait, dramatic shadows, ");
+                            sb.Append("photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details, sci-fi concept art, dramatic shadows, ");
                             break;
                         case ArtStyle.Miyazaki:
                             sb.Append("studio ghibli style, hayao miyazaki, 1990s cel animation, hand-painted watercolor and gouache texture, warm nostalgic palette, gentle expressive features, picturesque, ");
@@ -351,7 +351,7 @@ namespace RimAiVinci
                             sb.Append("chibi style, super deformed, 2 heads tall, cute adorable proportions, big expressive sparkling eyes, clean thick lineart, soft vibrant colors, kawaii illustration, ");
                             break;
                         case ArtStyle.Storyteller:
-                            sb.Append("masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi portrait illustration, dramatic rimworld storyteller illustration aesthetic, strong chiaroscuro lighting, ");
+                            sb.Append("masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi concept art portrait, dramatic rimworld storyteller illustration aesthetic, strong chiaroscuro lighting, ");
                             break;
                         case ArtStyle.EasternInk:
                             sb.Append("masterpiece, best quality, eastern fantasy illustration, traditional chinese ink wash and gongbi painting style, delicate brushwork, flowing robes, ethereal xianxia martial arts aesthetic, poetic ink splash accents, ");
@@ -505,25 +505,16 @@ namespace RimAiVinci
                     sb.Append($"(background theme: {jobTitle}:{bgWeight}), ");
             }
 
-            // 透明背景规范：读取背景主题时不透明，其余非设定图风格统一注入精简版；半身肖像用完整版
+            // 干净纯色背景规范：读取背景主题时不注入，其余非设定图风格统一使用纯色干净背景（云端模型无透明通道，纯色底也利于去背景）
             if (!opt.readBackground)
             {
-                if (opt.style == ArtStyle.BustPortrait && nl)
-                    sb.Append("Background: fully transparent (RGBA alpha 0), clean edges, no checkerboard pattern, no gradients, no cast shadow, no scenery. ");
-                else if (!nl)
-                    sb.Append(TransparentTag).Append(", ");
-                else
-                    sb.Append(TransparentNl).Append(" ");
+                if (nl) sb.Append(TransparentNl).Append(" ");
+                else sb.Append(TransparentTag).Append(", ");
             }
 
             // 结尾再强调一次单角色单视角
-            if (nl)
-            {
-                sb.Append(SoloGuardNlEnd);
-                if (opt.style == ArtStyle.BustPortrait)
-                    sb.Append(" Avoid pixel art, photorealism, 3D render, glossy anime effects, oversized eyes, fine hair strands, scenery, text and borders.");
-            }
-            else sb.Append(", ").Append(SoloGuardTag).Append(", no scenery, no border");
+            if (nl) sb.Append(SoloGuardNlEnd);
+            else sb.Append(", ").Append(SoloGuardTag);
 
             return FinalizePrompt(sb.ToString(), false);
         }

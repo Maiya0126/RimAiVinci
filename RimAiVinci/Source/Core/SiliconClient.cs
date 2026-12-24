@@ -68,6 +68,14 @@ namespace RimAiVinci
 
         public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback)
         {
+            // Z-Image 系为纯文生图模型，API 不接受 image/strength，图生图会被静默忽略，直接拦截提示换模型
+            string i2iModel = RimAiVinciMod.settings.modelNameI2I;
+            if (IsTextOnlyModel(i2iModel))
+            {
+                Messages.Message("RAV_Error_ModelNoI2I".Translate(i2iModel), MessageTypeDefOf.RejectInput);
+                callback?.Invoke(null);
+                return;
+            }
             if (referenceImage == null) { callback?.Invoke(null); return; }
             byte[] imageBytes = referenceImage.EncodeToPNG();
             if (imageBytes == null || imageBytes.Length == 0) { callback?.Invoke(null); return; }
@@ -85,14 +93,17 @@ namespace RimAiVinci
             string model = isImageToImage ? RimAiVinciMod.settings.modelNameI2I : RimAiVinciMod.settings.modelName;
             if (string.IsNullOrEmpty(model)) model = "black-forest-labs/FLUX.1-schnell";
 
-            string safePrompt = (prompt + PromptContext.AvoidSuffix()).Replace("\"", "\\\"").Replace("\n", " ");
+            string safePrompt = EscapeJson(prompt);
+            string safeNegative = EscapeJson(PromptContext.BuildNegative(DefaultNegative));
 
             StringBuilder sb = new StringBuilder();
             sb.Append("{");
-            sb.Append($"\"model\": \"{model}\",");
+            sb.Append($"\"model\": \"{EscapeJson(model)}\",");
             sb.Append($"\"prompt\": \"{safePrompt}\",");
+            sb.Append($"\"negative_prompt\": \"{safeNegative}\",");
             sb.Append($"\"image_size\": \"1024x1024\",");
-            sb.Append($"\"num_inference_steps\": 28,");
+            // Z-Image 系蒸馏模型不接受 num_inference_steps，其余模型照旧发送
+            if (!IsZImageModel(model)) sb.Append($"\"num_inference_steps\": 28,");
             sb.Append($"\"seed\": {UnityEngine.Random.Range(0, 99999999)}");
 
             if (isImageToImage && !string.IsNullOrEmpty(base64Image))
@@ -103,6 +114,28 @@ namespace RimAiVinci
 
             sb.Append("}");
             return sb.ToString();
+        }
+
+        private const string DefaultNegative = "bad quality, blurry, lowres, deformed, disfigured, ugly, worst quality, jpeg artifacts, noise, grainy";
+
+        private static bool IsZImageModel(string model)
+        {
+            if (string.IsNullOrEmpty(model)) return false;
+            string m = model.ToLowerInvariant();
+            return m.Contains("z-image") || m.Contains("zimage");
+        }
+
+        private static bool IsTextOnlyModel(string model)
+        {
+            if (IsZImageModel(model)) return true;
+            if (string.IsNullOrEmpty(model)) return false;
+            return model.ToLowerInvariant().Contains("tongyi");
+        }
+
+        private static string EscapeJson(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ").Replace("\t", " ");
         }
         private static void SendRequest(string jsonBody, Action<Texture2D> callback)
         {

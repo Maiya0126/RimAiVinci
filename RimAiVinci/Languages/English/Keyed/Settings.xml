@@ -253,6 +253,7 @@
 	<RAV_Frame_Created>Frame created successfully!</RAV_Frame_Created>
 	<RAV_Frame_PortraitSubject>Portrait Subject: {0}</RAV_Frame_PortraitSubject>
 	<RAV_Error_Http405>Endpoint path missing (HTTP 405). Auto-completed path; please check API URL or retry.</RAV_Error_Http405>
+	<RAV_Error_ModelNoI2I>Image-to-image cancelled: model {0} is text-to-image only. Please switch to a model that supports reference images, such as Qwen/Qwen-Image-Edit-2509 or FLUX.1-Kontext.</RAV_Error_ModelNoI2I>
 	<RAV_Debug_QuickGen>[Quick Test] Generating for {0}...</RAV_Debug_QuickGen>
 	<RAV_Debug_GenDone>Generation complete</RAV_Debug_GenDone>
 	<RAV_Comfy_Standard>Standard (SD1.5/SDXL)</RAV_Comfy_Standard>

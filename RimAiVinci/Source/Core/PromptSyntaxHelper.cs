@@ -47,9 +47,10 @@ namespace RimAiVinci
         {
             if (string.IsNullOrEmpty(model)) return false;
             string m = model.ToLower();
-            // Qwen 系 / Flux 系 / DALL-E / CogView / SD3 / 现代架构模型均用自然语言编码器
+            // Qwen 系 / Flux 系 / DALL-E / CogView / SD3 / Z-Image 等现代架构模型均用自然语言编码器
             return m.Contains("qwen") || m.Contains("flux") || m.Contains("dall-e") ||
-                   m.Contains("cogview") || m.Contains("sd3") || m.Contains("stable diffusion 3");
+                   m.Contains("cogview") || m.Contains("sd3") || m.Contains("stable diffusion 3") ||
+                   m.Contains("z-image") || m.Contains("zimage") || m.Contains("tongyi");
         }
     }
 }

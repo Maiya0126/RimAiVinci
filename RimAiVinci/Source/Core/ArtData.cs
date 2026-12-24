@@ -193,12 +193,11 @@ namespace RimAiVinci
         /// <summary>状态立绘的表情编辑前缀：只改表情，沿用参考肖像的其余一切</summary>
         public const string ExpressionEditPrefix =
             "Edit the provided portrait to change only the facial expression. " +
-            "Keep the character identity, face shape, hairstyle, hair color, skin color, eye color, eyebrow color, clothing, pose, framing, lighting and art style exactly as in the original image. " +
-            "Preserve the iris color, pupil shape, catchlights, eyelashes and eye shape; if the expression requires closed eyes, close the eyelids naturally and do not draw irises or pupils. " +
+            "Keep the character identity, face shape, hairstyle, hair color, skin color, eye color, eyebrow color, clothing, pose, framing, lighting, background and art style exactly as in the original image. " +
+            "Preserve the iris color, pupil shape, catchlights, eyelashes and eye shape; if the expression requires closed eyes, close the eyelids naturally and let the closed lids cover the eyes. " +
             "Change only the eyebrows, eyelids and mouth shape needed for the expression. " +
             "Make the expression readable at small portrait size. " +
-            "Background: fully transparent RGBA alpha 0, clean edges, no checkerboard pattern, no scenery. " +
-            "Show exactly one character in one single view; no text, labels, letters, watermark, multiple portraits or split panels.";
+            "Show exactly one character in one single clear view, keeping the original composition unchanged.";
 
         /// <summary>短表情句：只描写面部表情，配合 ExpressionEditPrefix 使用</summary>
         public static string GetStatePromptFragment(PortraitState st)

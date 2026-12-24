@@ -253,6 +253,7 @@
 	<RAV_Frame_Created>具现化成功！</RAV_Frame_Created>
 	<RAV_Frame_PortraitSubject>立绘人物: {0}</RAV_Frame_PortraitSubject>
 	<RAV_Error_Http405>端点缺少路径 (HTTP 405)，已自动尝试补全，请检查 API URL 或重试</RAV_Error_Http405>
+	<RAV_Error_ModelNoI2I>当前图生图模型 {0} 只支持文生图，已取消图生图。请在设置中换用 Qwen/Qwen-Image-Edit-2509 或 FLUX.1-Kontext 等支持参考图的模型。</RAV_Error_ModelNoI2I>
 	<RAV_Debug_QuickGen>[快速测试] 正在为 {0} 生图...</RAV_Debug_QuickGen>
 	<RAV_Debug_GenDone>生成完成</RAV_Debug_GenDone>
 	<RAV_Comfy_Standard>标准 (SD1.5/SDXL)</RAV_Comfy_Standard>
