@@ -20,10 +20,7 @@ namespace RimAiVinci
 
         private static string BuildNegative()
         {
-            string baseNeg = "bad quality, blurry, deformed, ugly, worst quality";
-            if (!string.IsNullOrEmpty(PromptContext.RaceNegative))
-                return baseNeg + ", " + PromptContext.RaceNegative;
-            return baseNeg;
+            return PromptContext.BuildNegative("bad quality, blurry, deformed, ugly, worst quality");
         }
 
         public static void GenerateImageAsync(string prompt, Action<Texture2D> callback)

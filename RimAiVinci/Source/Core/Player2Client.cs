@@ -142,7 +142,7 @@ namespace RimAiVinci
 
         private static string BuildGenerateJson(string prompt)
         {
-            string safePrompt = prompt.Replace("\"", "\\\"").Replace("\n", " ");
+            string safePrompt = (prompt + PromptContext.AvoidSuffix()).Replace("\"", "\\\"").Replace("\n", " ");
             StringBuilder sb = new StringBuilder();
             sb.Append("{");
             sb.Append($"\"prompt\": \"{safePrompt}\",");
@@ -154,7 +154,7 @@ namespace RimAiVinci
 
         private static string BuildEditJson(string prompt, string base64Image)
         {
-            string safePrompt = prompt.Replace("\"", "\\\"").Replace("\n", " ");
+            string safePrompt = (prompt + PromptContext.AvoidSuffix()).Replace("\"", "\\\"").Replace("\n", " ");
             StringBuilder sb = new StringBuilder();
             sb.Append("{");
             sb.Append($"\"prompt\": \"{safePrompt}\",");

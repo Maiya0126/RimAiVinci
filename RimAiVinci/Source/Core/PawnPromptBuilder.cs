@@ -20,7 +20,8 @@ namespace RimAiVinci
         EasternInk,
         DarkGothic,
         CharacterSheet,
-        Custom
+        Custom,
+        BustPortrait
     }
 
     public class PromptOptions
@@ -28,6 +29,10 @@ namespace RimAiVinci
         public ArtStyle style = ArtStyle.Standard;
         public bool isImg2ImgMode = false;
         public string extraPrompt = "";
+        public string negativePrompt = "";
+
+        /// <summary>状态表情编辑模式：只输出编辑前缀+短表情句，不拼角色属性等长文本</summary>
+        public PortraitState? editState = null;
 
         public bool forceFullBody = false;
         public bool useCinematicLighting = false;
@@ -90,10 +95,17 @@ namespace RimAiVinci
     public static class PromptContext
     {
         public static string RaceNegative;
+        public static string UserNegative = "";
+        public static bool IsCharacterSheet = false;
+
+        /// <summary>全局单角色单视角无文字负面块（所有非设定图风格生效）</summary>
+        public const string SoloNegative = "multiple characters, duplicate, twins, multiple views, turnaround, character sheet, reference sheet, split screen, panel grid, collage, text, letters, words, watermark, signature, caption, label, UI, checkbox, border, frame";
 
         /// <summary>设置本次生成的种族负面词与防像素/防无手脚棋子负面词（创作窗在发起生成前调用）</summary>
-        public static void Begin(Pawn pawn)
+        public static void Begin(Pawn pawn, string userNegative = null, bool isCharacterSheet = false)
         {
+            UserNegative = userNegative ?? "";
+            IsCharacterSheet = isCharacterSheet;
             const string antiSpriteNeg = "pixel art, game sprite, armless, legless, floating torso, pawn token";
             RaceNegative = antiSpriteNeg;
             try
@@ -110,6 +122,31 @@ namespace RimAiVinci
                 }
             }
             catch { }
+        }
+
+        /// <summary>把固定底neg、种族neg、单人护栏neg与玩家负面词合并为完整负面提示词</summary>
+        public static string BuildNegative(string baseNeg)
+        {
+            StringBuilder sb = new StringBuilder();
+            AppendNeg(sb, baseNeg);
+            AppendNeg(sb, RaceNegative);
+            if (!IsCharacterSheet) AppendNeg(sb, SoloNegative);
+            AppendNeg(sb, UserNegative);
+            return sb.ToString();
+        }
+
+        private static void AppendNeg(StringBuilder sb, string part)
+        {
+            if (string.IsNullOrWhiteSpace(part)) return;
+            if (sb.Length > 0) sb.Append(", ");
+            sb.Append(part.Trim());
+        }
+
+        /// <summary>无 negative 字段的通道：把玩家负面词拼成简短 avoid 句追加到正向提示词</summary>
+        public static string AvoidSuffix()
+        {
+            if (string.IsNullOrWhiteSpace(UserNegative)) return "";
+            return ", avoid: " + UserNegative.Trim();
         }
     }
 
@@ -219,54 +256,81 @@ namespace RimAiVinci
             "feature", "appearance", "look"
         };
 
+        public const string SoloGuardNl = "Show exactly one character in one single view, centered, as a single portrait. Do not draw multiple people, duplicates, multiple angles, turnaround views, reference sheets, split panels, frames, UI, checkboxes, or any text, letters, numbers, labels or captions.";
+        public const string SoloGuardNlEnd = "One single character, one view only, no text or labels.";
+        public const string SoloGuardTag = "single character, solo, one figure, one view, single portrait, no text, no labels, no watermark, no multiple views, no character sheet";
+        public const string TransparentNl = "Background: fully transparent RGBA alpha 0, clean edges, no checkerboard pattern, no gradients, no cast shadow, no scenery.";
+        public const string TransparentTag = "transparent background, clean edges";
+
+        private const string BustTag = "RimWorld colonist portrait, single half-length bust, head shoulders and upper torso, three-quarter view, centered, thick dark-brown outlines, muted browns grays and cream palette, 2 to 3 tone cel shading, large distinct hair shapes, small expressive eyes with minimal highlights, simple nose and mouth, calm slightly indifferent frontier colonist expression, clear readable silhouette";
+        private const string BustNlTxt = "A polished RimWorld-style colonist portrait shown as a single half-length bust: head, shoulders and upper torso, three-quarter view, centered with enough padding for hair, ears, horns and headwear. Art style: thick clean dark-brown outlines; muted browns, grays and cream palette; 2 to 3 tone cel shading with subtle shadows and highlights; hair in large distinct shapes without fine strands; small expressive eyes with minimal highlights; simple nose and mouth; a calm, slightly indifferent frontier-colonist expression; clear readable silhouette at small UI sizes.";
+        private const string BustNlI2i = "Redraw the character in the reference image as a polished RimWorld-style colonist portrait, shown as a single half-length bust: head, shoulders and upper torso, three-quarter view, centered with enough padding for hair, ears, horns and headwear. Art style: thick clean dark-brown outlines; muted browns, grays and cream palette; 2 to 3 tone cel shading with subtle shadows and highlights; hair in large distinct shapes without fine strands; small expressive eyes with minimal highlights; simple nose and mouth; a calm, slightly indifferent frontier-colonist expression; clear readable silhouette at small UI sizes. Preserve the hairstyle, hair color, skin color, clothing, anatomy and distinctive features. Naturally enrich simple vanilla characters with facial detail and shading; simplify overly detailed modded characters without losing unique traits.";
+
         public static string BuildPromptFromPawn(Pawn pawn, PromptOptions opt)
         {
             string safeExtra = SanitizePrompt(opt.extraPrompt);
             if (pawn == null) return "A mysterious figure";
+
+            // 状态表情编辑：只发编辑前缀+短表情句，不拼属性/天赋/人格等长文本
+            if (opt.editState.HasValue)
+            {
+                string expr = PortraitStateHelper.GetStatePromptFragment(opt.editState.Value);
+                if (!string.IsNullOrEmpty(safeExtra)) expr += ", " + safeExtra;
+                return FinalizePrompt(PortraitStateHelper.ExpressionEditPrefix + " Facial expression: " + expr + ".", false);
+            }
+
+            bool nl = opt.naturalLanguageMode;
 
             if (pawn.story == null)
             {
                 string raceLabel = pawn.def?.label ?? "creature";
                 string pawnGender = pawn.gender != Gender.None ? pawn.gender.ToString() : "";
                 string age = GetAgeDescription(pawn);
-                return $"{safeExtra} {pawnGender} {raceLabel}, {age}, RimWorld style, digital art";
+                return FinalizePrompt($"{(nl ? SoloGuardNl : SoloGuardTag + ",")} {safeExtra} {pawnGender} {raceLabel}, {age}, RimWorld style, digital art, {SoloGuardNlEnd}", false);
             }
 
             if (opt.style == ArtStyle.CharacterSheet)
-                return BuildCharacterSheetPrompt(pawn, opt);
+                return FinalizePrompt(BuildCharacterSheetPrompt(pawn, opt), true);
 
             StringBuilder sb = new StringBuilder();
+
+            // 0. 单角色单视角无文字护栏：开头统一约束
+            if (nl) sb.Append(SoloGuardNl).Append(" ");
+            else sb.Append(SoloGuardTag).Append(", ");
 
             // 1. 风格前缀（自然语言模式下不加权重语法；禁止在正向提示词写 NOT pixel art 等反作用词）
             if (opt.style != ArtStyle.Custom)
             {
                 if (opt.isImg2ImgMode)
                 {
-                    string breakStructure = opt.naturalLanguageMode
+                    string breakStructure = nl
                         ? "complete humanoid body structure with detailed arms, hands and legs, natural proportions, "
                         : "(complete humanoid body structure:1.4), (detailed arms and hands:1.3), (detailed legs:1.3), ";
                     switch (opt.style)
                     {
                         case ArtStyle.Standard:
-                            sb.Append($"masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, {breakStructure}dynamic pose, ");
+                            sb.Append($"masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, {breakStructure}natural pose, ");
                             break;
                         case ArtStyle.Realistic:
-                            sb.Append($"photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details{(opt.naturalLanguageMode ? ", " : ", (hyper realistic:1.3), ")}{breakStructure}dramatic shadows, ");
+                            sb.Append($"photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details{(nl ? ", " : ", (hyper realistic:1.3), ")}{breakStructure}dramatic shadows, ");
                             break;
                         case ArtStyle.Miyazaki:
                             sb.Append($"studio ghibli style, hayao miyazaki, 1990s cel animation, hand-painted watercolor and gouache texture, warm nostalgic palette, gentle expressive features, {breakStructure}soft colors, ");
                             break;
                         case ArtStyle.Chibi:
-                            sb.Append($"chibi style, super deformed, 2 heads tall, cute adorable proportions, big expressive sparkling eyes, clean thick lineart, soft vibrant colors{(opt.naturalLanguageMode ? ", complete chibi body with arms and legs, " : ", (cute chibi body with arms and legs:1.3), ")}");
+                            sb.Append($"chibi style, super deformed, 2 heads tall, cute adorable proportions, big expressive sparkling eyes, clean thick lineart, soft vibrant colors{(nl ? ", complete chibi body with arms and legs, " : ", (cute chibi body with arms and legs:1.3), ")}");
                             break;
                         case ArtStyle.Storyteller:
-                            sb.Append($"masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi concept art portrait, dramatic rimworld storyteller illustration aesthetic, {breakStructure}strong chiaroscuro lighting, ");
+                            sb.Append($"masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi portrait illustration, dramatic rimworld storyteller illustration aesthetic, {breakStructure}strong chiaroscuro lighting, ");
                             break;
                         case ArtStyle.EasternInk:
                             sb.Append($"masterpiece, best quality, eastern fantasy illustration, traditional chinese ink wash and gongbi painting style, delicate brushwork, flowing robes, ethereal xianxia martial arts aesthetic, {breakStructure}poetic ink splash accents, ");
                             break;
                         case ArtStyle.DarkGothic:
                             sb.Append($"masterpiece, best quality, dark gothic fantasy illustration, heavy ink shadows, stark chiaroscuro lighting, eldritch horror atmosphere, muted desaturated palette with crimson accents, {breakStructure}ominous mood, ");
+                            break;
+                        case ArtStyle.BustPortrait:
+                            sb.Append(nl ? BustNlI2i + " " : $"masterpiece, best quality, {BustTag}, ");
                             break;
                     }
                 }
@@ -275,10 +339,10 @@ namespace RimAiVinci
                     switch (opt.style)
                     {
                         case ArtStyle.Standard:
-                            sb.Append("masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, character concept art, ");
+                            sb.Append("masterpiece, best quality, anime character illustration, detailed cel shading, clean lineart, vibrant colors, expressive eyes, portrait, ");
                             break;
                         case ArtStyle.Realistic:
-                            sb.Append("photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details, sci-fi concept art, dramatic shadows, ");
+                            sb.Append("photorealistic, 8k uhd, gritty sci-fi frontier portrait, realistic skin pores and fabric texture, weathered details, sci-fi portrait, dramatic shadows, ");
                             break;
                         case ArtStyle.Miyazaki:
                             sb.Append("studio ghibli style, hayao miyazaki, 1990s cel animation, hand-painted watercolor and gouache texture, warm nostalgic palette, gentle expressive features, picturesque, ");
@@ -287,7 +351,7 @@ namespace RimAiVinci
                             sb.Append("chibi style, super deformed, 2 heads tall, cute adorable proportions, big expressive sparkling eyes, clean thick lineart, soft vibrant colors, kawaii illustration, ");
                             break;
                         case ArtStyle.Storyteller:
-                            sb.Append("masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi concept art portrait, dramatic rimworld storyteller illustration aesthetic, strong chiaroscuro lighting, ");
+                            sb.Append("masterpiece, best quality, semi-realistic digital painting, rich painterly brushstrokes, stylized western sci-fi portrait illustration, dramatic rimworld storyteller illustration aesthetic, strong chiaroscuro lighting, ");
                             break;
                         case ArtStyle.EasternInk:
                             sb.Append("masterpiece, best quality, eastern fantasy illustration, traditional chinese ink wash and gongbi painting style, delicate brushwork, flowing robes, ethereal xianxia martial arts aesthetic, poetic ink splash accents, ");
@@ -295,12 +359,20 @@ namespace RimAiVinci
                         case ArtStyle.DarkGothic:
                             sb.Append("masterpiece, best quality, dark gothic fantasy illustration, heavy ink shadows, stark chiaroscuro lighting, eldritch horror atmosphere, muted desaturated palette with crimson accents, ominous mood, ");
                             break;
+                        case ArtStyle.BustPortrait:
+                            sb.Append(nl ? BustNlTxt + " " : $"masterpiece, best quality, {BustTag}, ");
+                            break;
                     }
                 }
             }
             else
             {
                 sb.Append("masterpiece, best quality, ");
+                if (string.IsNullOrEmpty(safeExtra))
+                {
+                    // Custom 空提示词兜底：不再只剩质量词让模型自由发挥
+                    sb.Append(nl ? BustNlTxt + " " : BustTag + ", ");
+                }
             }
 
             if (opt.forceFullBody)
@@ -427,13 +499,33 @@ namespace RimAiVinci
             {
                 float bgWeight = opt.forceFullBody ? 0.6f : 0.8f;
                 string jobTitle = GetBackstoryTitleDescription(pawn.story.Adulthood);
-                if (opt.naturalLanguageMode)
+                if (nl)
                     sb.Append($"background theme of a {jobTitle}, ");
                 else
                     sb.Append($"(background theme: {jobTitle}:{bgWeight}), ");
             }
 
-            return sb.ToString();
+            // 透明背景规范：读取背景主题时不透明，其余非设定图风格统一注入精简版；半身肖像用完整版
+            if (!opt.readBackground)
+            {
+                if (opt.style == ArtStyle.BustPortrait && nl)
+                    sb.Append("Background: fully transparent (RGBA alpha 0), clean edges, no checkerboard pattern, no gradients, no cast shadow, no scenery. ");
+                else if (!nl)
+                    sb.Append(TransparentTag).Append(", ");
+                else
+                    sb.Append(TransparentNl).Append(" ");
+            }
+
+            // 结尾再强调一次单角色单视角
+            if (nl)
+            {
+                sb.Append(SoloGuardNlEnd);
+                if (opt.style == ArtStyle.BustPortrait)
+                    sb.Append(" Avoid pixel art, photorealism, 3D render, glossy anime effects, oversized eyes, fine hair strands, scenery, text and borders.");
+            }
+            else sb.Append(", ").Append(SoloGuardTag).Append(", no scenery, no border");
+
+            return FinalizePrompt(sb.ToString(), false);
         }
 
         private static string BuildCharacterSheetPrompt(Pawn pawn, PromptOptions opt)
@@ -493,6 +585,25 @@ namespace RimAiVinci
             if (!string.IsNullOrEmpty(safeExtra)) sb.Append($"- Extra Details: {safeExtra}\n");
 
             return sb.ToString();
+        }
+
+        /// <summary>最终提示词清洗：去掉中文/非 ASCII（避免模型把游戏内中文标签当文字画进图里），压缩多余标点</summary>
+        private static string FinalizePrompt(string prompt, bool keepNewlines)
+        {
+            if (string.IsNullOrEmpty(prompt)) return "";
+            StringBuilder sb = new StringBuilder(prompt.Length);
+            foreach (char c in prompt)
+            {
+                if (keepNewlines && (c == '\n' || c == '\r')) { sb.Append(c); continue; }
+                if (c > 126 || c == '\r' || c == '\n' || c == '\t') { sb.Append(' '); continue; }
+                sb.Append(c);
+            }
+            string s = sb.ToString();
+            if (!keepNewlines) s = Regex.Replace(s, @"\s+", " ");
+            s = Regex.Replace(s, @"\s*,\s*(,\s*)+", ", ");
+            s = Regex.Replace(s, @",\s*$", "");
+            if (keepNewlines) s = Regex.Replace(s, @"[ \t]+\n", "\n");
+            return s.Trim();
         }
 
         // =========================================================

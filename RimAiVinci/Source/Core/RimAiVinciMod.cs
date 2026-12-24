@@ -59,7 +59,7 @@ namespace RimAiVinci
             float scrollY = inRect.y + topBtnHeight + 4f;
             float scrollHeight = inRect.height - topBtnHeight - 4f;
             Rect topRect = new Rect(inRect.x, scrollY, inRect.width, scrollHeight);
-            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 1900f);
+            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 2180f);
 
             Widgets.BeginScrollView(topRect, ref scrollPos, viewRect);
             Listing_Standard listing = new Listing_Standard();
@@ -260,6 +260,23 @@ namespace RimAiVinci
                 listing.Label("<b>" + "RAV_Label_Strength".Translate(settings.i2iStrength.ToString("P0")) + "</b>");
                 listing.Label("<color=grey>" + "RAV_Desc_Strength".Translate() + "</color>");
                 settings.i2iStrength = listing.Slider(settings.i2iStrength, 0.1f, 1.0f);
+                listing.GapLine();
+
+                // === 标签反推（TagExtractor） ===
+                listing.Label("<b>" + "RAV_Group_TagExtractor".Translate() + "</b>");
+                listing.Label("<color=grey>" + "RAV_Desc_TagExtractor".Translate() + "</color>");
+                listing.Label("RAV_Label_TagModel".Translate());
+                if (settings.tagExtractorModel == null) settings.tagExtractorModel = "";
+                settings.tagExtractorModel = listing.TextEntry(settings.tagExtractorModel);
+                listing.Gap(3);
+                listing.Label("RAV_Label_TagApiUrl".Translate());
+                if (settings.tagExtractorApiUrl == null) settings.tagExtractorApiUrl = "";
+                settings.tagExtractorApiUrl = listing.TextEntry(settings.tagExtractorApiUrl);
+                listing.Gap(3);
+                listing.Label("RAV_Label_TagApiKey".Translate());
+                if (settings.tagExtractorApiKey == null) settings.tagExtractorApiKey = "";
+                settings.tagExtractorApiKey = listing.TextEntry(settings.tagExtractorApiKey);
+                listing.Label("<color=grey>" + "RAV_Label_TagApiKeyHint".Translate() + "</color>");
                 listing.GapLine();
 
                 // === UI 显示 ===

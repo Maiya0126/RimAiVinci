@@ -75,7 +75,7 @@ namespace RimAiVinci
             LastFreeUseTime = DateTime.Now;
 
             int seed = UnityEngine.Random.Range(0, 999999);
-            string encodedPrompt = Uri.EscapeDataString(prompt);
+            string encodedPrompt = Uri.EscapeDataString(prompt + PromptContext.AvoidSuffix());
 
             Task.Run(async () =>
             {

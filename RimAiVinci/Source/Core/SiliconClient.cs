@@ -85,7 +85,7 @@ namespace RimAiVinci
             string model = isImageToImage ? RimAiVinciMod.settings.modelNameI2I : RimAiVinciMod.settings.modelName;
             if (string.IsNullOrEmpty(model)) model = "black-forest-labs/FLUX.1-schnell";
 
-            string safePrompt = prompt.Replace("\"", "\\\"").Replace("\n", " ");
+            string safePrompt = (prompt + PromptContext.AvoidSuffix()).Replace("\"", "\\\"").Replace("\n", " ");
 
             StringBuilder sb = new StringBuilder();
             sb.Append("{");

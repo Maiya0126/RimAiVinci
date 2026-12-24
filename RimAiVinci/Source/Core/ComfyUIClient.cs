@@ -247,10 +247,12 @@ namespace RimAiVinci
 
         private static string BuildNegative()
         {
-            string baseNeg = "bad quality, blurry, deformed, ugly, worst quality";
-            if (!string.IsNullOrEmpty(PromptContext.RaceNegative))
-                return baseNeg + ", " + PromptContext.RaceNegative;
-            return baseNeg;
+            return PromptContext.BuildNegative("bad quality, blurry, deformed, ugly, worst quality");
+        }
+
+        private static string BuildFluxNegative()
+        {
+            return PromptContext.BuildNegative("bad quality, blurry, deformed, ugly");
         }
 
         private static string BuildTxt2ImgWorkflow(string prompt, string ckptName, int seed)
@@ -296,7 +298,7 @@ namespace RimAiVinci
             string vaeName = GetFluxVaeName();
             if (string.IsNullOrEmpty(vaeName)) vaeName = "ae.safetensors";
 
-            return "{\"10\":{\"class_type\":\"KSampler\",\"inputs\":{\"cfg\":3.5,\"denoise\":1,\"latent_image\":[\"5\",0],\"model\":[\"11\",0],\"negative\":[\"21\",0],\"positive\":[\"6\",0],\"sampler_name\":\"euler\",\"scheduler\":\"simple\",\"seed\":" + seed + ",\"steps\":20}},\"11\":{\"class_type\":\"UNETLoader\",\"inputs\":{\"unet_name\":\"" + Escape(safeUnet) + "\",\"weight_dtype\":\"default\"}},\"5\":{\"class_type\":\"EmptyLatentImage\",\"inputs\":{\"batch_size\":1,\"height\":1024,\"width\":1024}},\"6\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + safePrompt + "\"}},\"12\":{\"class_type\":\"DualCLIPLoader\",\"inputs\":{\"clip_name1\":\"" + Escape(clipName1) + "\",\"clip_name2\":\"" + Escape(clipName2) + "\",\"type\":\"flux\"}},\"8\":{\"class_type\":\"VAEDecode\",\"inputs\":{\"samples\":[\"10\",0],\"vae\":[\"13\",0]}},\"9\":{\"class_type\":\"SaveImage\",\"inputs\":{\"filename_prefix\":\"RimAiVinci\",\"images\":[\"8\",0]}},\"13\":{\"class_type\":\"VAELoader\",\"inputs\":{\"vae_name\":\"" + Escape(vaeName) + "\"}},\"21\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"bad quality, blurry, deformed, ugly\"}}}";
+            return "{\"10\":{\"class_type\":\"KSampler\",\"inputs\":{\"cfg\":3.5,\"denoise\":1,\"latent_image\":[\"5\",0],\"model\":[\"11\",0],\"negative\":[\"21\",0],\"positive\":[\"6\",0],\"sampler_name\":\"euler\",\"scheduler\":\"simple\",\"seed\":" + seed + ",\"steps\":20}},\"11\":{\"class_type\":\"UNETLoader\",\"inputs\":{\"unet_name\":\"" + Escape(safeUnet) + "\",\"weight_dtype\":\"default\"}},\"5\":{\"class_type\":\"EmptyLatentImage\",\"inputs\":{\"batch_size\":1,\"height\":1024,\"width\":1024}},\"6\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + safePrompt + "\"}},\"12\":{\"class_type\":\"DualCLIPLoader\",\"inputs\":{\"clip_name1\":\"" + Escape(clipName1) + "\",\"clip_name2\":\"" + Escape(clipName2) + "\",\"type\":\"flux\"}},\"8\":{\"class_type\":\"VAEDecode\",\"inputs\":{\"samples\":[\"10\",0],\"vae\":[\"13\",0]}},\"9\":{\"class_type\":\"SaveImage\",\"inputs\":{\"filename_prefix\":\"RimAiVinci\",\"images\":[\"8\",0]}},\"13\":{\"class_type\":\"VAELoader\",\"inputs\":{\"vae_name\":\"" + Escape(vaeName) + "\"}},\"21\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + Escape(BuildFluxNegative()) + "\"}}}";
         }
 
         private static string BuildFluxImg2ImgWorkflow(string prompt, string unetName, int seed, float strength, string uploadedFilename)
@@ -318,7 +320,7 @@ namespace RimAiVinci
             string vaeName = GetFluxVaeName();
             if (string.IsNullOrEmpty(vaeName)) vaeName = "ae.safetensors";
 
-            return "{\"10\":{\"class_type\":\"KSampler\",\"inputs\":{\"cfg\":3.5,\"denoise\":" + strength.ToString("F2") + ",\"latent_image\":[\"20\",0],\"model\":[\"11\",0],\"negative\":[\"21\",0],\"positive\":[\"6\",0],\"sampler_name\":\"euler\",\"scheduler\":\"simple\",\"seed\":" + seed + ",\"steps\":20}},\"11\":{\"class_type\":\"UNETLoader\",\"inputs\":{\"unet_name\":\"" + Escape(safeUnet) + "\",\"weight_dtype\":\"default\"}},\"6\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + safePrompt + "\"}},\"12\":{\"class_type\":\"DualCLIPLoader\",\"inputs\":{\"clip_name1\":\"" + Escape(clipName1) + "\",\"clip_name2\":\"" + Escape(clipName2) + "\",\"type\":\"flux\"}},\"8\":{\"class_type\":\"VAEDecode\",\"inputs\":{\"samples\":[\"10\",0],\"vae\":[\"13\",0]}},\"9\":{\"class_type\":\"SaveImage\",\"inputs\":{\"filename_prefix\":\"RimAiVinci\",\"images\":[\"8\",0]}},\"13\":{\"class_type\":\"VAELoader\",\"inputs\":{\"vae_name\":\"" + Escape(vaeName) + "\"}},\"21\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"bad quality, blurry, deformed, ugly\"}},\"14\":{\"class_type\":\"LoadImage\",\"inputs\":{\"image\":\"" + Escape(uploadedFilename) + "\"}},\"20\":{\"class_type\":\"VAEEncode\",\"inputs\":{\"pixels\":[\"14\",0],\"vae\":[\"13\",0]}}}";
+            return "{\"10\":{\"class_type\":\"KSampler\",\"inputs\":{\"cfg\":3.5,\"denoise\":" + strength.ToString("F2") + ",\"latent_image\":[\"20\",0],\"model\":[\"11\",0],\"negative\":[\"21\",0],\"positive\":[\"6\",0],\"sampler_name\":\"euler\",\"scheduler\":\"simple\",\"seed\":" + seed + ",\"steps\":20}},\"11\":{\"class_type\":\"UNETLoader\",\"inputs\":{\"unet_name\":\"" + Escape(safeUnet) + "\",\"weight_dtype\":\"default\"}},\"6\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + safePrompt + "\"}},\"12\":{\"class_type\":\"DualCLIPLoader\",\"inputs\":{\"clip_name1\":\"" + Escape(clipName1) + "\",\"clip_name2\":\"" + Escape(clipName2) + "\",\"type\":\"flux\"}},\"8\":{\"class_type\":\"VAEDecode\",\"inputs\":{\"samples\":[\"10\",0],\"vae\":[\"13\",0]}},\"9\":{\"class_type\":\"SaveImage\",\"inputs\":{\"filename_prefix\":\"RimAiVinci\",\"images\":[\"8\",0]}},\"13\":{\"class_type\":\"VAELoader\",\"inputs\":{\"vae_name\":\"" + Escape(vaeName) + "\"}},\"21\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"12\",0],\"text\":\"" + Escape(BuildFluxNegative()) + "\"}},\"14\":{\"class_type\":\"LoadImage\",\"inputs\":{\"image\":\"" + Escape(uploadedFilename) + "\"}},\"20\":{\"class_type\":\"VAEEncode\",\"inputs\":{\"pixels\":[\"14\",0],\"vae\":[\"13\",0]}}}";
         }
 
         #endregion

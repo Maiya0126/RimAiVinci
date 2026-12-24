@@ -140,6 +140,43 @@ namespace RimAiVinci
             return null;
         }
 
+        private bool IsPathBoundToState(string pawnID, string relativePath)
+        {
+            if (string.IsNullOrEmpty(relativePath)) return false;
+            string prefix = pawnID + "|";
+            foreach (var kv in statePortraits)
+            {
+                if (kv.Value == relativePath && kv.Key.StartsWith(prefix)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>找基础肖像用于状态表情编辑：Normal 映射优先，其次未绑定任何状态的最新作品，最后退回当前立绘</summary>
+        public string FindBasePortraitPath(Pawn p)
+        {
+            if (p == null) return null;
+            string id = p.ThingID;
+            string normal;
+            if (statePortraits.TryGetValue(StateKey(id, PortraitState.Normal), out normal) && !string.IsNullOrEmpty(normal))
+                return normal;
+
+            ArtData best = null;
+            if (artRegistry.TryGetValue(id, out ArtDataListWrapper wrap) && wrap != null && wrap.list != null)
+            {
+                foreach (var a in wrap.list)
+                {
+                    if (a == null || string.IsNullOrEmpty(a.relativePath)) continue;
+                    if (IsPathBoundToState(id, a.relativePath)) continue;
+                    if (best == null || a.timestamp >= best.timestamp) best = a;
+                }
+            }
+            if (best != null) return best.relativePath;
+
+            string active;
+            if (activePortraits.TryGetValue(id, out active) && !string.IsNullOrEmpty(active)) return active;
+            return null;
+        }
+
         // ✨ 立绘排版：按小人读取（没有覆盖时返回 false，调用方使用全局默认）
         public bool TryGetPortraitLayout(string pawnID, out PortraitLayout layout)
         {

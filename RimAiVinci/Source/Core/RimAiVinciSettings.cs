@@ -26,6 +26,11 @@ namespace RimAiVinci
         // 战斗立绘：0=关闭，1=仅实际交战，2=征召即切换
         public int combatPortraitMode = 1;
 
+        // 标签反推（视觉模型，OpenAI 兼容 chat/completions）
+        public string tagExtractorModel = "";
+        public string tagExtractorApiUrl = "";
+        public string tagExtractorApiKey = "";
+
         public override void ExposeData()
         {
             Scribe_Values.Look(ref apiKey, "apiKey", "");
@@ -46,6 +51,9 @@ namespace RimAiVinci
             Scribe_Values.Look(ref portraitOffsetX, "portraitOffsetX", 0f);
             Scribe_Values.Look(ref portraitOffsetY, "portraitOffsetY", 0f);
             Scribe_Values.Look(ref combatPortraitMode, "combatPortraitMode", 1);
+            Scribe_Values.Look(ref tagExtractorModel, "tagExtractorModel", "");
+            Scribe_Values.Look(ref tagExtractorApiUrl, "tagExtractorApiUrl", "");
+            Scribe_Values.Look(ref tagExtractorApiKey, "tagExtractorApiKey", "");
 
             base.ExposeData();
         }

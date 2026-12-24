@@ -58,6 +58,13 @@
 	<RAV_Label_Strength>Img2Img Denoising Strength: {0}</RAV_Label_Strength>
 	<RAV_Desc_Strength>Recommended: 0.6 - 0.75. Higher values mean more changes; lower values keep original look.</RAV_Desc_Strength>
 
+	<RAV_Group_TagExtractor>Tag Extractor</RAV_Group_TagExtractor>
+	<RAV_Desc_TagExtractor>Set a multimodal vision model that can read images to extract style tags from the reference or generated image into the prompt and negative prompt.\nImage generation models like Flux or SD cannot read images; do not put them here.\nLocal example: a qwen3-vl style vision model on Ollama or vLLM. Leave the endpoint empty to derive it from the API URL above.</RAV_Desc_TagExtractor>
+	<RAV_Label_TagModel>Vision Model Name (required):</RAV_Label_TagModel>
+	<RAV_Label_TagApiUrl>Tag Extractor API Endpoint (optional):</RAV_Label_TagApiUrl>
+	<RAV_Label_TagApiKey>Tag Extractor API Key (optional):</RAV_Label_TagApiKey>
+	<RAV_Label_TagApiKeyHint>Leave empty to reuse the image API key above; local models may not need one.</RAV_Label_TagApiKeyHint>
+
 	<RAV_Group_UI>UI and Display</RAV_Group_UI>
 	<RAV_Check_ShowPortrait>Show Portrait (Bottom-Left when pawn selected)</RAV_Check_ShowPortrait>
 	<RAV_Label_PortraitScale>Portrait Scale: {0}</RAV_Label_PortraitScale>
@@ -90,6 +97,7 @@
 	<RAV_Btn_OpenFolder>Open Import Folder</RAV_Btn_OpenFolder>
 
 	<RimAiVinci_ProcessingAIImage>AI is painting your portrait in the cloud, please wait...</RimAiVinci_ProcessingAIImage>
+	<RimAiVinci_TagExtracting>Extracting image tags, please wait...</RimAiVinci_TagExtracting>
 	<RimAiVinci_FreeCooldown>Free server cooldown. Please wait {0} seconds.</RimAiVinci_FreeCooldown>
 	<RimAiVinci_FreeServerBusy>Free server busy. Alternatives:\n① Use the Player2 button (install Player2 App for free credits)\n② Register on SiliconFlow with invite code hazSLAR1 for 100+ free credits</RimAiVinci_FreeServerBusy>
 	<RimAiVinci_AIError>AI Error</RimAiVinci_AIError>
@@ -179,6 +187,7 @@
 	<RAV_Style_DarkGothic>Dark Gothic</RAV_Style_DarkGothic>
 	<RAV_Style_CharacterSheet>Character Sheet Mode</RAV_Style_CharacterSheet>
 	<RAV_Style_Custom>Custom / Master Mode</RAV_Style_Custom>
+	<RAV_Style_Bust>Bust Portrait</RAV_Style_Bust>
 	<RAV_StyleTip_Standard>[Anime Illustration]\nDetailed cel shading, clean lineart, and vibrant colors.\nSimilar to: Arknights / Blue Archive mobile game character splash art.</RAV_StyleTip_Standard>
 	<RAV_StyleTip_Realistic>[Wasteland Realistic]\n8K photorealistic skin pores, weathered fabric textures, and dramatic lighting.\nSimilar to: Gritty sci-fi frontier portraits like Dune or Blade Runner.</RAV_StyleTip_Realistic>
 	<RAV_StyleTip_Miyazaki>[Miyazaki Style]\nWarm nostalgic 1990s cel animation with hand-painted watercolor and gouache textures.\nSimilar to: Studio Ghibli animated film characters.</RAV_StyleTip_Miyazaki>
@@ -188,6 +197,7 @@
 	<RAV_StyleTip_DarkGothic>[Dark Gothic]\nHigh-contrast heavy ink shadows, muted desaturated palette, and crimson accents.\nSimilar to: Darkest Dungeon and RimWorld Anomaly / Sanguophage aesthetics.</RAV_StyleTip_DarkGothic>
 	<RAV_StyleTip_CharacterSheet>[Character Sheet Mode]\nSimple clean white background, upright standing reference pose, and clear lineart.\nSimilar to: Official character design concept sheets showing full outfit details.</RAV_StyleTip_CharacterSheet>
 	<RAV_StyleTip_Custom>[Custom / Master Mode]\nDisables all preset style tags and auto-checkboxes so your Master Prompt below takes full control.</RAV_StyleTip_Custom>
+	<RAV_StyleTip_Bust>[Bust Portrait]\nRimWorld redraw style single head-and-shoulders portrait: thick dark-brown outlines, muted brown and cream palette, 2 to 3 tone cel shading, large hair shapes and small eyes with minimal highlights.\nTransparent background and clean silhouette, readable at small UI sizes; exactly one character in one view, never duplicate figures or turnaround sheets.</RAV_StyleTip_Bust>
 	<RAV_ArtCreator_Constraint>2. Composition Constraints:</RAV_ArtCreator_Constraint>
 	<RAV_ArtCreator_ConstraintCustom>2. Composition Constraints (Master Optional):</RAV_ArtCreator_ConstraintCustom>
 	<RAV_Constraint_FullBody>Force full-body standing</RAV_Constraint_FullBody>
@@ -209,6 +219,26 @@
 	<RAV_ArtCreator_ExtraDetailCS>4. Extra Details (Character Sheet):</RAV_ArtCreator_ExtraDetailCS>
 	<RAV_ArtCreator_ExtraDetail>4. Extra Details:</RAV_ArtCreator_ExtraDetail>
 	<RAV_ArtCreator_FinalPrompt>Final Prompt Preview:</RAV_ArtCreator_FinalPrompt>
+	<RAV_ArtCreator_NegativePrompt>Negative Prompt (optional):</RAV_ArtCreator_NegativePrompt>
+	<RAV_TagExtract_Btn>Extract Tags</RAV_TagExtract_Btn>
+	<RAV_TagExtract_Running>Extracting tags from the image, please wait...</RAV_TagExtract_Running>
+	<RAV_TagExtract_Done>Tags extracted into prompt and negative prompt</RAV_TagExtract_Done>
+	<RAV_TagExtract_NoModel>Set a vision model name for Tag Extractor in mod settings first</RAV_TagExtract_NoModel>
+	<RAV_TagExtract_NoImage>Generate an image or select a reference image first</RAV_TagExtract_NoImage>
+	<RAV_TagExtract_Failed>Tag extraction failed: {0}</RAV_TagExtract_Failed>
+	<RAV_TagExtract_ParseFail>Could not parse the tag extractor response. Try another vision model.</RAV_TagExtract_ParseFail>
+	<RAV_BgRemoval_Btn>Remove Background</RAV_BgRemoval_Btn>
+	<RAV_BgRemoval_Undo>Undo Remove Background</RAV_BgRemoval_Undo>
+	<RAV_BgRemoval_Tolerance>Tolerance: {0}% (click the preview to pick a background color)</RAV_BgRemoval_Tolerance>
+	<RAV_BgRemoval_Erode>Edge erode pixels: {0}</RAV_BgRemoval_Erode>
+	<RAV_BgRemoval_RemoveEnclosed>Also remove enclosed background-colored areas inside the character</RAV_BgRemoval_RemoveEnclosed>
+	<RAV_BgRemoval_AutoCorner>Auto corners color</RAV_BgRemoval_AutoCorner>
+	<RAV_BgRemoval_CustomColor>Picked RGB({0},{1},{2})</RAV_BgRemoval_CustomColor>
+	<RAV_BgRemoval_ResetColor>Use corners</RAV_BgRemoval_ResetColor>
+	<RAV_BgRemoval_Hint>Best for solid or near-solid backgrounds; complex scenery may not remove cleanly.</RAV_BgRemoval_Hint>
+	<RAV_BgRemoval_Preview>Preview</RAV_BgRemoval_Preview>
+	<RAV_BgRemoval_Reset>Reset</RAV_BgRemoval_Reset>
+	<RAV_BgRemoval_Apply>Apply</RAV_BgRemoval_Apply>
 
 	<RAV_ComfyUI_UploadFail>ComfyUI: Image upload failed</RAV_ComfyUI_UploadFail>
 	<RAV_ComfyUI_NetError>ComfyUI network error. Please check ComfyUI is running.</RAV_ComfyUI_NetError>
@@ -252,8 +282,19 @@
 	<RAV_State_Hungry>Hungry</RAV_State_Hungry>
 	<RAV_State_Tired>Exhausted</RAV_State_Tired>
 	<RAV_State_Combat>In Combat</RAV_State_Combat>
+	<RAV_State_Low>Low</RAV_State_Low>
+	<RAV_State_Pain>In Pain</RAV_State_Pain>
+	<RAV_State_Angry>Enraged</RAV_State_Angry>
+	<RAV_State_Hot>Overheated</RAV_State_Hot>
+	<RAV_State_Cold>Hypothermic</RAV_State_Cold>
+	<RAV_State_Love>Lovestruck</RAV_State_Love>
 	<RAV_State_GenNew>+ Generate New State Portrait...</RAV_State_GenNew>
+	<RAV_State_AssignExisting>Assign This Art to a State...</RAV_State_AssignExisting>
 	<RAV_State_ModeHint>State Portrait Mode: {0} (auto-assigned on save)</RAV_State_ModeHint>
+	<RAV_State_EditHint>Edits only the facial expression on the base portrait, keeping appearance, clothing, composition and art style automatically. No need to pick a style or read pawn info.</RAV_State_EditHint>
+	<RAV_State_NoBaseHint>No base portrait found for this pawn; will fall back to capturing the in-game sprite as reference. Better to create and save a base portrait first.</RAV_State_NoBaseHint>
+	<RAV_State_EditStrength>Expression edit strength: {0} (fixed)</RAV_State_EditStrength>
+	<RAV_State_ExpressionLabel>Expression Description (short phrase, editable):</RAV_State_ExpressionLabel>
 	<RAV_Gallery_SetState>State</RAV_Gallery_SetState>
 	<RAV_State_ClearAll>Clear All State Mappings</RAV_State_ClearAll>
 	<RAV_Btn_RaceEditor>Race Descriptions</RAV_Btn_RaceEditor>

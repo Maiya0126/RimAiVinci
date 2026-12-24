@@ -58,6 +58,13 @@
 	<RAV_Label_Strength>图生图 - 重绘幅度: {0}</RAV_Label_Strength>
 	<RAV_Desc_Strength>推荐值: 0.6 - 0.75。数值越大改动越大；数值越小越接近原图。</RAV_Desc_Strength>
 
+	<RAV_Group_TagExtractor>标签反推 (TagExtractor)</RAV_Group_TagExtractor>
+	<RAV_Desc_TagExtractor>填写一个能看懂图片的多模态视觉模型，可从参考图或生成图反推风格标签，填入提示词与负面提示词。\n生图模型（如 Flux、SD）不能读图，不要填在这里。\n本地模型示例：Ollama 或 vLLM 里的 qwen3-vl 一类视觉模型；端点留空则自动从上方 API 地址推导。</RAV_Desc_TagExtractor>
+	<RAV_Label_TagModel>视觉模型名 (必填):</RAV_Label_TagModel>
+	<RAV_Label_TagApiUrl>标签反推 API 端点 (可选):</RAV_Label_TagApiUrl>
+	<RAV_Label_TagApiKey>标签反推 API Key (可选):</RAV_Label_TagApiKey>
+	<RAV_Label_TagApiKeyHint>留空则复用上方生图 API Key；本地模型可不填。</RAV_Label_TagApiKeyHint>
+
 	<RAV_Group_UI>UI 界面与显示</RAV_Group_UI>
 	<RAV_Check_ShowPortrait>立绘显示 (选中角色时在左下角展示)</RAV_Check_ShowPortrait>
 	<RAV_Label_PortraitScale>立绘展示大小: {0}</RAV_Label_PortraitScale>
@@ -90,6 +97,7 @@
 	<RAV_Btn_OpenFolder>打开导入文件夹</RAV_Btn_OpenFolder>
 
 	<RimAiVinci_ProcessingAIImage>AI 正在云端绘制您的画作，请稍候...</RimAiVinci_ProcessingAIImage>
+	<RimAiVinci_TagExtracting>正在识别图片标签，请稍候...</RimAiVinci_TagExtracting>
 	<RimAiVinci_FreeCooldown>免费通道冷却中，请等待 {0} 秒后再试。</RimAiVinci_FreeCooldown>
 	<RimAiVinci_FreeServerBusy>免费服务器繁忙，备选方案：\n① 点击 Player2 按钮（安装 Player2 App 即可免费使用）\n② 在硅基流动使用邀请码 hazSLAR1 注册，免费领取 100+ 次额度</RimAiVinci_FreeServerBusy>
 	<RimAiVinci_AIError>AI 生成错误</RimAiVinci_AIError>
@@ -179,6 +187,7 @@
 	<RAV_Style_DarkGothic>暗黑哥特 (Dark Gothic)</RAV_Style_DarkGothic>
 	<RAV_Style_CharacterSheet>设定集模式 (Character Sheet)</RAV_Style_CharacterSheet>
 	<RAV_Style_Custom>自定义/大师模式 (Custom)</RAV_Style_Custom>
+	<RAV_Style_Bust>半身肖像 (Bust Portrait)</RAV_Style_Bust>
 	<RAV_StyleTip_Standard>【二次元立绘】\n精细赛璐珞上色、干净线稿与鲜明色彩。\n类似效果：《明日方舟》《蔚蓝档案》等日系二次元手游精修立绘。</RAV_StyleTip_Standard>
 	<RAV_StyleTip_Realistic>【废土写实】\n8K 电影级真实皮肤毛孔、织物磨损纹理与戏剧性光影。\n类似效果：《沙丘》《银翼杀手》等硬核科幻废土写实剧照。</RAV_StyleTip_Realistic>
 	<RAV_StyleTip_Miyazaki>【宫崎骏风】\n温暖怀旧的 90 年代手绘水彩、水粉与赛璐珞动画质感。\n类似效果：吉卜力工作室动画电影角色插画。</RAV_StyleTip_Miyazaki>
@@ -188,6 +197,7 @@
 	<RAV_StyleTip_DarkGothic>【暗黑哥特】\n高对比浓重黑影、低饱和冷暗色调与深红点缀的克系哥特氛围。\n类似效果：《暗黑地牢》及环世界“异象 (Anomaly)”/血族主题风格。</RAV_StyleTip_DarkGothic>
 	<RAV_StyleTip_CharacterSheet>【设定集模式】\n纯白干净背景、标准直立站姿与清晰结构线稿。\n类似效果：角色美术设定原画，重点展示全身服饰结构与配色细节。</RAV_StyleTip_CharacterSheet>
 	<RAV_StyleTip_Custom>【自定义/大师模式】\n自动清空所有预设风格词与自动勾选项，完全由你在下方“大师提示词”中输入的内容主导画面。</RAV_StyleTip_Custom>
+	<RAV_StyleTip_Bust>【半身肖像】\n原版红绘风格的单人头肩胸像：深棕粗描边、棕灰奶油低饱和配色、2至3层赛璐璐上色、大块发形与小眼少量高光。\n透明背景、画面干净，小尺寸下依然清晰；只画一个角色一个视角，不会出现多立绘或三视图。</RAV_StyleTip_Bust>
 	<RAV_ArtCreator_Constraint>2. 画面约束:</RAV_ArtCreator_Constraint>
 	<RAV_ArtCreator_ConstraintCustom>2. 画面约束 (大师模式可选):</RAV_ArtCreator_ConstraintCustom>
 	<RAV_Constraint_FullBody>强制全身站立</RAV_Constraint_FullBody>
@@ -209,6 +219,26 @@
 	<RAV_ArtCreator_ExtraDetailCS>4. 额外细节 (追加描述):</RAV_ArtCreator_ExtraDetailCS>
 	<RAV_ArtCreator_ExtraDetail>4. 额外细节 (Extra Details):</RAV_ArtCreator_ExtraDetail>
 	<RAV_ArtCreator_FinalPrompt>最终指令预览 (Final Prompt):</RAV_ArtCreator_FinalPrompt>
+	<RAV_ArtCreator_NegativePrompt>负面提示词 (Negative Prompt，可留空):</RAV_ArtCreator_NegativePrompt>
+	<RAV_TagExtract_Btn>从图反推标签 (Extract Tags)</RAV_TagExtract_Btn>
+	<RAV_TagExtract_Running>正在从图片反推标签，请稍候...</RAV_TagExtract_Running>
+	<RAV_TagExtract_Done>已反推标签并填入提示词与负面提示词</RAV_TagExtract_Done>
+	<RAV_TagExtract_NoModel>请先在模组设置里填写标签反推的视觉模型名</RAV_TagExtract_NoModel>
+	<RAV_TagExtract_NoImage>需要先生成图片或选择参考图，才能反推标签</RAV_TagExtract_NoImage>
+	<RAV_TagExtract_Failed>标签反推失败: {0}</RAV_TagExtract_Failed>
+	<RAV_TagExtract_ParseFail>标签反推返回的内容无法解析，请换一个视觉模型重试</RAV_TagExtract_ParseFail>
+	<RAV_BgRemoval_Btn>去背景 (Remove Background)</RAV_BgRemoval_Btn>
+	<RAV_BgRemoval_Undo>撤销去背景</RAV_BgRemoval_Undo>
+	<RAV_BgRemoval_Tolerance>背景容差: {0}%（点击预览可点选背景颜色）</RAV_BgRemoval_Tolerance>
+	<RAV_BgRemoval_Erode>边缘侵蚀像素: {0}</RAV_BgRemoval_Erode>
+	<RAV_BgRemoval_RemoveEnclosed>同时去除角色内部封闭的背景色区域</RAV_BgRemoval_RemoveEnclosed>
+	<RAV_BgRemoval_AutoCorner>自动取四角颜色</RAV_BgRemoval_AutoCorner>
+	<RAV_BgRemoval_CustomColor>已点选 RGB({0},{1},{2})</RAV_BgRemoval_CustomColor>
+	<RAV_BgRemoval_ResetColor>恢复四角</RAV_BgRemoval_ResetColor>
+	<RAV_BgRemoval_Hint>适合纯色或近似纯色背景；复杂场景背景可能抠不干净。</RAV_BgRemoval_Hint>
+	<RAV_BgRemoval_Preview>预览效果</RAV_BgRemoval_Preview>
+	<RAV_BgRemoval_Reset>重置参数</RAV_BgRemoval_Reset>
+	<RAV_BgRemoval_Apply>确认应用</RAV_BgRemoval_Apply>
 
 	<RAV_ComfyUI_UploadFail>ComfyUI: 图片上传失败</RAV_ComfyUI_UploadFail>
 	<RAV_ComfyUI_NetError>ComfyUI 网络错误，请检查 ComfyUI 是否运行</RAV_ComfyUI_NetError>
@@ -252,8 +282,19 @@
 	<RAV_State_Hungry>饥饿</RAV_State_Hungry>
 	<RAV_State_Tired>疲惫</RAV_State_Tired>
 	<RAV_State_Combat>战斗中</RAV_State_Combat>
+	<RAV_State_Low>低落</RAV_State_Low>
+	<RAV_State_Pain>疼痛</RAV_State_Pain>
+	<RAV_State_Angry>暴怒</RAV_State_Angry>
+	<RAV_State_Hot>中暑</RAV_State_Hot>
+	<RAV_State_Cold>失温</RAV_State_Cold>
+	<RAV_State_Love>恋爱</RAV_State_Love>
 	<RAV_State_GenNew>＋ 生成新的状态立绘...</RAV_State_GenNew>
+	<RAV_State_AssignExisting>把此作品指定为状态...</RAV_State_AssignExisting>
 	<RAV_State_ModeHint>状态立绘模式: {0} (保存后自动指派)</RAV_State_ModeHint>
+	<RAV_State_EditHint>会在基础肖像上只修改面部表情，自动保留人物外观、服装、构图和画风，无需再选风格或读取角色信息。</RAV_State_EditHint>
+	<RAV_State_NoBaseHint>未找到该角色的基础肖像，将退回捕获游戏内小人作为参考图；建议先创作或保存一张基础肖像。</RAV_State_NoBaseHint>
+	<RAV_State_EditStrength>表情编辑强度: {0} (固定值)</RAV_State_EditStrength>
+	<RAV_State_ExpressionLabel>表情描述 (短句，可自行修改):</RAV_State_ExpressionLabel>
 	<RAV_Gallery_SetState>状态</RAV_Gallery_SetState>
 	<RAV_State_ClearAll>清除全部状态映射</RAV_State_ClearAll>
 	<RAV_Btn_RaceEditor>种族描述管理</RAV_Btn_RaceEditor>

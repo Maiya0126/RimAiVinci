@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using Verse;
 
 namespace RimAiVinci
@@ -6,16 +7,19 @@ namespace RimAiVinci
     public class Dialog_ShowImage : Window
     {
         private Texture2D image;
+        private Texture2D backupImage;
         private ArtData art;
         private Pawn pawn;
+        private Action<Texture2D> onApply;
 
         public override Vector2 InitialSize => new Vector2(600f, 700f);
 
-        public Dialog_ShowImage(Texture2D tex, ArtData artData = null, Pawn owner = null)
+        public Dialog_ShowImage(Texture2D tex, ArtData artData = null, Pawn owner = null, Action<Texture2D> applyCallback = null)
         {
             this.image = tex;
             this.art = artData;
             this.pawn = owner;
+            this.onApply = applyCallback;
             this.doCloseX = true;
             this.doCloseButton = false;
             this.draggable = true;
@@ -57,7 +61,31 @@ namespace RimAiVinci
                 x += 176f;
             }
 
-            if (RAVTheme.ButtonText(new Rect(x, bar.y, 96f, 32f), "RAV_Cloud_Close".Translate(), false, true, GameFont.Tiny))
+            if (RAVTheme.ButtonText(new Rect(x, bar.y, 124f, 32f), "RAV_BgRemoval_Btn".Translate(), false, true, GameFont.Tiny))
+            {
+                Find.WindowStack.Add(new Dialog_RemoveBackground(image, (result) =>
+                {
+                    if (result == null) return;
+                    backupImage = image;
+                    image = result;
+                    onApply?.Invoke(result);
+                }));
+            }
+            x += 132f;
+
+            if (backupImage != null)
+            {
+                if (RAVTheme.ButtonText(new Rect(x, bar.y, 72f, 32f), "RAV_BgRemoval_Undo".Translate(), false, true, GameFont.Tiny))
+                {
+                    image = backupImage;
+                    backupImage = null;
+                    onApply?.Invoke(image);
+                }
+                x += 80f;
+            }
+
+            float closeX = Mathf.Max(x, inRect.width - 100f);
+            if (RAVTheme.ButtonText(new Rect(closeX, bar.y, 96f, 32f), "RAV_Cloud_Close".Translate(), false, true, GameFont.Tiny))
             {
                 Close();
             }

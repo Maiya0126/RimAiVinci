@@ -349,7 +349,18 @@ namespace RimAiVinci
             if (tex != null)
             {
                 Widgets.DrawTextureFitted(imgRect, tex, 1f);
-                if (Widgets.ButtonInvisible(imgRect)) Find.WindowStack.Add(new Dialog_ShowImage(tex, art, selectedPawn));
+                if (Widgets.ButtonInvisible(imgRect))
+                {
+                    string relPath = art.relativePath;
+                    Find.WindowStack.Add(new Dialog_ShowImage(tex, art, selectedPawn, (newTex) =>
+                    {
+                        if (newTex != null && !string.IsNullOrEmpty(relPath))
+                        {
+                            ArtFileSystem.OverwriteTexture(relPath, newTex);
+                            textureCache[relPath] = newTex;
+                        }
+                    }));
+                }
             }
             else
             {
@@ -419,18 +430,29 @@ namespace RimAiVinci
                 Find.WindowStack.Add(new FloatMenu(stateOpts));
             }));
 
-            foreach (PortraitState st in System.Enum.GetValues(typeof(PortraitState)))
+            opts.Add(new FloatMenuOption("RAV_State_AssignExisting".Translate(), () =>
             {
-                PortraitState state = st;
-                bool assigned = dataStore.GetStatesFor(selectedPawn.ThingID, art.relativePath).Contains(state);
-                string label = (assigned ? "● " : "") + PortraitStateHelper.GetStateLabelKey(state).Translate();
-                opts.Add(new FloatMenuOption(label, () =>
+                List<FloatMenuOption> assignOpts = new List<FloatMenuOption>();
+                foreach (PortraitState st in System.Enum.GetValues(typeof(PortraitState)))
                 {
-                    dataStore.SetStatePortrait(selectedPawn.ThingID, state, art.relativePath);
-                    Messages.Message("RAV_Gallery_PortraitUpdated".Translate(), MessageTypeDefOf.TaskCompletion);
-                }));
-            }
-            opts.Add(new FloatMenuOption("RAV_State_ClearAll".Translate(), () => dataStore.ClearAllStatesFor(selectedPawn.ThingID)));
+                    PortraitState state = st;
+                    bool assigned = dataStore.GetStatesFor(selectedPawn.ThingID, art.relativePath).Contains(state);
+                    string label = (assigned ? "● " : "") + PortraitStateHelper.GetStateLabelKey(state).Translate();
+                    assignOpts.Add(new FloatMenuOption(label, () =>
+                    {
+                        dataStore.SetStatePortrait(selectedPawn.ThingID, state, art.relativePath);
+                        PortraitStateHelper.ClearStateCache();
+                        Messages.Message("RAV_Gallery_PortraitUpdated".Translate(), MessageTypeDefOf.TaskCompletion);
+                    }));
+                }
+                Find.WindowStack.Add(new FloatMenu(assignOpts));
+            }));
+
+            opts.Add(new FloatMenuOption("RAV_State_ClearAll".Translate(), () =>
+            {
+                dataStore.ClearAllStatesFor(selectedPawn.ThingID);
+                PortraitStateHelper.ClearStateCache();
+            }));
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 

@@ -7,16 +7,29 @@ namespace RimAiVinci
 {
     public enum PawnPortraitType { Human, Animal, Mechanoid }
 
-    public enum PortraitState { Normal = 0, Happy = 1, Injured = 2, MentalBreak = 3, Sleeping = 4, Drunk = 5, Sick = 6, Hungry = 7, Tired = 8, Combat = 9 }
+    public enum PortraitState { Normal = 0, Happy = 1, Injured = 2, MentalBreak = 3, Sleeping = 4, Drunk = 5, Sick = 6, Hungry = 7, Tired = 8, Combat = 9, Low = 10, Pain = 11, Angry = 12, Hot = 13, Cold = 14, Love = 15 }
 
     public static class PortraitStateHelper
     {
         private const float StateCacheDuration = 0.25f;
+        // 弱状态需要持续满足这么久才切入/切出，避免在阈值附近闪烁
+        private const float WeakStateHoldDuration = 2f;
+        private const float HighMoodThreshold = 0.65f;
+        private const float LowMoodThreshold = 0.2f;
+        private const float PainThreshold = 0.15f;
+
+        private class StateEntry
+        {
+            public PortraitState displayed;
+            public PortraitState pending;
+            public bool hasPending;
+            public float pendingSince;
+            public float lastEval;
+        }
 
         private static HediffDef alcoholHighDef;
         private static bool alcoholLookupDone;
-        private static readonly Dictionary<string, PortraitState> stateCache = new Dictionary<string, PortraitState>();
-        private static readonly Dictionary<string, float> stateCacheTime = new Dictionary<string, float>();
+        private static readonly Dictionary<string, StateEntry> stateEntries = new Dictionary<string, StateEntry>();
 
         public static PortraitState GetCurrentState(Pawn p)
         {
@@ -24,26 +37,86 @@ namespace RimAiVinci
 
             float now = Time.realtimeSinceStartup;
             string id = p.ThingID;
-            float cachedAt;
-            PortraitState cachedState;
-            if (stateCacheTime.TryGetValue(id, out cachedAt) && now - cachedAt < StateCacheDuration
-                && stateCache.TryGetValue(id, out cachedState))
+
+            StateEntry entry;
+            if (!stateEntries.TryGetValue(id, out entry))
             {
-                return cachedState;
+                entry = new StateEntry { displayed = ComputeCurrentState(p), lastEval = now };
+                stateEntries[id] = entry;
+                return entry.displayed;
             }
 
-            PortraitState st = ComputeCurrentState(p);
-            stateCache[id] = st;
-            stateCacheTime[id] = now;
-            return st;
+            if (now - entry.lastEval < StateCacheDuration) return entry.displayed;
+
+            PortraitState raw = ComputeCurrentState(p);
+            entry.lastEval = now;
+
+            if (raw == entry.displayed)
+            {
+                entry.hasPending = false;
+                return entry.displayed;
+            }
+
+            // 强状态立即切换；从弱状态切回平常也要等 2 秒，其余弱点候选需持续满足 2 秒
+            bool leavingWeakToNormal = IsWeakState(entry.displayed) && raw == PortraitState.Normal;
+            if (!IsWeakState(raw) && !leavingWeakToNormal)
+            {
+                entry.displayed = raw;
+                entry.hasPending = false;
+                return entry.displayed;
+            }
+
+            // 切入弱状态、弱状态之间切换，或弱状态消退回平常：要求候选状态持续满足 WeakStateHoldDuration
+            if (entry.hasPending && entry.pending == raw)
+            {
+                if (now - entry.pendingSince >= WeakStateHoldDuration)
+                {
+                    entry.displayed = raw;
+                    entry.hasPending = false;
+                }
+            }
+            else
+            {
+                entry.pending = raw;
+                entry.hasPending = true;
+                entry.pendingSince = now;
+            }
+            return entry.displayed;
+        }
+
+        public static bool IsWeakState(PortraitState st)
+        {
+            return st == PortraitState.Happy || st == PortraitState.Low
+                || st == PortraitState.Hungry || st == PortraitState.Tired;
         }
 
         private static PortraitState ComputeCurrentState(Pawn p)
         {
             try
             {
-                if (p.InMentalState) return PortraitState.MentalBreak;
                 if (p.health != null && p.health.Downed) return PortraitState.Injured;
+
+                if (p.health != null && p.health.hediffSet != null)
+                {
+                    if (p.health.hediffSet.HasHediff(HediffDefOf.Heatstroke)) return PortraitState.Hot;
+                    if (p.health.hediffSet.HasHediff(HediffDefOf.Hypothermia)) return PortraitState.Cold;
+                }
+
+                if (p.CurJobDef == JobDefOf.Lovin) return PortraitState.Love;
+
+                if (!p.Awake()) return PortraitState.Sleeping;
+
+                if (p.health != null && p.health.hediffSet != null && p.health.hediffSet.PainTotal > PainThreshold)
+                    return PortraitState.Pain;
+
+                if (p.MentalStateDef != null)
+                {
+                    string msd = p.MentalStateDef.defName;
+                    if (msd == "Berserk" || msd == "BerserkPermanent" || msd == "SocialFighting")
+                        return PortraitState.Angry;
+                }
+                if (p.InMentalState) return PortraitState.MentalBreak;
+
                 if (IsInCombat(p)) return PortraitState.Combat;
 
                 if (!alcoholLookupDone)
@@ -57,13 +130,16 @@ namespace RimAiVinci
                 if (p.health != null && p.health.hediffSet != null && p.health.hediffSet.HasImmunizableNotImmuneHediff())
                     return PortraitState.Sick;
 
-                if (p.CurJobDef == JobDefOf.LayDown) return PortraitState.Sleeping;
-
                 if (p.needs != null)
                 {
                     if (p.needs.food != null && p.needs.food.CurLevel < 0.15f) return PortraitState.Hungry;
                     if (p.needs.rest != null && p.needs.rest.CurLevel < 0.15f) return PortraitState.Tired;
-                    if (p.needs.mood != null && p.needs.mood.CurLevel >= 0.9f) return PortraitState.Happy;
+                    if (p.needs.mood != null)
+                    {
+                        float mood = p.needs.mood.CurLevel;
+                        if (mood <= LowMoodThreshold) return PortraitState.Low;
+                        if (mood >= HighMoodThreshold) return PortraitState.Happy;
+                    }
                 }
             }
             catch { }
@@ -85,11 +161,10 @@ namespace RimAiVinci
             return false;
         }
 
-        // 设置项变更后立即生效，避免最长 0.25 秒的旧缓存
+        // 设置项变更、手动保存或指定状态后立即生效，清掉缓存与防抖中间状态
         public static void ClearStateCache()
         {
-            stateCache.Clear();
-            stateCacheTime.Clear();
+            stateEntries.Clear();
         }
 
         public static string GetStateLabelKey(PortraitState st)
@@ -105,24 +180,47 @@ namespace RimAiVinci
                 case PortraitState.Hungry: return "RAV_State_Hungry";
                 case PortraitState.Tired: return "RAV_State_Tired";
                 case PortraitState.Combat: return "RAV_State_Combat";
+                case PortraitState.Low: return "RAV_State_Low";
+                case PortraitState.Pain: return "RAV_State_Pain";
+                case PortraitState.Angry: return "RAV_State_Angry";
+                case PortraitState.Hot: return "RAV_State_Hot";
+                case PortraitState.Cold: return "RAV_State_Cold";
+                case PortraitState.Love: return "RAV_State_Love";
                 default: return "RAV_State_Normal";
             }
         }
 
+        /// <summary>状态立绘的表情编辑前缀：只改表情，沿用参考肖像的其余一切</summary>
+        public const string ExpressionEditPrefix =
+            "Edit the provided portrait to change only the facial expression. " +
+            "Keep the character identity, face shape, hairstyle, hair color, skin color, eye color, eyebrow color, clothing, pose, framing, lighting and art style exactly as in the original image. " +
+            "Preserve the iris color, pupil shape, catchlights, eyelashes and eye shape; if the expression requires closed eyes, close the eyelids naturally and do not draw irises or pupils. " +
+            "Change only the eyebrows, eyelids and mouth shape needed for the expression. " +
+            "Make the expression readable at small portrait size. " +
+            "Background: fully transparent RGBA alpha 0, clean edges, no checkerboard pattern, no scenery. " +
+            "Show exactly one character in one single view; no text, labels, letters, watermark, multiple portraits or split panels.";
+
+        /// <summary>短表情句：只描写面部表情，配合 ExpressionEditPrefix 使用</summary>
         public static string GetStatePromptFragment(PortraitState st)
         {
             switch (st)
             {
-                case PortraitState.Happy: return "joyful expression, big smile, laughing happily, beaming with joy";
-                case PortraitState.Injured: return "badly injured, bandages wrapped around body, bruises, exhausted pained expression, wounded";
-                case PortraitState.MentalBreak: return "crying hysterically, wild panicked expression, tears streaming down face, emotionally broken";
-                case PortraitState.Sleeping: return "sleeping peacefully, eyes closed, relaxed calm expression";
-                case PortraitState.Drunk: return "drunk, flushed red face, dizzy silly expression, holding a beer bottle, tipsy";
-                case PortraitState.Sick: return "sick, pale skin, feverish weak expression, cold sweat, ill and shivering";
-                case PortraitState.Hungry: return "starving, weak from hunger, desperate hungry expression, hollow cheeks";
-                case PortraitState.Tired: return "exhausted, dark circles under eyes, yawning, sleepy tired expression";
-                case PortraitState.Combat: return "combat stance, fierce determined expression, battle-ready, tense atmosphere, gritted teeth, dynamic pose";
-                default: return "";
+                case PortraitState.Happy: return "a cheerful smile with bright relaxed eyes, joyful expression";
+                case PortraitState.Injured: return "a pained, exhausted expression, visible bruises and a small bandage on the cheek, wounded look";
+                case PortraitState.MentalBreak: return "a distraught, panicked expression with tearful eyes, trembling lips, emotionally broken";
+                case PortraitState.Sleeping: return "a peaceful sleeping expression with both eyes closed, relaxed face";
+                case PortraitState.Drunk: return "a tipsy, flushed face with a dizzy silly smile and half-lidded eyes";
+                case PortraitState.Sick: return "a sickly pale face with feverish weak eyes, cold sweat and a weary expression";
+                case PortraitState.Hungry: return "a hungry, weak expression with hollow cheeks and a tired gaze";
+                case PortraitState.Tired: return "an exhausted face with dark circles under the eyes, half-closed sleepy eyes and a yawn";
+                case PortraitState.Combat: return "an alert, battle-ready expression with focused eyes, slightly drawn brows and a firm closed mouth, calm not angry or frightened";
+                case PortraitState.Low: return "a downcast, low-spirited expression with slightly drooping eyes and a subdued worried look";
+                case PortraitState.Pain: return "a pained grimace with tight brows, narrowed eyes and a clenched mouth";
+                case PortraitState.Angry: return "an angry expression with sharply furrowed brows, a fierce glare and a tightly clenched jaw";
+                case PortraitState.Hot: return "an overheated, flushed face with sweat on the forehead and an exhausted weak look";
+                case PortraitState.Cold: return "a pale, shivering face with blue-tinged lips and a tense cold expression";
+                case PortraitState.Love: return "a bashful, affectionate expression with a soft blush on the cheeks, a shy smile and softened eyes";
+                default: return "a calm, neutral everyday expression, mouth gently closed, natural gaze";
             }
         }
     }

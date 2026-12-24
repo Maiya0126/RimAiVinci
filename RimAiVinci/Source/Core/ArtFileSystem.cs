@@ -94,6 +94,31 @@ namespace RimAiVinci
             catch (Exception ex) { Log.Error($"[Rim AiVinci] Save Error: {ex.Message}"); return null; }
         }
 
+        public static bool OverwriteTexture(string relativeOrFullPath, Texture2D tex)
+        {
+            if (tex == null || string.IsNullOrEmpty(relativeOrFullPath)) return false;
+            try
+            {
+                string fullPath = relativeOrFullPath;
+                if (!Path.IsPathRooted(fullPath)) fullPath = Path.Combine(BasePath, relativeOrFullPath);
+                if (!File.Exists(fullPath))
+                {
+                    foreach (string sub in new[] { "Human", "Animal", "Mechanoid" })
+                    {
+                        string altPath = Path.Combine(BasePath, sub, relativeOrFullPath);
+                        if (File.Exists(altPath)) { fullPath = altPath; break; }
+                    }
+                }
+                File.WriteAllBytes(fullPath, tex.EncodeToPNG());
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[Rim Ai Vinci] Overwrite Error: " + ex.Message);
+                return false;
+            }
+        }
+
         public static Texture2D LoadTextureFromDisk(string relativeOrFullPath)
         {
             try

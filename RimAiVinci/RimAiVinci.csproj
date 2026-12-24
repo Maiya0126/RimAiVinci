@@ -82,6 +82,8 @@
     <Compile Include="Source\Core\ArtData.cs" />
     <Compile Include="Source\Core\ArtDataStore.cs" />
     <Compile Include="Source\Core\ArtFileSystem.cs" />
+    <Compile Include="Source\Core\BackgroundRemoval.cs" />
+    <Compile Include="Source\Core\TagExtractor.cs" />
     <Compile Include="Source\Core\MemorialCapturer.cs" />
     <Compile Include="Source\Core\PromptSyntaxHelper.cs" />
     <Compile Include="Source\Core\CustomRacePromptStore.cs" />

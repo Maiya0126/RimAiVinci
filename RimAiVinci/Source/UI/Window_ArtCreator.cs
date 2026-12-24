@@ -32,6 +32,13 @@ namespace RimAiVinci
 
         private Vector2 scrollPosRight = Vector2.zero;
         private Rot4 currentRotation = Rot4.South;
+        private Texture2D bgRemovalBackup = null;
+        private bool isExtractingTags = false;
+
+        private bool IsStateEditMode => targetState != null && options.editState != null;
+        private float EffectiveI2iStrength => IsStateEditMode
+            ? (targetState.Value == PortraitState.Sleeping ? 0.7f : 0.4f)
+            : RimAiVinciMod.settings.i2iStrength;
 
         public override Vector2 InitialSize => new Vector2(950f, 950f);
 
@@ -48,9 +55,29 @@ namespace RimAiVinci
         {
             this.targetPawn = p;
             this.targetState = state;
-            // 状态描述词预填到额外细节，玩家可直接编辑（如自定义受伤位置）
+            this.options.editState = state;
+            this.options.style = ArtStyle.BustPortrait;
+            this.lastStyle = ArtStyle.BustPortrait;
+            // 状态立绘改为在基础肖像上编辑，只替换面部表情
             string fragment = PortraitStateHelper.GetStatePromptFragment(state);
             if (!string.IsNullOrEmpty(fragment)) options.extraPrompt = fragment;
+            this.currentMode = GenerationMode.ImageToImage;
+            this.options.isImg2ImgMode = true;
+            try
+            {
+                var store = Find.World?.GetComponent<ArtDataStore>();
+                string baseRel = store != null ? store.FindBasePortraitPath(p) : null;
+                if (!string.IsNullOrEmpty(baseRel))
+                {
+                    Texture2D baseTex = ArtFileSystem.LoadTextureFromDisk(baseRel);
+                    if (baseTex != null)
+                    {
+                        SetReferenceImage(PadToSquare1024(baseTex));
+                        UnityEngine.Object.Destroy(baseTex);
+                    }
+                }
+            }
+            catch { }
             this.doCloseButton = false;
             this.doCloseX = true;
             this.draggable = true;
@@ -92,6 +119,7 @@ namespace RimAiVinci
             if (generatedTexture != null) { UnityEngine.Object.Destroy(generatedTexture); generatedTexture = null; }
             if (referenceTexture != null) { UnityEngine.Object.Destroy(referenceTexture); referenceTexture = null; }
             if (uploadedTexture != null) { UnityEngine.Object.Destroy(uploadedTexture); uploadedTexture = null; }
+            if (bgRemovalBackup != null) { UnityEngine.Object.Destroy(bgRemovalBackup); bgRemovalBackup = null; }
             if (cachedMemorialTexture != null) { UnityEngine.Object.Destroy(cachedMemorialTexture); cachedMemorialTexture = null; }
         }
 
@@ -149,22 +177,29 @@ namespace RimAiVinci
             Rect btnModeTxt = new Rect(inRect.width - modeBtnWidth * 2 - 10, 6, modeBtnWidth, 26);
             Rect btnModeImg = new Rect(inRect.width - modeBtnWidth, 6, modeBtnWidth, 26);
 
-            if (RAVTheme.Toggle(btnModeTxt, "RAV_Mode_Txt2Img".Translate(), currentMode == GenerationMode.TextToImage, GameFont.Tiny))
+            if (IsStateEditMode)
             {
-                if (currentMode != GenerationMode.TextToImage)
-                {
-                    currentMode = GenerationMode.TextToImage;
-                    if (options.style == ArtStyle.CharacterSheet) options.style = ArtStyle.Standard;
-                    options.ApplyModeDefaults(false);
-                }
+                currentMode = GenerationMode.ImageToImage;
             }
-
-            if (RAVTheme.Toggle(btnModeImg, "RAV_Mode_Img2Img".Translate(), currentMode == GenerationMode.ImageToImage, GameFont.Tiny))
+            else
             {
-                if (currentMode != GenerationMode.ImageToImage)
+                if (RAVTheme.Toggle(btnModeTxt, "RAV_Mode_Txt2Img".Translate(), currentMode == GenerationMode.TextToImage, GameFont.Tiny))
                 {
-                    currentMode = GenerationMode.ImageToImage;
-                    options.ApplyModeDefaults(true);
+                    if (currentMode != GenerationMode.TextToImage)
+                    {
+                        currentMode = GenerationMode.TextToImage;
+                        if (options.style == ArtStyle.CharacterSheet) options.style = ArtStyle.Standard;
+                        options.ApplyModeDefaults(false);
+                    }
+                }
+
+                if (RAVTheme.Toggle(btnModeImg, "RAV_Mode_Img2Img".Translate(), currentMode == GenerationMode.ImageToImage, GameFont.Tiny))
+                {
+                    if (currentMode != GenerationMode.ImageToImage)
+                    {
+                        currentMode = GenerationMode.ImageToImage;
+                        options.ApplyModeDefaults(true);
+                    }
                 }
             }
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
@@ -233,7 +268,27 @@ namespace RimAiVinci
                     TooltipHandler.TipRegion(imgRect, "RAV_ArtCreator_ClickZoom".Translate());
                     if (Widgets.ButtonInvisible(imgRect))
                     {
-                        Find.WindowStack.Add(new Dialog_ShowImage(displayTex));
+                        if (displayTex == generatedTexture && generatedTexture != null)
+                        {
+                            Find.WindowStack.Add(new Dialog_ShowImage(displayTex, null, null, (result) =>
+                            {
+                                if (result == null) return;
+                                if (bgRemovalBackup != null && result == bgRemovalBackup)
+                                {
+                                    generatedTexture = result;
+                                    bgRemovalBackup = null;
+                                }
+                                else if (result != generatedTexture)
+                                {
+                                    if (bgRemovalBackup == null) bgRemovalBackup = generatedTexture;
+                                    generatedTexture = result;
+                                }
+                            }));
+                        }
+                        else
+                        {
+                            Find.WindowStack.Add(new Dialog_ShowImage(displayTex));
+                        }
                     }
                 }
             }
@@ -255,6 +310,47 @@ namespace RimAiVinci
                         options.ApplyModeDefaults(true);
                     }
                     SoundDefOf.Click.PlayOneShotOnCamera();
+                }
+                y += 30;
+            }
+
+            if (generatedTexture != null && !isGenerating)
+            {
+                float halfW = (sw - 4f) / 2f;
+                if (bgRemovalBackup == null)
+                {
+                    if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, halfW, 26), "RAV_BgRemoval_Btn".Translate(), false, true, GameFont.Tiny))
+                    {
+                        Texture2D srcForBg = generatedTexture;
+                        Find.WindowStack.Add(new Dialog_RemoveBackground(srcForBg, (result) =>
+                        {
+                            if (result == null) return;
+                            if (bgRemovalBackup == null) bgRemovalBackup = srcForBg;
+                            generatedTexture = result;
+                        }));
+                    }
+                }
+                else
+                {
+                    if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, halfW, 26), "RAV_BgRemoval_Undo".Translate(), false, true, GameFont.Tiny))
+                    {
+                        Texture2D processed = generatedTexture;
+                        generatedTexture = bgRemovalBackup;
+                        bgRemovalBackup = null;
+                        if (processed != null) UnityEngine.Object.Destroy(processed);
+                    }
+                }
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10 + halfW + 4f, y, halfW, 26), "RAV_TagExtract_Btn".Translate(), false, true, GameFont.Tiny))
+                {
+                    ExtractTagsFrom(generatedTexture);
+                }
+                y += 30;
+            }
+            else if (referenceTexture != null && !isGenerating)
+            {
+                if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, sw, 26), "RAV_TagExtract_Btn".Translate(), false, true, GameFont.Tiny))
+                {
+                    ExtractTagsFrom(referenceTexture);
                 }
                 y += 30;
             }
@@ -331,10 +427,18 @@ namespace RimAiVinci
                 if (RAVTheme.ButtonText(new Rect(rect.x + 15 + (rect.width - 25) / 2, y, (rect.width - 25) / 2, 26), "RAV_ArtCreator_PickFile".Translate(), false, true, GameFont.Tiny)) OpenImportFloatMenu();
                 y += 30;
 
-                RAVTheme.Label(new Rect(rect.x + 10, y, sw, 18), "RAV_Label_Strength".Translate(RimAiVinciMod.settings.i2iStrength.ToString("P0")), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
-                y += 20;
-                RimAiVinciMod.settings.i2iStrength = Widgets.HorizontalSlider(new Rect(rect.x + 10, y, sw, 18), RimAiVinciMod.settings.i2iStrength, 0.1f, 1.0f);
-                y += 22;
+                if (IsStateEditMode)
+                {
+                    RAVTheme.Label(new Rect(rect.x + 10, y, sw, 18), "RAV_State_EditStrength".Translate(EffectiveI2iStrength.ToString("P0")), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
+                    y += 22;
+                }
+                else
+                {
+                    RAVTheme.Label(new Rect(rect.x + 10, y, sw, 18), "RAV_Label_Strength".Translate(RimAiVinciMod.settings.i2iStrength.ToString("P0")), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
+                    y += 20;
+                    RimAiVinciMod.settings.i2iStrength = Widgets.HorizontalSlider(new Rect(rect.x + 10, y, sw, 18), RimAiVinciMod.settings.i2iStrength, 0.1f, 1.0f);
+                    y += 22;
+                }
             }
 
             var store = Find.World?.GetComponent<ArtDataStore>();
@@ -362,7 +466,7 @@ namespace RimAiVinci
         {
             RAVTheme.Card(rect, false, false);
             Rect viewOuter = rect.ContractedBy(8f);
-            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1100f);
+            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1400f);
             Widgets.BeginScrollView(viewOuter, ref scrollPosRight, viewRect);
 
             Color oldColor = GUI.color;
@@ -375,14 +479,29 @@ namespace RimAiVinci
             {
                 GUI.color = RAVTheme.Accent;
                 listing.Label("<b>" + "RAV_State_ModeHint".Translate(PortraitStateHelper.GetStateLabelKey(targetState.Value).Translate()) + "</b>");
+                GUI.color = RAVTheme.TextMuted;
+                listing.Label("RAV_State_EditHint".Translate());
+                if (referenceTexture == null)
+                {
+                    GUI.color = RAVTheme.Danger;
+                    listing.Label("RAV_State_NoBaseHint".Translate());
+                }
                 GUI.color = RAVTheme.Ink;
+                listing.GapLine();
             }
 
+            if (!IsStateEditMode)
+            {
             listing.Label("<b>" + "RAV_ArtCreator_PresetStyles".Translate() + "</b>");
             DrawStyleRadioPair(listing, "RAV_Style_Standard".Translate(), ArtStyle.Standard, "RAV_Style_Realistic".Translate(), ArtStyle.Realistic);
             DrawStyleRadioPair(listing, "RAV_Style_Miyazaki".Translate(), ArtStyle.Miyazaki, "RAV_Style_Chibi".Translate(), ArtStyle.Chibi);
             DrawStyleRadioPair(listing, "RAV_Style_Storyteller".Translate(), ArtStyle.Storyteller, "RAV_Style_EasternInk".Translate(), ArtStyle.EasternInk);
             DrawStyleRadioPair(listing, "RAV_Style_DarkGothic".Translate(), ArtStyle.DarkGothic, "<b>" + "RAV_Style_Custom".Translate() + "</b>", ArtStyle.Custom);
+
+            Rect bustRow = listing.GetRect(26f);
+            if (RAVTheme.RadioLabeled(bustRow, "<b>" + "RAV_Style_Bust".Translate() + "</b>", options.style == ArtStyle.BustPortrait))
+                options.style = ArtStyle.BustPortrait;
+            TooltipHandler.TipRegion(bustRow, GetStyleTooltipKey(ArtStyle.BustPortrait).Translate());
 
             if (currentMode == GenerationMode.ImageToImage)
             {
@@ -475,12 +594,19 @@ namespace RimAiVinci
             }
 
             listing.GapLine();
+            } // end !IsStateEditMode
 
-            if (options.style == ArtStyle.Custom) { GUI.color = RAVTheme.Accent; listing.Label("<b>" + "RAV_ArtCreator_MasterPrompt".Translate() + "</b>"); GUI.color = RAVTheme.Ink; }
+            if (IsStateEditMode) { listing.Label("<b>" + "RAV_State_ExpressionLabel".Translate() + "</b>"); }
+            else if (options.style == ArtStyle.Custom) { GUI.color = RAVTheme.Accent; listing.Label("<b>" + "RAV_ArtCreator_MasterPrompt".Translate() + "</b>"); GUI.color = RAVTheme.Ink; }
             else if (options.style == ArtStyle.CharacterSheet) { GUI.color = RAVTheme.TextMuted; listing.Label("<b>" + "RAV_ArtCreator_ExtraDetailCS".Translate() + "</b>"); GUI.color = RAVTheme.Ink; }
             else { listing.Label("<b>" + "RAV_ArtCreator_ExtraDetail".Translate() + "</b>"); }
 
             options.extraPrompt = RAVTheme.PaperTextArea(listing.GetRect(80), options.extraPrompt, false, GameFont.Small);
+
+            listing.Gap(5);
+            listing.Label("<b>" + "RAV_ArtCreator_NegativePrompt".Translate() + "</b>");
+            if (options.negativePrompt == null) options.negativePrompt = "";
+            options.negativePrompt = RAVTheme.PaperTextArea(listing.GetRect(60), options.negativePrompt, false, GameFont.Small);
 
             listing.Gap(5);
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
@@ -528,6 +654,7 @@ namespace RimAiVinci
                 case ArtStyle.DarkGothic: return "RAV_StyleTip_DarkGothic";
                 case ArtStyle.CharacterSheet: return "RAV_StyleTip_CharacterSheet";
                 case ArtStyle.Custom: return "RAV_StyleTip_Custom";
+                case ArtStyle.BustPortrait: return "RAV_StyleTip_Bust";
                 default: return "RAV_StyleTip_Standard";
             }
         }
@@ -666,6 +793,43 @@ namespace RimAiVinci
                 Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_LoadFail".Translate(path)));
         }
 
+        private void ExtractTagsFrom(Texture2D source)
+        {
+            if (isExtractingTags) return;
+            if (RimAiVinciMod.settings == null || string.IsNullOrWhiteSpace(RimAiVinciMod.settings.tagExtractorModel))
+            {
+                Messages.Message("RAV_TagExtract_NoModel".Translate(), MessageTypeDefOf.RejectInput);
+                return;
+            }
+            if (source == null)
+            {
+                Messages.Message("RAV_TagExtract_NoImage".Translate(), MessageTypeDefOf.RejectInput);
+                return;
+            }
+            isExtractingTags = true;
+            Messages.Message("RAV_TagExtract_Running".Translate(), MessageTypeDefOf.NeutralEvent, false);
+            TagExtractor.ExtractTagsFromTexture(source, (res) =>
+            {
+                isExtractingTags = false;
+                if (res == null)
+                {
+                    Messages.Message("RAV_TagExtract_Failed".Translate(""), MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                if (!res.success)
+                {
+                    if (res.errorType == "NoModel") Messages.Message("RAV_TagExtract_NoModel".Translate(), MessageTypeDefOf.RejectInput);
+                    else if (res.errorType == "Http405") Messages.Message("RAV_Error_Http405".Translate(), MessageTypeDefOf.RejectInput);
+                    else if (res.errorType == "Parse") Messages.Message("RAV_TagExtract_ParseFail".Translate(), MessageTypeDefOf.RejectInput);
+                    else Messages.Message("RAV_TagExtract_Failed".Translate(res.errorDetail ?? ""), MessageTypeDefOf.RejectInput);
+                    return;
+                }
+                if (!string.IsNullOrEmpty(res.positive)) options.extraPrompt = res.positive;
+                if (!string.IsNullOrEmpty(res.negative)) options.negativePrompt = res.negative;
+                Messages.Message("RAV_TagExtract_Done".Translate(), MessageTypeDefOf.TaskCompletion);
+            });
+        }
+
         private void StartGeneration(bool free, bool player2 = false)
         {
             if (generatedTexture != null) { UnityEngine.Object.Destroy(generatedTexture); generatedTexture = null; }
@@ -674,7 +838,7 @@ namespace RimAiVinci
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
 
             // 未识别种族引导：勾选了种族读取但无任何描述时，一次性询问
-            if (options.readRace && targetPawn != null && targetPawn.def != null &&
+            if (!IsStateEditMode && options.readRace && targetPawn != null && targetPawn.def != null &&
                 targetPawn.def.defName != "Human" && !RaceDescriptionMapper.HasDescription(targetPawn))
             {
                 if (!askedMissingRaceThisSession)
@@ -715,7 +879,7 @@ namespace RimAiVinci
             int providerIdx = RimAiVinciMod.settings.providerIndex;
             CaptureGenerationMeta(free, player2, providerIdx);
             options.naturalLanguageMode = PromptSyntaxHelper.NeedsNaturalLanguage(providerIdx, player2);
-            PromptContext.Begin(targetPawn);
+            PromptContext.Begin(targetPawn, options.negativePrompt, options.style == ArtStyle.CharacterSheet && !IsStateEditMode);
 
             string finalPrompt = BuildFinalPrompt();
 
@@ -724,7 +888,7 @@ namespace RimAiVinci
                 if (currentMode == GenerationMode.ImageToImage && PollinationsClient.HasUserKey)
                 {
                     if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                    SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, RimAiVinciMod.settings.i2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                    SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
                 }
                 else
                 {
@@ -758,7 +922,7 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        ComfyUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, RimAiVinciMod.settings.i2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        ComfyUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
                     }
                     else
                     {
@@ -770,7 +934,7 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        SDWebUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, RimAiVinciMod.settings.i2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SDWebUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
                     }
                     else
                     {
@@ -783,7 +947,7 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, RimAiVinciMod.settings.i2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
                     }
                     else
                     {
@@ -796,7 +960,7 @@ namespace RimAiVinci
         private void CaptureGenerationMeta(bool free, bool player2, int providerIdx)
         {
             lastMode = currentMode == GenerationMode.ImageToImage ? 1 : 0;
-            lastStrength = RimAiVinciMod.settings != null ? RimAiVinciMod.settings.i2iStrength : 0f;
+            lastStrength = EffectiveI2iStrength;
             lastStyleKey = options.style.ToString();
 
             if (player2)
@@ -1025,14 +1189,19 @@ namespace RimAiVinci
                     model = generatedTexture != null ? lastModel : "",
                     style = !string.IsNullOrEmpty(lastStyleKey) ? lastStyleKey : options.style.ToString(),
                     mode = generatedTexture != null ? lastMode : 0,
-                    i2iStrength = generatedTexture != null ? lastStrength : 0f
+                    i2iStrength = generatedTexture != null ? lastStrength : 0f,
+                    negative = options.negativePrompt ?? ""
                 };
                 ArtDataStore store = Find.World.GetComponent<ArtDataStore>();
                 store.AddArt(newData);
-                store.SetActivePortrait(targetPawn.ThingID, relPath);
-                if (targetState != null)
+                if (targetState == null)
+                {
+                    store.SetActivePortrait(targetPawn.ThingID, relPath);
+                }
+                else
                 {
                     store.SetStatePortrait(targetPawn.ThingID, targetState.Value, relPath);
+                    PortraitStateHelper.ClearStateCache();
                 }
                 hasSavedCurrent = true;
                 Messages.Message("RAV_ArtCreator_SaveSuccess".Translate(), MessageTypeDefOf.TaskCompletion);
