@@ -197,7 +197,7 @@
 	<RAV_StyleTip_DarkGothic>【暗黑哥特】\n高对比浓重黑影、低饱和冷暗色调与深红点缀的克系哥特氛围。\n类似效果：《暗黑地牢》及环世界“异象 (Anomaly)”/血族主题风格。</RAV_StyleTip_DarkGothic>
 	<RAV_StyleTip_CharacterSheet>【设定集模式】\n纯白干净背景、标准直立站姿与清晰结构线稿。\n类似效果：角色美术设定原画，重点展示全身服饰结构与配色细节。</RAV_StyleTip_CharacterSheet>
 	<RAV_StyleTip_Custom>【自定义/大师模式】\n自动清空所有预设风格词与自动勾选项，完全由你在下方“大师提示词”中输入的内容主导画面。</RAV_StyleTip_Custom>
-	<RAV_StyleTip_Bust>【半身肖像】\n原版红绘风格的单人头肩胸像：深棕粗描边、棕灰奶油低饱和配色、2至3层赛璐璐上色、大块发形与小眼少量高光。\n透明背景、画面干净，小尺寸下依然清晰；只画一个角色一个视角，不会出现多立绘或三视图。</RAV_StyleTip_Bust>
+	<RAV_StyleTip_Bust>【半身肖像】\n二次元手绘风单人头肩胸像：头部约占画面一半高度，双肩与上胸可见，躯干在底边自然裁切；干净深棕线稿、柔和赛璐璐上色、低饱和自然配色。\n纯色浅底，小尺寸下清晰可读；图生图时会自动把游戏立绘裁成上半身作参考。</RAV_StyleTip_Bust>
 	<RAV_ArtCreator_Constraint>2. 画面约束:</RAV_ArtCreator_Constraint>
 	<RAV_ArtCreator_ConstraintCustom>2. 画面约束 (大师模式可选):</RAV_ArtCreator_ConstraintCustom>
 	<RAV_Constraint_FullBody>强制全身站立</RAV_Constraint_FullBody>

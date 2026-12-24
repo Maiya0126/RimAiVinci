@@ -96,18 +96,26 @@ namespace RimAiVinci
     {
         public static string RaceNegative;
         public static string UserNegative = "";
+        public static string StyleNegative = "";
         public static bool IsCharacterSheet = false;
 
         /// <summary>全局单角色单视角无文字负面块（所有非设定图风格生效）</summary>
         public const string SoloNegative = "multiple characters, duplicate, twins, multiple views, turnaround, character sheet, reference sheet, split screen, panel grid, collage, text, letters, words, watermark, signature, caption, label, UI, checkbox, border, frame";
 
+        /// <summary>半身肖像专属负面词：压住全身构图，只保留头肩上胸</summary>
+        public const string BustNegative = "full body, full-length figure, legs, feet, knees, thighs, standing full-length shot, wide shot, distant view, small figure in frame";
+
         /// <summary>设置本次生成的种族负面词与防像素/防无手脚棋子负面词（创作窗在发起生成前调用）</summary>
-        public static void Begin(Pawn pawn, string userNegative = null, bool isCharacterSheet = false)
+        public static void Begin(Pawn pawn, string userNegative = null, bool isCharacterSheet = false, bool isBustPortrait = false)
         {
             UserNegative = userNegative ?? "";
             IsCharacterSheet = isCharacterSheet;
-            const string antiSpriteNeg = "pixel art, game sprite, armless, legless, floating torso, pawn token";
-            RaceNegative = antiSpriteNeg;
+            StyleNegative = isBustPortrait && !isCharacterSheet ? BustNegative : "";
+            // 半身像本就不画腿和下身，不能再用 legless / floating torso 迫使模型把全身画出来
+            string spriteNeg = isBustPortrait
+                ? "pixel art, game sprite, pawn token"
+                : "pixel art, game sprite, armless, legless, floating torso, pawn token";
+            RaceNegative = spriteNeg;
             try
             {
                 string custom = CustomRacePromptStore.GetCustom(pawn);
@@ -118,18 +126,19 @@ namespace RimAiVinci
                 string raceNeg = RaceDescriptionMapper.GetRaceNegative(pawn);
                 if (!string.IsNullOrEmpty(raceNeg))
                 {
-                    RaceNegative = antiSpriteNeg + ", " + raceNeg;
+                    RaceNegative = spriteNeg + ", " + raceNeg;
                 }
             }
             catch { }
         }
 
-        /// <summary>把固定底neg、种族neg、单人护栏neg与玩家负面词合并为完整负面提示词</summary>
+        /// <summary>把固定底neg、种族neg、风格neg、单人护栏neg与玩家负面词合并为完整负面提示词</summary>
         public static string BuildNegative(string baseNeg)
         {
             StringBuilder sb = new StringBuilder();
             AppendNeg(sb, baseNeg);
             AppendNeg(sb, RaceNegative);
+            AppendNeg(sb, StyleNegative);
             if (!IsCharacterSheet) AppendNeg(sb, SoloNegative);
             AppendNeg(sb, UserNegative);
             return sb.ToString();
@@ -262,9 +271,13 @@ namespace RimAiVinci
         public const string TransparentNl = "Background: clean plain solid light neutral color backdrop, simple flat studio background, soft even light, clear silhouette.";
         public const string TransparentTag = "clean plain solid light background, simple flat backdrop";
 
-        private const string BustTag = "RimWorld colonist portrait, single half-length bust, head shoulders and upper torso, three-quarter view, centered, thick dark-brown outlines, muted browns grays and cream palette, 2 to 3 tone cel shading, large distinct hair shapes, small expressive eyes with minimal highlights, simple nose and mouth, calm slightly indifferent frontier colonist expression, clear readable silhouette";
-        private const string BustNlTxt = "A polished RimWorld-style colonist portrait shown as a single half-length bust: head, shoulders and upper torso, three-quarter view, centered with enough padding for hair, ears, horns and headwear. Art style: thick clean dark-brown outlines; muted browns, grays and cream palette; 2 to 3 tone cel shading with subtle shadows and highlights; hair in large distinct shapes without fine strands; small expressive eyes with minimal highlights; simple nose and mouth; a calm, slightly indifferent frontier-colonist expression; clear readable silhouette at small UI sizes.";
-        private const string BustNlI2i = "Redraw the character in the reference image as a polished RimWorld-style colonist portrait, shown as a single half-length bust: head, shoulders and upper torso, three-quarter view, centered with enough padding for hair, ears, horns and headwear. Art style: thick clean dark-brown outlines; muted browns, grays and cream palette; 2 to 3 tone cel shading with subtle shadows and highlights; hair in large distinct shapes without fine strands; small expressive eyes with minimal highlights; simple nose and mouth; a calm, slightly indifferent frontier-colonist expression; clear readable silhouette at small UI sizes. Preserve the hairstyle, hair color, skin color, clothing, anatomy and distinctive features. Naturally enrich simple vanilla characters with facial detail and shading; simplify overly detailed modded characters without losing unique traits.";
+        // 半身肖像：构图参照 Rim AI Expressive Portraits 的新版写法，明确头占约半幅、双肩与上胸可见、躯干在底边自然裁切
+        private const string BustStyleTag = "polished 2d anime game character portrait, bust portrait, three-quarter view, slight turn, clean dark brown lineart, soft hand-drawn appearance, expressive line weight, restrained cel shading, muted natural colors, moderate detail";
+        private const string BustTag = BustStyleTag + ", full head visible, hair ears horns and headwear inside frame, head occupies roughly half the canvas height, both shoulders and upper torso visible, upper body cropped naturally at the bottom edge, clear readable silhouette";
+        private const string BustNlTxt = "Create a square, cropped three-quarter-view bust portrait of one single RimWorld colonist. Keep the entire head, hair, ears, horns and headwear inside the frame. The head occupies roughly half the canvas height, with both shoulders and a meaningful portion of the upper torso visible. Turn the face slightly rather than using a perfectly symmetrical front view, and crop the torso naturally at the bottom edge. Style: restrained hand-drawn anime-inspired game portrait style with expressive line weight, clean dark brown lineart, soft hand-drawn appearance, simple cel shading, muted natural colors and moderate detail; clear readable silhouette at small UI sizes.";
+        private const string BustNlI2i = "Create a square, cropped three-quarter-view bust portrait using the supplied character reference as the authority for the character's identity and design. Preserve the actual hair shape and color, face, ears or other species features, outfit layers, colors, trim and accessories. Reinterpret the small full-body character sprite as a proper illustrated bust portrait; do not preserve its tiny full-body scale, pixel-like simplification or original framing. Keep the entire head, hair, ears, horns and headwear inside the frame. The head occupies roughly half the canvas height, with both shoulders and a meaningful portion of the upper torso visible. Turn the face slightly and crop the torso naturally at the bottom edge; do not draw the legs or feet. Style: restrained hand-drawn anime-inspired game portrait style with expressive line weight, clean dark brown lineart, soft hand-drawn appearance, simple cel shading, muted natural colors and moderate detail; clear readable silhouette at small UI sizes.";
+        private const string BustBgNl = "Background: a simple, roughly uniform flat single-color light neutral backdrop, perfectly even; no scenery, objects, shading, gradient, text, border or decorative elements; shading confined to the character only.";
+        private const string BustBgTag = "uniform flat single solid light neutral background, perfectly even, no scenery, no background shading, no gradient, no text, no border";
 
         public static string BuildPromptFromPawn(Pawn pawn, PromptOptions opt)
         {
@@ -294,9 +307,15 @@ namespace RimAiVinci
 
             StringBuilder sb = new StringBuilder();
 
+            // 半身肖像自带构图与单人约束，不再套用带“画面留白”的通用单人护栏，避免人物被拉远成全身
+            bool isBust = opt.style == ArtStyle.BustPortrait || (opt.style == ArtStyle.Custom && string.IsNullOrEmpty(safeExtra));
+
             // 0. 单角色单视角无文字护栏：开头统一约束
-            if (nl) sb.Append(SoloGuardNl).Append(" ");
-            else sb.Append(SoloGuardTag).Append(", ");
+            if (!isBust)
+            {
+                if (nl) sb.Append(SoloGuardNl).Append(" ");
+                else sb.Append(SoloGuardTag).Append(", ");
+            }
 
             // 1. 风格前缀（自然语言模式下不加权重语法；禁止在正向提示词写 NOT pixel art 等反作用词）
             if (opt.style != ArtStyle.Custom)
@@ -375,7 +394,7 @@ namespace RimAiVinci
                 }
             }
 
-            if (opt.forceFullBody)
+            if (opt.forceFullBody && opt.style != ArtStyle.BustPortrait)
             {
                 if (opt.style == ArtStyle.Realistic)
                     sb.Append("full body portrait, head to toe, standing, showing footwear, ");
@@ -508,13 +527,21 @@ namespace RimAiVinci
             // 干净纯色背景规范：读取背景主题时不注入，其余非设定图风格统一使用纯色干净背景（云端模型无透明通道，纯色底也利于去背景）
             if (!opt.readBackground)
             {
-                if (nl) sb.Append(TransparentNl).Append(" ");
+                if (isBust)
+                {
+                    if (nl) sb.Append(BustBgNl).Append(" ");
+                    else sb.Append(BustBgTag).Append(", ");
+                }
+                else if (nl) sb.Append(TransparentNl).Append(" ");
                 else sb.Append(TransparentTag).Append(", ");
             }
 
-            // 结尾再强调一次单角色单视角
-            if (nl) sb.Append(SoloGuardNlEnd);
-            else sb.Append(", ").Append(SoloGuardTag);
+            // 结尾再强调一次单角色单视角（半身肖像由专属构图段约束）
+            if (!isBust)
+            {
+                if (nl) sb.Append(SoloGuardNlEnd);
+                else sb.Append(", ").Append(SoloGuardTag);
+            }
 
             return FinalizePrompt(sb.ToString(), false);
         }

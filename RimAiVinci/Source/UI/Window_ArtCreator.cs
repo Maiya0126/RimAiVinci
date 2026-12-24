@@ -15,6 +15,7 @@ namespace RimAiVinci
         private PromptOptions options = new PromptOptions();
         private Texture2D generatedTexture = null;
         private Texture2D referenceTexture = null;
+        private bool referenceFromInGameSprite = false;
         private Texture2D uploadedTexture = null;
         private Texture2D cachedMemorialTexture = null;
         private bool memorialTextureChecked = false;
@@ -159,6 +160,7 @@ namespace RimAiVinci
 
             if (options.style != lastStyle)
             {
+                bool bustToggled = (options.style == ArtStyle.BustPortrait) != (lastStyle == ArtStyle.BustPortrait);
                 if (options.style == ArtStyle.Custom)
                 {
                     options.readAge = false; options.readRace = false; options.readApparel = false;
@@ -167,6 +169,12 @@ namespace RimAiVinci
                     options.readBodyType = false; options.readRimTalkPersona = false;
                 }
                 lastStyle = options.style;
+                // 游戏立绘参考图在全身与半身样式间切换时重新抓取，保证参考图构图与当前样式一致
+                if (bustToggled && !IsStateEditMode && currentMode == GenerationMode.ImageToImage &&
+                    referenceFromInGameSprite && referenceTexture != null)
+                {
+                    CaptureInGameReference();
+                }
             }
 
             RAVTheme.Fill(new Rect(1f, 8f, 3f, 26f), RAVTheme.Accent);
@@ -405,6 +413,7 @@ namespace RimAiVinci
                     if (RAVTheme.ButtonText(new Rect(rect.x + 10, y, rect.width - 20, 26), "RAV_ArtCreator_ResetReference".Translate(), false, true, GameFont.Tiny))
                     {
                         if (referenceTexture != null) { UnityEngine.Object.Destroy(referenceTexture); referenceTexture = null; }
+                        referenceFromInGameSprite = false;
                         if (generatedTexture != null) { UnityEngine.Object.Destroy(generatedTexture); generatedTexture = null; }
                         SoundDefOf.Click.PlayOneShotOnCamera();
                     }
@@ -675,9 +684,92 @@ namespace RimAiVinci
 
             RenderTexture rt = PortraitsCache.Get(targetPawn, new Vector2(512, 512), currentRotation);
             Texture2D rawTex = AdjustRenderTextureToTexture2D(rt);
-            SetReferenceImage(PadToSquare1024(rawTex));
+            Texture2D refTex = rawTex;
+            // 半身肖像：先把全身立绘裁成头肩到上胸，再作为参考图送给图生图模型
+            if (options.style == ArtStyle.BustPortrait && !IsStateEditMode)
+            {
+                Texture2D bustTex = CropBustFromSprite(rawTex);
+                if (bustTex != null) refTex = bustTex;
+            }
+            SetReferenceImage(PadToSquare1024(refTex), true);
+            if (refTex != rawTex) UnityEngine.Object.Destroy(refTex);
             UnityEngine.Object.Destroy(rawTex);
             return referenceTexture != null;
+        }
+
+        /// <summary>
+        /// 把透明底游戏全身立绘裁成头肩到上胸的半身方图，供半身肖像图生图使用。
+        /// 包围盒已接近方图/横向时返回 null，不重复裁切。
+        /// </summary>
+        private Texture2D CropBustFromSprite(Texture2D src)
+        {
+            if (src == null) return null;
+            int w = src.width;
+            int h = src.height;
+            Color[] px = src.GetPixels();
+            int minX = w, maxX = -1, minY = h, maxY = -1;
+            int opaque = 0;
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    if (px[row + x].a <= 0.03f) continue;
+                    opaque++;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+            // 无透明背景或无明显角色包围盒时不裁切
+            if (maxX < 0 || opaque > w * h * 0.98f) return null;
+
+            int bodyW = maxX - minX + 1;
+            int bodyH = maxY - minY + 1;
+            if (bodyH < bodyW * 1.15f) return null;
+
+            // 水平中心取头肩段（包围盒顶部向下 35%）的 alpha 中心，避免尾巴、武器带偏
+            int bandBottom = Mathf.Max(minY, maxY - Mathf.RoundToInt(bodyH * 0.35f));
+            int headMinX = w, headMaxX = -1;
+            for (int y = bandBottom; y <= maxY; y++)
+            {
+                int row = y * w;
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (px[row + x].a <= 0.03f) continue;
+                    if (x < headMinX) headMinX = x;
+                    if (x > headMaxX) headMaxX = x;
+                }
+            }
+            int centerX = headMaxX >= headMinX ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
+
+            int cropH = Mathf.Max(1, Mathf.RoundToInt(bodyH * 0.55f));
+            int side = Mathf.RoundToInt(Mathf.Max(cropH * 1.15f, Mathf.Min(bodyW * 1.12f, cropH * 1.4f)));
+            if (side < 2) return null;
+
+            // 头顶上方留一点边距，防止头饰、角被切掉
+            int topY = maxY + Mathf.RoundToInt(side * 0.06f);
+            int x0 = centerX - side / 2;
+            int y0 = topY - side + 1;
+
+            Color[] dst = new Color[side * side];
+            for (int dy = 0; dy < side; dy++)
+            {
+                int sy = y0 + dy;
+                for (int dx = 0; dx < side; dx++)
+                {
+                    int sx = x0 + dx;
+                    if (sx >= 0 && sx < w && sy >= 0 && sy < h)
+                        dst[dy * side + dx] = px[sy * w + sx];
+                    else
+                        dst[dy * side + dx] = new Color(0f, 0f, 0f, 0f);
+                }
+            }
+            Texture2D result = new Texture2D(side, side, TextureFormat.ARGB32, false);
+            result.SetPixels(dst);
+            result.Apply();
+            return result;
         }
 
         private void DrawBottomButtons(Rect inRect, float btnX)
@@ -879,7 +971,7 @@ namespace RimAiVinci
             int providerIdx = RimAiVinciMod.settings.providerIndex;
             CaptureGenerationMeta(free, player2, providerIdx);
             options.naturalLanguageMode = PromptSyntaxHelper.NeedsNaturalLanguage(providerIdx, player2);
-            PromptContext.Begin(targetPawn, options.negativePrompt, options.style == ArtStyle.CharacterSheet && !IsStateEditMode);
+            PromptContext.Begin(targetPawn, options.negativePrompt, options.style == ArtStyle.CharacterSheet && !IsStateEditMode, options.style == ArtStyle.BustPortrait && !IsStateEditMode);
 
             string finalPrompt = BuildFinalPrompt();
 
@@ -998,7 +1090,9 @@ namespace RimAiVinci
             }
         }
 
-        private void SetReferenceImage(Texture2D t) { if (referenceTexture != null && referenceTexture != t) UnityEngine.Object.Destroy(referenceTexture); referenceTexture = t; }        private Texture2D AdjustRenderTextureToTexture2D(RenderTexture r) { RenderTexture currentActive = RenderTexture.active; RenderTexture.active = r; Texture2D tex = new Texture2D(r.width, r.height, TextureFormat.ARGB32, false); tex.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); tex.Apply(); RenderTexture.active = currentActive; return tex; }
+        private void SetReferenceImage(Texture2D t) { SetReferenceImage(t, false); }
+        private void SetReferenceImage(Texture2D t, bool fromInGameSprite) { if (referenceTexture != null && referenceTexture != t) UnityEngine.Object.Destroy(referenceTexture); referenceTexture = t; referenceFromInGameSprite = fromInGameSprite; }
+        private Texture2D AdjustRenderTextureToTexture2D(RenderTexture r) { RenderTexture currentActive = RenderTexture.active; RenderTexture.active = r; Texture2D tex = new Texture2D(r.width, r.height, TextureFormat.ARGB32, false); tex.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); tex.Apply(); RenderTexture.active = currentActive; return tex; }
 
         // 抓取指定朝向的游戏内小人视图（透明背景）
         private Texture2D CapturePawnView(Rot4 rotation, int size)
