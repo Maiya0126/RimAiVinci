@@ -60,6 +60,7 @@ namespace RimAiVinci
         {
             isImg2ImgMode = img2Img;
             if (style == ArtStyle.Custom) return;
+            if (style == ArtStyle.BustPortrait) { ApplyBustDefaults(img2Img); return; }
 
             if (img2Img)
             {
@@ -85,6 +86,29 @@ namespace RimAiVinci
                 readHair = true;
                 readBackground = false;
             }
+        }
+
+        /// <summary>
+        /// 半身肖像专属默认勾选：只保留对半身画面有用的项。
+        /// 特质里的表情/姿势词、体型里的肥胖描述、背景主题、人格长文与电影光影都会干扰胸像构图或表情，默认关闭。
+        /// 图生图已有参考图，只保留种族与年龄补充。
+        /// </summary>
+        public void ApplyBustDefaults(bool img2Img)
+        {
+            isImg2ImgMode = img2Img;
+            readRace = true;
+            readAge = true;
+            readSkinColor = !img2Img;
+            readHair = !img2Img;
+            readApparel = !img2Img;
+            readQuality = !img2Img;
+            readHealth = !img2Img;
+            readTraits = false;
+            readBodyType = false;
+            readBackground = false;
+            readRimTalkPersona = false;
+            forceFullBody = false;
+            useCinematicLighting = false;
         }
     }
 

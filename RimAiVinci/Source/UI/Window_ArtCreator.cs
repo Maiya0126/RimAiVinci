@@ -161,12 +161,22 @@ namespace RimAiVinci
             if (options.style != lastStyle)
             {
                 bool bustToggled = (options.style == ArtStyle.BustPortrait) != (lastStyle == ArtStyle.BustPortrait);
-                if (options.style == ArtStyle.Custom)
+                if (options.style == ArtStyle.BustPortrait)
+                {
+                    // 半身肖像：只默认勾选对胸像有用的项
+                    options.ApplyBustDefaults(currentMode == GenerationMode.ImageToImage);
+                }
+                else if (options.style == ArtStyle.Custom)
                 {
                     options.readAge = false; options.readRace = false; options.readApparel = false;
                     options.readHair = false; options.readTraits = false; options.readBackground = false;
                     options.readHealth = false; options.readQuality = false; options.readSkinColor = false;
                     options.readBodyType = false; options.readRimTalkPersona = false;
+                }
+                else if (lastStyle == ArtStyle.BustPortrait)
+                {
+                    // 离开半身肖像：恢复当前模式的通用默认勾选
+                    options.ApplyModeDefaults(currentMode == GenerationMode.ImageToImage);
                 }
                 lastStyle = options.style;
                 // 游戏立绘参考图在全身与半身样式间切换时重新抓取，保证参考图构图与当前样式一致
