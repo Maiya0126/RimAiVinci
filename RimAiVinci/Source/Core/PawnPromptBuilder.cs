@@ -40,13 +40,17 @@ namespace RimAiVinci
         public bool readAge = true;
         public bool readBodyType = true;
         public bool readApparel = true;
-        public bool readHair = true;
+        public bool readHairStyle = true;
+        public bool readHairColor = true;
         public bool readTraits = true;
         public bool readBackground = false;
         public bool readRace = true;
+        public bool readGender = true;
+        public bool readWeapon = true;
         public bool readHealth = true;
         public bool readQuality = true;
         public bool readSkinColor = true;
+        public bool readEyeColor = true;
         public bool readRimTalkPersona = false;
 
         /// <summary>自然语言模式（Qwen/Flux/T5/LLM 系编码器）：跳过 (x:权重) 语法</summary>
@@ -66,25 +70,37 @@ namespace RimAiVinci
             {
                 readRace = true;
                 readAge = true;
-                readTraits = true;
+                readGender = true;
+                readTraits = false;
                 readHealth = false;
                 readApparel = false;
                 readQuality = false;
                 readSkinColor = false;
-                readHair = false;
+                readEyeColor = false;
+                readHairStyle = false;
+                readHairColor = false;
+                readBodyType = false;
+                readWeapon = false;
                 readBackground = false;
+                readRimTalkPersona = false;
             }
             else
             {
                 readRace = true;
                 readAge = true;
+                readGender = true;
                 readTraits = true;
                 readHealth = true;
                 readApparel = true;
                 readQuality = true;
                 readSkinColor = true;
-                readHair = true;
+                readEyeColor = true;
+                readHairStyle = true;
+                readHairColor = true;
+                readBodyType = true;
+                readWeapon = true;
                 readBackground = false;
+                readRimTalkPersona = false;
             }
         }
 
@@ -98,13 +114,17 @@ namespace RimAiVinci
             isImg2ImgMode = img2Img;
             readRace = true;
             readAge = true;
+            readGender = true;
             readSkinColor = !img2Img;
-            readHair = !img2Img;
+            readEyeColor = !img2Img;
+            readHairStyle = !img2Img;
+            readHairColor = !img2Img;
             readApparel = !img2Img;
             readQuality = !img2Img;
             readHealth = !img2Img;
             readTraits = false;
             readBodyType = false;
+            readWeapon = false;
             readBackground = false;
             readRimTalkPersona = false;
             forceFullBody = false;
@@ -436,58 +456,71 @@ namespace RimAiVinci
                     sb.Append("(cinematic lighting:1.25), volumetric light, dramatic rim lighting, ");
             }
 
-            // 2. 种族与描述（修复：用英文 defName，避免中文 label 污染提示词）
-            string gender = pawn.gender == Gender.None ? "" : pawn.gender.ToString();
+            // 2. 性别、种族与外观（支持角色覆盖）
+            PawnOverrideEntry pawnOverride = opt.style == ArtStyle.Custom ? null : PawnOverrideStore.GetForPawn(pawn);
+            string appearanceOverride = pawnOverride != null ? (pawnOverride.Appearance ?? "").Trim() : "";
+            string apparelOverride = pawnOverride != null ? (pawnOverride.Apparel ?? "").Trim() : "";
+            bool appearanceOverrideActive = appearanceOverride.Length > 0 &&
+                (opt.readRace || opt.readSkinColor || opt.readEyeColor || opt.readHairStyle || opt.readHairColor);
 
-            if (opt.readRace)
+            if (opt.readGender && pawn.gender != Gender.None)
+                sb.Append($"{pawn.gender}, ");
+
+            if (appearanceOverrideActive)
             {
-                // 优先级：玩家自定义 > 内置词库（按语法模式选形式）> 动态种族描述
-                string customVisuals = CustomRacePromptStore.GetCustom(pawn);
-                if (!string.IsNullOrEmpty(customVisuals))
+                sb.Append(appearanceOverride).Append(", ");
+            }
+            else
+            {
+                if (opt.readRace)
                 {
-                    if (opt.naturalLanguageMode)
-                        sb.Append($"{gender}, {customVisuals}, ");
-                    else
-                        sb.Append($"{gender}, ({customVisuals}:1.2), ");
-                    string dynamicDesc = GetDynamicRaceDescription(pawn);
-                    if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
-                }
-                else
-                {
-                    string builtInVisuals = RaceDescriptionMapper.GetRaceVisuals(pawn, opt.naturalLanguageMode);
-                    string dynamicDesc = GetDynamicRaceDescription(pawn);
-                    string raceDefName = pawn.def.defName;
-
-                    if (!string.IsNullOrEmpty(builtInVisuals))
+                    // 优先级：玩家自定义 > 内置词库（按语法模式选形式）> 动态种族描述
+                    string customVisuals = CustomRacePromptStore.GetCustom(pawn);
+                    if (!string.IsNullOrEmpty(customVisuals))
                     {
                         if (opt.naturalLanguageMode)
+                            sb.Append($"{customVisuals}, ");
+                        else
+                            sb.Append($"({customVisuals}:1.2), ");
+                        string dynamicDesc = GetDynamicRaceDescription(pawn);
+                        if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
+                    }
+                    else
+                    {
+                        string builtInVisuals = RaceDescriptionMapper.GetRaceVisuals(pawn, opt.naturalLanguageMode);
+                        string dynamicDesc = GetDynamicRaceDescription(pawn);
+                        string raceDefName = pawn.def.defName;
+
+                        if (!string.IsNullOrEmpty(builtInVisuals))
                         {
-                            sb.Append($"{gender}, {builtInVisuals}, ");
+                            if (opt.naturalLanguageMode)
+                            {
+                                sb.Append($"{builtInVisuals}, ");
+                            }
+                            else
+                            {
+                                string racePrefix = (raceDefName == "Human") ? "human" : $"(RimWorld {raceDefName} race:1.2)";
+                                sb.Append($"{racePrefix}, ({builtInVisuals}:1.3), ");
+                            }
+                            if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
                         }
                         else
                         {
-                            string racePrefix = (raceDefName == "Human") ? "human" : $"(RimWorld {raceDefName} race:1.2)";
-                            sb.Append($"{gender}, {racePrefix}, ({builtInVisuals}:1.3), ");
+                            string racePrefix = (raceDefName == "Human") ? "human" : (opt.naturalLanguageMode ? $"{raceDefName} race" : $"(RimWorld {raceDefName} race:1.2)");
+                            sb.Append($"{racePrefix}, ");
+                            if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
                         }
-                        if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
-                    }
-                    else
-                    {
-                        string racePrefix = (raceDefName == "Human") ? "human" : (opt.naturalLanguageMode ? $"{raceDefName} race" : $"(RimWorld {raceDefName} race:1.2)");
-                        sb.Append($"{gender}, {racePrefix}, ");
-                        if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"{dynamicDesc}, ");
                     }
                 }
-            }
-            else { sb.Append($"{gender}, "); }
 
-            // 3. 基础特征 (肤色 + 眼睛)
-            if (opt.readSkinColor)
-            {
-                sb.Append($"{ColorLibrary.GetBestMatch(pawn.story.SkinColor, "skin")}, ");
-
-                string eyeColor = GetEyeColorDescription(pawn);
-                if (!string.IsNullOrEmpty(eyeColor)) sb.Append($"{eyeColor}, ");
+                // 3. 基础特征 (肤色与瞳色分别控制)
+                if (opt.readSkinColor)
+                    sb.Append($"{ColorLibrary.GetBestMatch(pawn.story.SkinColor, "skin")}, ");
+                if (opt.readEyeColor)
+                {
+                    string eyeColor = GetEyeColorDescription(pawn);
+                    if (!string.IsNullOrEmpty(eyeColor)) sb.Append($"{eyeColor}, ");
+                }
             }
 
             if (opt.readAge) sb.Append($"{GetAgeDescription(pawn)}, ");
@@ -497,21 +530,30 @@ namespace RimAiVinci
                 if (!string.IsNullOrEmpty(bodyDesc)) sb.Append($"{bodyDesc}, ");
             }
 
-            if (opt.readHair)
+            if (!appearanceOverrideActive && (opt.readHairStyle || opt.readHairColor))
             {
                 string colorName = ColorLibrary.GetBestMatch(pawn.story.HairColor, "hair");
                 string hairStyleName = GetHairStyleDescription(pawn.story.hairDef);
-                if (opt.naturalLanguageMode)
-                    sb.Append($"{colorName} hair styled as {hairStyleName}, ");
+                if (opt.readHairColor && opt.readHairStyle)
+                    sb.Append(opt.naturalLanguageMode ? $"{colorName} hair styled as {hairStyleName}, " : $"({colorName}:1.3) {hairStyleName}, ");
+                else if (opt.readHairColor)
+                    sb.Append($"{colorName} hair, ");
                 else
-                    sb.Append($"({colorName}:1.3) {hairStyleName}, ");
+                    sb.Append($"{hairStyleName}, ");
             }
 
             // 4. 服装与其他
             if (opt.readApparel)
             {
-                string a = GetApparelDescription(pawn, opt.readQuality, opt.isImg2ImgMode);
+                string a = !string.IsNullOrEmpty(apparelOverride)
+                    ? apparelOverride
+                    : GetApparelDescription(pawn, opt.readQuality, opt.isImg2ImgMode);
                 if (!string.IsNullOrEmpty(a)) sb.Append($"{a}, ");
+            }
+            if (opt.readWeapon)
+            {
+                string weapon = GetWeaponDescription(pawn);
+                if (!string.IsNullOrEmpty(weapon)) sb.Append($"{weapon}, ");
             }
             if (opt.readHealth)
             {
@@ -575,21 +617,48 @@ namespace RimAiVinci
             StringBuilder sb = new StringBuilder();
             sb.Append("character reference sheet, anime character design concept art, complete humanoid body with arms, hands and legs.\nCore Requirements:\n- Art Style: high quality anime character sheet, clean lineart, flat cel shading, vibrant accurate colors.\n");
 
-            string race = pawn.def.defName;
-            string gender = pawn.gender.ToString();
-            string age = GetAgeDescription(pawn);
-            string body = GetBodyDescription(pawn);
-            string skin = ColorLibrary.GetBestMatch(pawn.story.SkinColor, "skin");
-            sb.Append($"- Race & Vibe: {race} ({gender}). Appearance is {age}, {body}, {skin}. ");
+            PawnOverrideEntry pawnOverride = PawnOverrideStore.GetForPawn(pawn);
+            string appearanceOverride = pawnOverride != null ? (pawnOverride.Appearance ?? "").Trim() : "";
+            string apparelOverride = pawnOverride != null ? (pawnOverride.Apparel ?? "").Trim() : "";
+            bool appearanceOverrideActive = appearanceOverride.Length > 0 &&
+                (opt.readRace || opt.readSkinColor || opt.readEyeColor || opt.readHairStyle || opt.readHairColor);
 
-            if (opt.readSkinColor) { string eyeColor = GetEyeColorDescription(pawn); if (!string.IsNullOrEmpty(eyeColor)) sb.Append($"- Eyes: {eyeColor}\n"); }
+            List<string> vibe = new List<string>();
+            if (opt.readRace) vibe.Add(pawn.def.defName);
+            if (opt.readGender && pawn.gender != Gender.None) vibe.Add(pawn.gender.ToString());
+            if (opt.readAge) vibe.Add(GetAgeDescription(pawn));
+            if (opt.readBodyType) { string body = GetBodyDescription(pawn); if (!string.IsNullOrEmpty(body)) vibe.Add(body); }
+            if (!appearanceOverrideActive && opt.readSkinColor) vibe.Add(ColorLibrary.GetBestMatch(pawn.story.SkinColor, "skin"));
+            if (vibe.Count > 0) sb.Append($"- Race & Vibe: {string.Join(", ", vibe)}. ");
+            sb.Append("\n");
+            if (appearanceOverrideActive) sb.Append($"- Appearance: {appearanceOverride}\n");
+
+            if (!appearanceOverrideActive)
+            {
+                if (opt.readEyeColor)
+                {
+                    string eyeColor = GetEyeColorDescription(pawn);
+                    if (!string.IsNullOrEmpty(eyeColor)) sb.Append($"- Eyes: {eyeColor}\n");
+                }
+                if (opt.readHairStyle || opt.readHairColor)
+                {
+                    string hairColor = ColorLibrary.GetBestMatch(pawn.story.HairColor, "hair");
+                    string hairStyle = GetHairStyleDescription(pawn.story.hairDef);
+                    if (opt.readHairColor && opt.readHairStyle) sb.Append($"- Hair: {hairColor} {hairStyle}\n");
+                    else if (opt.readHairColor) sb.Append($"- Hair Color: {hairColor}\n");
+                    else sb.Append($"- Hairstyle: {hairStyle}\n");
+                }
+            }
             if (opt.readTraits && pawn.story.traits != null && pawn.story.traits.allTraits.Count > 0)
             {
                 sb.Append("Reflect traits: ");
-                foreach (var t in pawn.story.traits.allTraits) sb.Append($"{TranslateTraitToEnglish(t)}, ");
+                foreach (var t in pawn.story.traits.allTraits)
+                {
+                    string traitDesc = TranslateTraitToEnglish(t);
+                    if (!string.IsNullOrEmpty(traitDesc)) sb.Append($"{traitDesc}, ");
+                }
                 sb.Append("\n");
             }
-            else sb.Append("\n");
 
             if (opt.readRimTalkPersona)
             {
@@ -597,7 +666,7 @@ namespace RimAiVinci
                 if (!string.IsNullOrEmpty(persona)) sb.Append($"- Personality & Demeanor: {persona}\n");
             }
 
-            if (opt.readRace)
+            if (opt.readRace && !appearanceOverrideActive)
             {
                 sb.Append("Key Constraints:\n");
                 string customVisuals = CustomRacePromptStore.GetCustom(pawn);
@@ -613,8 +682,16 @@ namespace RimAiVinci
                     if (!string.IsNullOrEmpty(dynamicDesc)) sb.Append($"- Lore Description: {dynamicDesc}\n");
                 }
             }
-            if (opt.readHair) { string hairColor = ColorLibrary.GetBestMatch(pawn.story.HairColor, "hair"); string hairStyle = GetHairStyleDescription(pawn.story.hairDef); sb.Append($"- Hair: {hairColor} {hairStyle}\n"); }
-            if (opt.readApparel) { string apparel = GetApparelDescription(pawn, false, opt.isImg2ImgMode); if (!string.IsNullOrEmpty(apparel)) sb.Append($"- Clothing: {apparel}\n"); }
+            if (opt.readApparel)
+            {
+                string apparel = !string.IsNullOrEmpty(apparelOverride) ? apparelOverride : GetApparelDescription(pawn, false, opt.isImg2ImgMode);
+                if (!string.IsNullOrEmpty(apparel)) sb.Append($"- Clothing: {apparel}\n");
+            }
+            if (opt.readWeapon)
+            {
+                string weapon = GetWeaponDescription(pawn);
+                if (!string.IsNullOrEmpty(weapon)) sb.Append($"- Weapon: {weapon}\n");
+            }
 
             sb.Append("Composition & Camera:\n- Shot: Full body standing portrait from head to toe.\n- Background: Simple clean white background.\n");
             if (opt.useCinematicLighting)
@@ -633,6 +710,8 @@ namespace RimAiVinci
         private static string FinalizePrompt(string prompt, bool keepNewlines)
         {
             if (string.IsNullOrEmpty(prompt)) return "";
+            // 先应用玩家词典，把中文物品、服装、武器与背景词替换成英文画面词，再做非 ASCII 清理
+            prompt = PromptDictionaryStore.Apply(prompt);
             StringBuilder sb = new StringBuilder(prompt.Length);
             foreach (char c in prompt)
             {
@@ -803,6 +882,13 @@ namespace RimAiVinci
             return label;
         }
 
+        private static string GetWeaponDescription(Pawn p)
+        {
+            ThingWithComps weapon = p?.equipment?.Primary;
+            if (weapon == null || weapon.def == null) return "";
+            return "wielding " + FormatApparelName(weapon.def);
+        }
+
         private static string GetApparelDescription(Pawn p, bool readQuality, bool isImg2ImgMode = false)
         {
             if (p.apparel == null || p.apparel.WornApparel.Count == 0)
@@ -908,6 +994,10 @@ namespace RimAiVinci
         private static string TranslateTraitToEnglish(Trait t)
         {
             if (t?.def == null) return "";
+            // 玩家特性覆盖优先；返回 null 才走内置映射
+            string overridePhrase = TraitOverrideStore.Resolve(t);
+            if (overridePhrase != null) return overridePhrase;
+
             string defName = t.def.defName;
             int deg = t.Degree;
 

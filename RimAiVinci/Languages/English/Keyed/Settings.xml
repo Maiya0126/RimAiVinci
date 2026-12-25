@@ -322,5 +322,44 @@
 	<RAV_ShowImage_LoadFail>Image load failed or empty.</RAV_ShowImage_LoadFail>
 	<RAV_Gizmo_CurrentScale>Scale: {0}</RAV_Gizmo_CurrentScale>
 	<RAV_Gizmo_ResetScale>Reset Size</RAV_Gizmo_ResetScale>
+	<RAV_Read_Gender>Read Gender</RAV_Read_Gender>
+	<RAV_Read_Body>Read Body Type</RAV_Read_Body>
+	<RAV_Read_Eye>Read Eye Color</RAV_Read_Eye>
+	<RAV_Read_HairStyle>Read Hairstyle</RAV_Read_HairStyle>
+	<RAV_Read_HairColor>Read Hair Color</RAV_Read_HairColor>
+	<RAV_Read_Weapon>Read Weapon</RAV_Read_Weapon>
+	<RAV_Override_PawnRow>Pawn override: {0}</RAV_Override_PawnRow>
+	<RAV_Override_EditBtn>Edit Override</RAV_Override_EditBtn>
+	<RAV_Btn_PromptTools>Prompt Tools</RAV_Btn_PromptTools>
+	<RAV_PromptTools_Title>Prompt Tools</RAV_PromptTools_Title>
+	<RAV_PromptTools_TabDict>Prompt Dictionary</RAV_PromptTools_TabDict>
+	<RAV_PromptTools_TabTrait>Trait Overrides</RAV_PromptTools_TabTrait>
+	<RAV_PromptTools_TabPawn>Pawn Overrides</RAV_PromptTools_TabPawn>
+	<RAV_PromptTools_Close>Close</RAV_PromptTools_Close>
+	<RAV_PromptTools_DictHint>Dictionary entries (source = English visual phrase, longest match first)</RAV_PromptTools_DictHint>
+	<RAV_PromptTools_Key>Source Term</RAV_PromptTools_Key>
+	<RAV_PromptTools_Value>English Visual Phrase</RAV_PromptTools_Value>
+	<RAV_PromptTools_New>New</RAV_PromptTools_New>
+	<RAV_PromptTools_Save>Save</RAV_PromptTools_Save>
+	<RAV_PromptTools_Delete>Delete</RAV_PromptTools_Delete>
+	<RAV_PromptTools_RestoreDefaults>Restore Defaults</RAV_PromptTools_RestoreDefaults>
+	<RAV_PromptTools_Restored>Defaults restored</RAV_PromptTools_Restored>
+	<RAV_PromptTools_DictPath>File: {0}</RAV_PromptTools_DictPath>
+	<RAV_PromptTools_EmptyKey>Source term and English phrase cannot be empty</RAV_PromptTools_EmptyKey>
+	<RAV_PromptTools_Saved>Saved</RAV_PromptTools_Saved>
+	<RAV_PromptTools_Deleted>Deleted</RAV_PromptTools_Deleted>
+	<RAV_PromptTools_TraitHint>Trait overrides (key: TraitDefName[:degree], value: English phrase or IGNORE)</RAV_PromptTools_TraitHint>
+	<RAV_PromptTools_TraitKey>Trait Key (e.g. Kind or NaturalMood:1)</RAV_PromptTools_TraitKey>
+	<RAV_PromptTools_TraitPhrase>English Phrase or IGNORE</RAV_PromptTools_TraitPhrase>
+	<RAV_PromptTools_TraitPath>File: {0}</RAV_PromptTools_TraitPath>
+	<RAV_PromptTools_PawnListHint>Pawns with saved overrides</RAV_PromptTools_PawnListHint>
+	<RAV_PromptTools_NoPawn>Select a pawn on the left, or click Edit Override in the Art Creator</RAV_PromptTools_NoPawn>
+	<RAV_PromptTools_PawnTitle>{0} ({1})</RAV_PromptTools_PawnTitle>
+	<RAV_PromptTools_PawnTitleUnknown>Unknown Pawn</RAV_PromptTools_PawnTitleUnknown>
+	<RAV_PromptTools_PawnHint>Leave empty to keep auto reading; filled text replaces the auto description</RAV_PromptTools_PawnHint>
+	<RAV_PromptTools_Appearance>Appearance Override (race, skin, hair, etc.)</RAV_PromptTools_Appearance>
+	<RAV_PromptTools_Apparel>Apparel Override</RAV_PromptTools_Apparel>
+	<RAV_PromptTools_Clear>Clear and Auto</RAV_PromptTools_Clear>
+	<RAV_PromptTools_SelectFirst>Select a pawn or entry first</RAV_PromptTools_SelectFirst>
 
 </LanguageData>

@@ -322,5 +322,44 @@
 	<RAV_ShowImage_LoadFail>图像加载失败或为空。</RAV_ShowImage_LoadFail>
 	<RAV_Gizmo_CurrentScale>当前尺寸: {0}</RAV_Gizmo_CurrentScale>
 	<RAV_Gizmo_ResetScale>重置大小</RAV_Gizmo_ResetScale>
+	<RAV_Read_Gender>读取性别 (Gender)</RAV_Read_Gender>
+	<RAV_Read_Body>读取体型 (Body)</RAV_Read_Body>
+	<RAV_Read_Eye>读取瞳色 (Eye)</RAV_Read_Eye>
+	<RAV_Read_HairStyle>读取发型 (Hair Style)</RAV_Read_HairStyle>
+	<RAV_Read_HairColor>读取发色 (Hair Color)</RAV_Read_HairColor>
+	<RAV_Read_Weapon>读取武器 (Weapon)</RAV_Read_Weapon>
+	<RAV_Override_PawnRow>当前角色覆盖: {0}</RAV_Override_PawnRow>
+	<RAV_Override_EditBtn>编辑覆盖</RAV_Override_EditBtn>
+	<RAV_Btn_PromptTools>提示词工具</RAV_Btn_PromptTools>
+	<RAV_PromptTools_Title>提示词工具</RAV_PromptTools_Title>
+	<RAV_PromptTools_TabDict>提示词词典</RAV_PromptTools_TabDict>
+	<RAV_PromptTools_TabTrait>特性覆盖</RAV_PromptTools_TabTrait>
+	<RAV_PromptTools_TabPawn>角色覆盖</RAV_PromptTools_TabPawn>
+	<RAV_PromptTools_Close>关闭</RAV_PromptTools_Close>
+	<RAV_PromptTools_DictHint>词典条目（原词 = 英文画面词，最长优先）</RAV_PromptTools_DictHint>
+	<RAV_PromptTools_Key>原词</RAV_PromptTools_Key>
+	<RAV_PromptTools_Value>英文画面词</RAV_PromptTools_Value>
+	<RAV_PromptTools_New>新建</RAV_PromptTools_New>
+	<RAV_PromptTools_Save>保存</RAV_PromptTools_Save>
+	<RAV_PromptTools_Delete>删除</RAV_PromptTools_Delete>
+	<RAV_PromptTools_RestoreDefaults>恢复默认</RAV_PromptTools_RestoreDefaults>
+	<RAV_PromptTools_Restored>已恢复默认内容</RAV_PromptTools_Restored>
+	<RAV_PromptTools_DictPath>文件: {0}</RAV_PromptTools_DictPath>
+	<RAV_PromptTools_EmptyKey>原词和英文画面词都不能为空</RAV_PromptTools_EmptyKey>
+	<RAV_PromptTools_Saved>已保存</RAV_PromptTools_Saved>
+	<RAV_PromptTools_Deleted>已删除</RAV_PromptTools_Deleted>
+	<RAV_PromptTools_TraitHint>特性覆盖（键: TraitDefName[:degree]，值: 英文短语或 IGNORE）</RAV_PromptTools_TraitHint>
+	<RAV_PromptTools_TraitKey>特性键（例 Kind 或 NaturalMood:1）</RAV_PromptTools_TraitKey>
+	<RAV_PromptTools_TraitPhrase>英文短语或 IGNORE</RAV_PromptTools_TraitPhrase>
+	<RAV_PromptTools_TraitPath>文件: {0}</RAV_PromptTools_TraitPath>
+	<RAV_PromptTools_PawnListHint>已保存覆盖的角色</RAV_PromptTools_PawnListHint>
+	<RAV_PromptTools_NoPawn>请在左侧选择角色，或从创作窗口点编辑覆盖</RAV_PromptTools_NoPawn>
+	<RAV_PromptTools_PawnTitle>{0} ({1})</RAV_PromptTools_PawnTitle>
+	<RAV_PromptTools_PawnTitleUnknown>未知角色</RAV_PromptTools_PawnTitleUnknown>
+	<RAV_PromptTools_PawnHint>留空则保持自动读取；填写后优先替换对应自动描述</RAV_PromptTools_PawnHint>
+	<RAV_PromptTools_Appearance>外观覆盖（种族、肤色、发型等）</RAV_PromptTools_Appearance>
+	<RAV_PromptTools_Apparel>服装覆盖</RAV_PromptTools_Apparel>
+	<RAV_PromptTools_Clear>清空恢复自动</RAV_PromptTools_Clear>
+	<RAV_PromptTools_SelectFirst>请先选择一个角色或条目</RAV_PromptTools_SelectFirst>
 
 </LanguageData>

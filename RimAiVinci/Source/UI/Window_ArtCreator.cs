@@ -93,14 +93,18 @@ namespace RimAiVinci
             this.options.extraPrompt = presetPrompt ?? "";
             this.options.readAge = false;
             this.options.readRace = false;
+            this.options.readGender = false;
             this.options.readApparel = false;
-            this.options.readHair = false;
+            this.options.readHairStyle = false;
+            this.options.readHairColor = false;
             this.options.readTraits = false;
             this.options.readBackground = false;
             this.options.readHealth = false;
             this.options.readQuality = false;
             this.options.readSkinColor = false;
+            this.options.readEyeColor = false;
             this.options.readBodyType = false;
+            this.options.readWeapon = false;
             this.options.readRimTalkPersona = false;
             this.lastStyle = ArtStyle.Custom;
             this.doCloseButton = false;
@@ -168,10 +172,11 @@ namespace RimAiVinci
                 }
                 else if (options.style == ArtStyle.Custom)
                 {
-                    options.readAge = false; options.readRace = false; options.readApparel = false;
-                    options.readHair = false; options.readTraits = false; options.readBackground = false;
-                    options.readHealth = false; options.readQuality = false; options.readSkinColor = false;
-                    options.readBodyType = false; options.readRimTalkPersona = false;
+                    options.readAge = false; options.readRace = false; options.readGender = false;
+                    options.readApparel = false; options.readHairStyle = false; options.readHairColor = false;
+                    options.readTraits = false; options.readBackground = false; options.readHealth = false;
+                    options.readQuality = false; options.readSkinColor = false; options.readEyeColor = false;
+                    options.readBodyType = false; options.readWeapon = false; options.readRimTalkPersona = false;
                 }
                 else if (lastStyle == ArtStyle.BustPortrait)
                 {
@@ -497,7 +502,7 @@ namespace RimAiVinci
         {
             RAVTheme.Card(rect, false, false);
             Rect viewOuter = rect.ContractedBy(8f);
-            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1400f);
+            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1650f);
             Widgets.BeginScrollView(viewOuter, ref scrollPosRight, viewRect);
 
             Color oldColor = GUI.color;
@@ -557,19 +562,35 @@ namespace RimAiVinci
             {
                 options.readRace = true; options.readAge = true; options.readHealth = true;
                 options.readApparel = true; options.readQuality = true; options.readTraits = true;
-                options.readSkinColor = true; options.readHair = true; options.readBackground = true;
+                options.readSkinColor = true; options.readEyeColor = true; options.readHairStyle = true;
+                options.readHairColor = true; options.readGender = true; options.readBodyType = true;
+                options.readWeapon = true; options.readBackground = true;
                 if (RimTalkPersonaReader.IsRimTalkInstalled) options.readRimTalkPersona = true;
             }
             if (RAVTheme.ButtonText(new Rect(infoHeaderRow.xMax - 64f, infoHeaderRow.y, 62f, 22f), "RAV_ArtCreator_SelectNone".Translate(), false, true, GameFont.Tiny))
             {
                 options.readRace = false; options.readAge = false; options.readHealth = false;
                 options.readApparel = false; options.readQuality = false; options.readTraits = false;
-                options.readSkinColor = false; options.readHair = false; options.readBackground = false;
+                options.readSkinColor = false; options.readEyeColor = false; options.readHairStyle = false;
+                options.readHairColor = false; options.readGender = false; options.readBodyType = false;
+                options.readWeapon = false; options.readBackground = false;
                 options.readRimTalkPersona = false;
+            }
+            // 角色外观与服装覆盖入口
+            {
+                string overridePawnName = targetPawn != null
+                    ? (targetPawn.Name != null ? targetPawn.Name.ToStringShort : (targetPawn.def != null ? targetPawn.def.label : ""))
+                    : "";
+                Rect overrideRow = listing.GetRect(24f);
+                GUI.color = RAVTheme.TextMuted;
+                Widgets.Label(new Rect(overrideRow.x, overrideRow.y, overrideRow.width - 110f, 24f), "RAV_Override_PawnRow".Translate(overridePawnName));
+                GUI.color = RAVTheme.Ink;
+                if (RAVTheme.ButtonText(new Rect(overrideRow.xMax - 100f, overrideRow.y, 100f, 22f), "RAV_Override_EditBtn".Translate(), false, true, GameFont.Tiny))
+                    Find.WindowStack.Add(new Window_PromptOverrideEditor(targetPawn));
             }
             Rect row1 = listing.GetRect(24);
             RAVTheme.CheckboxLabeled(new Rect(row1.x, row1.y, row1.width / 2, 24), "RAV_Read_Race".Translate(), ref options.readRace);
-            RAVTheme.CheckboxLabeled(new Rect(row1.x + row1.width / 2, row1.y, row1.width / 2, 24), "RAV_Read_Age".Translate(), ref options.readAge);
+            RAVTheme.CheckboxLabeled(new Rect(row1.x + row1.width / 2, row1.y, row1.width / 2, 24), "RAV_Read_Gender".Translate(), ref options.readGender);
             if (options.readRace && targetPawn.def != null && targetPawn.def.defName != "Human")
             {
                 bool hasCustom = CustomRacePromptStore.HasCustom(targetPawn);
@@ -594,23 +615,34 @@ namespace RimAiVinci
             }
 
             Rect row2 = listing.GetRect(24);
-            RAVTheme.CheckboxLabeled(new Rect(row2.x, row2.y, row2.width / 2, 24), "RAV_Read_Health".Translate(), ref options.readHealth);
-            RAVTheme.CheckboxLabeled(new Rect(row2.x + row2.width / 2, row2.y, row2.width / 2, 24), "RAV_Read_Apparel".Translate(), ref options.readApparel);
+            RAVTheme.CheckboxLabeled(new Rect(row2.x, row2.y, row2.width / 2, 24), "RAV_Read_Age".Translate(), ref options.readAge);
+            RAVTheme.CheckboxLabeled(new Rect(row2.x + row2.width / 2, row2.y, row2.width / 2, 24), "RAV_Read_Body".Translate(), ref options.readBodyType);
 
             Rect row3 = listing.GetRect(24);
-            if (options.readApparel) RAVTheme.CheckboxLabeled(new Rect(row3.x, row3.y, row3.width / 2, 24), "RAV_Read_Quality".Translate(), ref options.readQuality);
-            RAVTheme.CheckboxLabeled(new Rect(row3.x + row3.width / 2, row3.y, row3.width / 2, 24), "RAV_Read_Traits".Translate(), ref options.readTraits);
+            RAVTheme.CheckboxLabeled(new Rect(row3.x, row3.y, row3.width / 2, 24), "RAV_Read_Skin".Translate(), ref options.readSkinColor);
+            RAVTheme.CheckboxLabeled(new Rect(row3.x + row3.width / 2, row3.y, row3.width / 2, 24), "RAV_Read_Eye".Translate(), ref options.readEyeColor);
 
             Rect row4 = listing.GetRect(24);
-            RAVTheme.CheckboxLabeled(new Rect(row4.x, row4.y, row4.width / 2, 24), "RAV_Read_Skin".Translate(), ref options.readSkinColor);
-            RAVTheme.CheckboxLabeled(new Rect(row4.x + row4.width / 2, row4.y, row4.width / 2, 24), "RAV_Read_Hair".Translate(), ref options.readHair);
+            RAVTheme.CheckboxLabeled(new Rect(row4.x, row4.y, row4.width / 2, 24), "RAV_Read_HairStyle".Translate(), ref options.readHairStyle);
+            RAVTheme.CheckboxLabeled(new Rect(row4.x + row4.width / 2, row4.y, row4.width / 2, 24), "RAV_Read_HairColor".Translate(), ref options.readHairColor);
+
+            Rect row5 = listing.GetRect(24);
+            RAVTheme.CheckboxLabeled(new Rect(row5.x, row5.y, row5.width / 2, 24), "RAV_Read_Apparel".Translate(), ref options.readApparel);
+            RAVTheme.CheckboxLabeled(new Rect(row5.x + row5.width / 2, row5.y, row5.width / 2, 24), "RAV_Read_Weapon".Translate(), ref options.readWeapon);
+
+            Rect row6 = listing.GetRect(24);
+            if (options.readApparel) RAVTheme.CheckboxLabeled(new Rect(row6.x, row6.y, row6.width / 2, 24), "RAV_Read_Quality".Translate(), ref options.readQuality);
+            RAVTheme.CheckboxLabeled(new Rect(row6.x + row6.width / 2, row6.y, row6.width / 2, 24), "RAV_Read_Health".Translate(), ref options.readHealth);
+
+            Rect row7 = listing.GetRect(24);
+            RAVTheme.CheckboxLabeled(new Rect(row7.x, row7.y, row7.width / 2, 24), "RAV_Read_Traits".Translate(), ref options.readTraits);
+            RAVTheme.CheckboxLabeled(new Rect(row7.x + row7.width / 2, row7.y, row7.width / 2, 24), "RAV_Read_Background".Translate(), ref options.readBackground);
 
             listing.Gap(5);
-            Rect row5 = listing.GetRect(24);
-            RAVTheme.CheckboxLabeled(new Rect(row5.x, row5.y, row5.width / 2, 24), "RAV_Read_Background".Translate(), ref options.readBackground);
+            Rect row8 = listing.GetRect(24);
             if (RimTalkPersonaReader.IsRimTalkInstalled)
             {
-                RAVTheme.CheckboxLabeled(new Rect(row5.x + row5.width / 2, row5.y, row5.width / 2, 24), "RAV_Read_RimTalkPersona".Translate(), ref options.readRimTalkPersona);
+                RAVTheme.CheckboxLabeled(new Rect(row8.x, row8.y, row8.width / 2, 24), "RAV_Read_RimTalkPersona".Translate(), ref options.readRimTalkPersona);
             }
             if (options.readRimTalkPersona && RimTalkPersonaReader.IsRimTalkInstalled)
             {

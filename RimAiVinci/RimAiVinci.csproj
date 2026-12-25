@@ -87,6 +87,8 @@
     <Compile Include="Source\Core\MemorialCapturer.cs" />
     <Compile Include="Source\Core\PromptSyntaxHelper.cs" />
     <Compile Include="Source\Core\CustomRacePromptStore.cs" />
+    <Compile Include="Source\Core\PromptDictionaryStore.cs" />
+    <Compile Include="Source\Core\PromptOverrideStore.cs" />
     <Compile Include="Source\Core\ColorLibrary.cs" />
     <Compile Include="Source\Core\DataController.cs" />
     <Compile Include="Source\Core\DebugActions.cs" />
@@ -112,6 +114,7 @@
     <Compile Include="Source\UI\Gizmo_ArtScale.cs" />
     <Compile Include="Source\UI\Window_ArtCreator.cs" />
     <Compile Include="Source\UI\Window_RacePromptEditor.cs" />
+    <Compile Include="Source\UI\Window_PromptOverrideEditor.cs" />
     <Compile Include="Source\UI\Window_Gallery.cs" />
     <Compile Include="Source\UI\Window_ImageViewer.cs" />
     <Compile Include="Source\UI\Window_PortraitLayout.cs" />
