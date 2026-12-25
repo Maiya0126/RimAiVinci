@@ -63,7 +63,7 @@ namespace RimAiVinci
             float scrollY = inRect.y + topBtnHeight + 4f;
             float scrollHeight = inRect.height - topBtnHeight - 4f;
             Rect topRect = new Rect(inRect.x, scrollY, inRect.width, scrollHeight);
-            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 2180f);
+            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 2320f);
 
             Widgets.BeginScrollView(topRect, ref scrollPos, viewRect);
             Listing_Standard listing = new Listing_Standard();
@@ -264,6 +264,16 @@ namespace RimAiVinci
                 listing.Label("<b>" + "RAV_Label_Strength".Translate(settings.i2iStrength.ToString("P0")) + "</b>");
                 listing.Label("<color=grey>" + "RAV_Desc_Strength".Translate() + "</color>");
                 settings.i2iStrength = listing.Slider(settings.i2iStrength, 0.1f, 1.0f);
+                listing.GapLine();
+
+                // === 网络与重试 ===
+                listing.Label("<b>" + "RAV_Group_Network".Translate() + "</b>");
+                listing.Label("<color=grey>" + "RAV_Desc_Network".Translate() + "</color>");
+                settings.requestTimeoutSec = Mathf.RoundToInt(listing.Slider(settings.requestTimeoutSec, 30f, 600f));
+                listing.Label("RAV_Label_RequestTimeout".Translate(settings.requestTimeoutSec));
+                listing.Gap(3);
+                settings.requestRetryCount = Mathf.RoundToInt(listing.Slider(settings.requestRetryCount, 0f, 3f));
+                listing.Label("RAV_Label_RequestRetry".Translate(settings.requestRetryCount));
                 listing.GapLine();
 
                 // === 标签反推（TagExtractor） ===

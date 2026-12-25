@@ -364,5 +364,40 @@ namespace RimAiVinci
             Text.Font = oldFont;
             return result;
         }
+
+        // 纸面单行输入框：与 PaperTextArea 同一套浅底墨字样式
+        private static readonly Dictionary<string, GUIStyle> textFieldStyles = new Dictionary<string, GUIStyle>();
+
+        public static string PaperTextField(Rect rect, string text, GameFont font = GameFont.Small)
+        {
+            GameFont oldFont = Text.Font;
+            Text.Font = font;
+            string key = font.ToString();
+
+            GUIStyle style;
+            if (!textFieldStyles.TryGetValue(key, out style) || style == null)
+            {
+                style = new GUIStyle(GUI.skin.textField);
+                style.normal.background = null;
+                style.focused.background = null;
+                style.hover.background = null;
+                style.active.background = null;
+                style.border = new RectOffset(0, 0, 0, 0);
+                style.padding = new RectOffset(6, 6, 4, 4);
+                style.normal.textColor = Ink;
+                style.focused.textColor = Ink;
+                style.hover.textColor = Ink;
+                style.active.textColor = Ink;
+                textFieldStyles[key] = style;
+            }
+
+            RoundOutline(rect, Line, PanelAlt, 4f);
+            Color oldColor = GUI.color;
+            GUI.color = Color.white;
+            string result = GUI.TextField(rect.ContractedBy(4f), text ?? "", style);
+            GUI.color = oldColor;
+            Text.Font = oldFont;
+            return result;
+        }
     }
 }

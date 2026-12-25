@@ -21,6 +21,7 @@ namespace RimAiVinci
         private Dictionary<string, Texture2D> textureCache = new Dictionary<string, Texture2D>();
 
         private string currentActivePath = null;
+        private Dictionary<string, string> selectedVersionByGroup = new Dictionary<string, string>();
         private string searchKeyword = "";
         private int selectedTab = 0;
         private bool showAllPawns = false;
@@ -285,6 +286,61 @@ namespace RimAiVinci
             Widgets.EndScrollView();
         }
 
+        private class VersionGroup
+        {
+            public string Key;
+            public List<ArtData> Items = new List<ArtData>();
+        }
+
+        private List<VersionGroup> BuildVersionGroups()
+        {
+            List<VersionGroup> groups = new List<VersionGroup>();
+            Dictionary<string, VersionGroup> map = new Dictionary<string, VersionGroup>();
+            if (currentGallery == null) return groups;
+
+            foreach (ArtData art in currentGallery)
+            {
+                if (art == null) continue;
+                string key = string.IsNullOrEmpty(art.versionGroup) ? "solo:" + art.relativePath : "group:" + art.versionGroup;
+                VersionGroup group;
+                if (!map.TryGetValue(key, out group))
+                {
+                    group = new VersionGroup { Key = key };
+                    map[key] = group;
+                    groups.Add(group);
+                }
+                group.Items.Add(art);
+            }
+
+            foreach (VersionGroup group in groups)
+            {
+                group.Items.Sort((a, b) =>
+                {
+                    int cmp = a.versionNumber.CompareTo(b.versionNumber);
+                    if (cmp != 0) return cmp;
+                    return a.timestamp.CompareTo(b.timestamp);
+                });
+            }
+            return groups;
+        }
+
+        private ArtData PickVersionForGroup(VersionGroup group)
+        {
+            if (group == null || group.Items.Count == 0) return null;
+            string chosenPath;
+            if (selectedVersionByGroup.TryGetValue(group.Key, out chosenPath) && !string.IsNullOrEmpty(chosenPath))
+            {
+                ArtData chosen = group.Items.Find(a => a.relativePath == chosenPath);
+                if (chosen != null) return chosen;
+            }
+            if (!string.IsNullOrEmpty(currentActivePath))
+            {
+                ArtData active = group.Items.Find(a => a.relativePath == currentActivePath);
+                if (active != null) return active;
+            }
+            return group.Items[group.Items.Count - 1];
+        }
+
         private void DrawGalleryGrid(Rect rect)
         {
             float topBarHeight = 44f;
@@ -313,28 +369,32 @@ namespace RimAiVinci
                 return;
             }
 
+            List<VersionGroup> groups = BuildVersionGroups();
             float cellGap = 16f;
             float minCardWidth = 188f;
             int columns = Mathf.Max(1, Mathf.FloorToInt((gridRect.width - 8f + cellGap) / (minCardWidth + cellGap)));
             float cardWidth = (gridRect.width - 8f - (columns - 1) * cellGap) / columns;
-            float cellHeight = cardWidth + 104f;
-            int rows = Mathf.CeilToInt((float)currentGallery.Count / columns);
+            float cellHeight = cardWidth + 132f;
+            int rows = Mathf.CeilToInt((float)groups.Count / columns);
             Rect viewRect = new Rect(0f, 0f, gridRect.width - 16f, rows * cellHeight);
 
             Widgets.BeginScrollView(gridRect, ref scrollPosRight, viewRect);
-            for (int i = 0; i < currentGallery.Count; i++)
+            for (int i = 0; i < groups.Count; i++)
             {
-                ArtData art = currentGallery[i];
+                VersionGroup group = groups[i];
+                ArtData selectedArt = PickVersionForGroup(group);
+                if (selectedArt == null) continue;
                 int col = i % columns;
                 int row = i / columns;
-                Rect cellRect = new Rect(col * (cardWidth + cellGap) + 4f, row * cellHeight + 4f, cardWidth, cardWidth + 96f);
-                DrawArtCell(cellRect, art);
+                Rect cellRect = new Rect(col * (cardWidth + cellGap) + 4f, row * cellHeight + 4f, cardWidth, cardWidth + 124f);
+                DrawArtCell(cellRect, group, selectedArt);
             }
             Widgets.EndScrollView();
         }
 
-        private void DrawArtCell(Rect rect, ArtData art)
+        private void DrawArtCell(Rect rect, VersionGroup group, ArtData art)
         {
+            ArtData selectedArt = art;
             bool hover = Mouse.IsOver(rect);
             bool isActive = (art.relativePath == currentActivePath);
 
@@ -378,12 +438,35 @@ namespace RimAiVinci
                 RAVTheme.Badge(new Rect(frameRect.x + 8f, frameRect.y + 8f, 58f, 20f), "RAV_ArtCreator_Memorial".Translate().ToString(), RAVTheme.InkSoft, RAVTheme.Mat);
             }
 
+            if (group.Items.Count > 1)
+            {
+                int versionNum = art.versionNumber > 0 ? art.versionNumber : group.Items.IndexOf(art) + 1;
+                RAVTheme.Badge(new Rect(frameRect.xMax - 72f, frameRect.yMax - 28f, 64f, 20f),
+                    "RAV_Gallery_VersionBadge".Translate(versionNum, group.Items.Count), RAVTheme.InkSoft, RAVTheme.Mat);
+            }
+
             float titleY = frameRect.yMax + 8f;
             RAVTheme.Label(new Rect(rect.x + 2f, titleY, rect.width - 4f, 20f), art.title ?? "", GameFont.Tiny, RAVTheme.Ink, TextAnchor.MiddleLeft);
             RAVTheme.Label(new Rect(rect.x + 2f, titleY + 18f, rect.width - 4f, 16f),
                 string.IsNullOrEmpty(art.model) ? "" : art.model, GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
 
-            float btnY = titleY + 40f;
+            float versionRowY = titleY + 34f;
+            if (group.Items.Count > 1)
+            {
+                float pillGap = 3f;
+                int count = group.Items.Count;
+                float pillW = Mathf.Min(46f, (rect.width - 4f - (count - 1) * pillGap) / count);
+                for (int i = 0; i < count; i++)
+                {
+                    ArtData item = group.Items[i];
+                    int versionNum = item.versionNumber > 0 ? item.versionNumber : i + 1;
+                    Rect pillRect = new Rect(rect.x + 2f + i * (pillW + pillGap), versionRowY, pillW, 22f);
+                    if (RAVTheme.Pill(pillRect, "RAV_Gallery_VersionShort".Translate(versionNum), item == selectedArt))
+                        selectedVersionByGroup[group.Key] = item.relativePath;
+                }
+            }
+
+            float btnY = versionRowY + 26f;
             float gap = 4f;
             float third = (rect.width - 4f - gap * 2f) / 3f;
             Rect activeRect = new Rect(rect.x + 2f, btnY, third, 26f);
@@ -398,17 +481,18 @@ namespace RimAiVinci
             }
             else if (RAVTheme.ButtonText(activeRect, "RAV_Gallery_SetActive".Translate(), false, true, GameFont.Tiny))
             {
-                dataStore.SetActivePortrait(selectedPawn.ThingID, art.relativePath);
-                currentActivePath = art.relativePath;
+                dataStore.SetActivePortrait(selectedPawn.ThingID, selectedArt.relativePath);
+                currentActivePath = selectedArt.relativePath;
+                selectedVersionByGroup[group.Key] = selectedArt.relativePath;
                 Messages.Message("RAV_Gallery_PortraitUpdated".Translate(), MessageTypeDefOf.TaskCompletion);
             }
 
             if (PawnPortraitTypeHelper.CanAIGenerate(selectedPawn))
             {
-                if (RAVTheme.ButtonText(stateRect, "RAV_Gallery_SetState".Translate(), false, true, GameFont.Tiny)) OpenStateMenu(art);
+                if (RAVTheme.ButtonText(stateRect, "RAV_Gallery_SetState".Translate(), false, true, GameFont.Tiny)) OpenStateMenu(selectedArt);
             }
 
-            if (RAVTheme.ButtonText(deleteRect, "RAV_Gallery_Delete".Translate(), false, true, GameFont.Tiny)) DeleteArt(art);
+            if (RAVTheme.ButtonText(deleteRect, "RAV_Gallery_Delete".Translate(), false, true, GameFont.Tiny)) DeleteArt(selectedArt);
 
             if (hover) RAVTheme.Outline(frameRect, RAVTheme.Accent, 2f);
         }
@@ -463,6 +547,12 @@ namespace RimAiVinci
             if (File.Exists(fullPath)) { try { File.Delete(fullPath); } catch { } }
 
             Find.World.GetComponent<ArtDataStore>().RemoveArt(art);
+            List<string> staleGroupKeys = new List<string>();
+            foreach (KeyValuePair<string, string> kv in selectedVersionByGroup)
+            {
+                if (kv.Value == art.relativePath) staleGroupKeys.Add(kv.Key);
+            }
+            foreach (string key in staleGroupKeys) selectedVersionByGroup.Remove(key);
             RefreshData();
         }
     }

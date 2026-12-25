@@ -31,6 +31,10 @@ namespace RimAiVinci
         public string tagExtractorApiUrl = "";
         public string tagExtractorApiKey = "";
 
+        // 网络请求：单次超时秒数与失败重试次数
+        public int requestTimeoutSec = 240;
+        public int requestRetryCount = 1;
+
         public override void ExposeData()
         {
             Scribe_Values.Look(ref apiKey, "apiKey", "");
@@ -54,6 +58,8 @@ namespace RimAiVinci
             Scribe_Values.Look(ref tagExtractorModel, "tagExtractorModel", "");
             Scribe_Values.Look(ref tagExtractorApiUrl, "tagExtractorApiUrl", "");
             Scribe_Values.Look(ref tagExtractorApiKey, "tagExtractorApiKey", "");
+            Scribe_Values.Look(ref requestTimeoutSec, "requestTimeoutSec", 240);
+            Scribe_Values.Look(ref requestRetryCount, "requestRetryCount", 1);
 
             base.ExposeData();
         }
@@ -67,6 +73,8 @@ namespace RimAiVinci
             portraitOffsetX = 0f;
             portraitOffsetY = 0f;
             combatPortraitMode = 1;
+            requestTimeoutSec = 240;
+            requestRetryCount = 1;
         }
     }
 }

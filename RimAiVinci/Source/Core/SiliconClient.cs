@@ -1,6 +1,8 @@
-﻿using System;
+using System;
+using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
@@ -8,13 +10,57 @@ using Verse;
 
 namespace RimAiVinci
 {
+    public static class NetworkPolicy
+    {
+        public static int TimeoutMs
+        {
+            get
+            {
+                int sec = RimAiVinciMod.settings != null ? RimAiVinciMod.settings.requestTimeoutSec : 240;
+                if (sec < 15) sec = 15;
+                if (sec > 600) sec = 600;
+                return sec * 1000;
+            }
+        }
+
+        public static int RetryCount
+        {
+            get
+            {
+                int n = RimAiVinciMod.settings != null ? RimAiVinciMod.settings.requestRetryCount : 1;
+                if (n < 0) n = 0;
+                if (n > 3) n = 3;
+                return n;
+            }
+        }
+
+        public static bool IsTransientStatus(HttpStatusCode code)
+        {
+            int c = (int)code;
+            return c == 408 || c == 429 || (c >= 500 && c <= 599);
+        }
+
+        public static bool IsTransient(Exception ex)
+        {
+            return ex is TaskCanceledException
+                || ex is OperationCanceledException
+                || ex is TimeoutException
+                || ex is HttpRequestException;
+        }
+
+        public static Task DelayBeforeRetryAsync(int attempt)
+        {
+            return Task.Delay(1500 * (attempt + 1));
+        }
+    }
+
     public static class SiliconClient
     {
         private static readonly HttpClient client = new HttpClient(new HttpClientHandler { UseCookies = false });
 
         static SiliconClient()
         {
-            client.Timeout = TimeSpan.FromSeconds(240);
+            client.Timeout = TimeSpan.FromMinutes(10);
         }
 
         /// <summary>
@@ -59,14 +105,15 @@ namespace RimAiVinci
             return url;
         }
 
-        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback)
+        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback, int seed = 0)
         {
             // 模式 0 = 文生图
-            string json = BuildJson(prompt, null, 0, false);
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
+            string json = BuildJson(prompt, null, 0, false, actualSeed);
             SendRequest(json, callback);
         }
 
-        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback)
+        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback, int seed = 0)
         {
             // Z-Image 系为纯文生图模型，API 不接受 image/strength，图生图会被静默忽略，直接拦截提示换模型
             string i2iModel = RimAiVinciMod.settings.modelNameI2I;
@@ -83,12 +130,13 @@ namespace RimAiVinci
             string imageDataUrl = $"data:image/png;base64,{base64Image}";
 
             // 模式 1 = 图生图
-            string json = BuildJson(prompt, imageDataUrl, strength, true);
-            Log.Message($"[Rim AiVinci] 发起图生图请求 (强度: {strength:P0})...");
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
+            string json = BuildJson(prompt, imageDataUrl, strength, true, actualSeed);
+            Log.Message($"[Rim AiVinci] 发起图生图请求 (强度: {strength:P0}, 种子: {actualSeed})...");
             SendRequest(json, callback);
         }
 
-        private static string BuildJson(string prompt, string base64Image, float strength, bool isImageToImage)
+        private static string BuildJson(string prompt, string base64Image, float strength, bool isImageToImage, int seed)
         {
             string model = isImageToImage ? RimAiVinciMod.settings.modelNameI2I : RimAiVinciMod.settings.modelName;
             if (string.IsNullOrEmpty(model)) model = "black-forest-labs/FLUX.1-schnell";
@@ -104,7 +152,7 @@ namespace RimAiVinci
             sb.Append($"\"image_size\": \"1024x1024\",");
             // Z-Image 系蒸馏模型不接受 num_inference_steps，其余模型照旧发送
             if (!IsZImageModel(model)) sb.Append($"\"num_inference_steps\": 28,");
-            sb.Append($"\"seed\": {UnityEngine.Random.Range(0, 99999999)}");
+            sb.Append($"\"seed\": {seed}");
 
             if (isImageToImage && !string.IsNullOrEmpty(base64Image))
             {
@@ -150,74 +198,109 @@ namespace RimAiVinci
                 return;
             }
 
-            var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
-
             // 开启后台线程
             Task.Run(async () =>
             {
-                try
+                int maxRetries = NetworkPolicy.RetryCount;
+                for (int attempt = 0; ; attempt++)
                 {
-                    HttpResponseMessage response = await client.PostAsync(url, content);
-                    string responseBody = await response.Content.ReadAsStringAsync();
-
-                    if (response.IsSuccessStatusCode)
+                    try
                     {
-                        byte[] imageBytes = null;
-                        string imageUrl = ExtractUrlFromJson(responseBody);
-                        if (!string.IsNullOrEmpty(imageUrl))
+                        using (var cts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
+                        using (var request = new HttpRequestMessage(HttpMethod.Post, url))
                         {
-                            imageBytes = await client.GetByteArrayAsync(imageUrl);
-                        }
-                        else
-                        {
-                            string b64 = ExtractBase64FromJson(responseBody);
-                            if (!string.IsNullOrEmpty(b64))
-                            {
-                                imageBytes = Convert.FromBase64String(b64);
-                            }
-                        }
+                            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+                            request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
+                            HttpResponseMessage response = await client.SendAsync(request, cts.Token);
+                            string responseBody = await response.Content.ReadAsStringAsync();
 
-                        if (imageBytes != null && imageBytes.Length > 0)
-                        {
-                            LongEventHandler.QueueLongEvent(() =>
+                            if (!response.IsSuccessStatusCode && NetworkPolicy.IsTransientStatus(response.StatusCode) && attempt < maxRetries)
                             {
-                                Texture2D tex = new Texture2D(2, 2);
-                                tex.LoadImage(imageBytes);
-                                tex.name = "AI_Gen_" + DateTime.Now.Ticks;
-                                callback?.Invoke(tex);
-                            }, "RimAiVinci_ProcessingAIImage", false, null);
-                        }
-                        else
-                        {
-                            LongEventHandler.QueueLongEvent(() =>
+                                await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                                continue;
+                            }
+
+                            if (response.IsSuccessStatusCode)
                             {
-                                Log.Error($"[Rim AiVinci] 无法从返回中提取图片 URL 或 b64_json: {responseBody}");
-                                callback?.Invoke(null);
-                            }, "RimAiVinci_AIError", false, null);
+                                byte[] imageBytes = null;
+                                string imageUrl = ExtractUrlFromJson(responseBody);
+                                if (!string.IsNullOrEmpty(imageUrl))
+                                {
+                                    using (var dlCts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
+                                    {
+                                        HttpResponseMessage imgResp = await client.GetAsync(imageUrl, dlCts.Token);
+                                        if (imgResp.IsSuccessStatusCode)
+                                            imageBytes = await imgResp.Content.ReadAsByteArrayAsync();
+                                    }
+                                }
+                                else
+                                {
+                                    string b64 = ExtractBase64FromJson(responseBody);
+                                    if (!string.IsNullOrEmpty(b64))
+                                    {
+                                        imageBytes = Convert.FromBase64String(b64);
+                                    }
+                                }
+
+                                if (imageBytes != null && imageBytes.Length > 0)
+                                {
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Texture2D tex = new Texture2D(2, 2);
+                                        tex.LoadImage(imageBytes);
+                                        tex.name = "AI_Gen_" + DateTime.Now.Ticks;
+                                        callback?.Invoke(tex);
+                                    }, "RimAiVinci_ProcessingAIImage", false, null);
+                                }
+                                else
+                                {
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Log.Error($"[Rim AiVinci] 无法从返回中提取图片 URL 或 b64_json: {responseBody}");
+                                        callback?.Invoke(null);
+                                    }, "RimAiVinci_AIError", false, null);
+                                }
+                            }
+                            else
+                            {
+                                LongEventHandler.QueueLongEvent(() =>
+                                {
+                                    Log.Error($"[Rim AiVinci] API 请求失败: {response.StatusCode}\n{responseBody}");
+                                    if ((int)response.StatusCode == 405)
+                                        Messages.Message("RAV_Error_Http405".Translate(), MessageTypeDefOf.RejectInput);
+                                    else
+                                        Messages.Message("RAV_GenFail_CheckSettings".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
+                                    callback?.Invoke(null);
+                                }, "RimAiVinci_AIError", false, null);
+                            }
+                            return;
                         }
                     }
-                    else
+                    catch (Exception ex) when (NetworkPolicy.IsTransient(ex) && attempt < maxRetries)
+                    {
+                        await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                        continue;
+                    }
+                    catch (OperationCanceledException ex)
                     {
                         LongEventHandler.QueueLongEvent(() =>
                         {
-                            Log.Error($"[Rim AiVinci] API 请求失败: {response.StatusCode}\n{responseBody}");
-                            if ((int)response.StatusCode == 405)
-                                Messages.Message("RAV_Error_Http405".Translate(), MessageTypeDefOf.RejectInput);
-                            else
-                                Messages.Message("RAV_GenFail_CheckSettings".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
+                            Log.Error("[Rim Ai Vinci] 请求超时: " + ex);
+                            Messages.Message("RAV_Error_Timeout".Translate(), MessageTypeDefOf.RejectInput);
                             callback?.Invoke(null);
                         }, "RimAiVinci_AIError", false, null);
+                        return;
                     }
-                }
-                catch (Exception ex)
-                {
-                    LongEventHandler.QueueLongEvent(() =>
+                    catch (Exception ex)
                     {
-                        Log.Error("[Rim AiVinci] 网络异常: " + ex.ToString());
-                        Messages.Message("RAV_NetError_CheckUrl".Translate(), MessageTypeDefOf.RejectInput);
-                        callback?.Invoke(null);
-                    }, "RimAiVinci_AIError", false, null);
+                        LongEventHandler.QueueLongEvent(() =>
+                        {
+                            Log.Error("[Rim Ai Vinci] 网络异常: " + ex.ToString());
+                            Messages.Message("RAV_NetError_CheckUrl".Translate(), MessageTypeDefOf.RejectInput);
+                            callback?.Invoke(null);
+                        }, "RimAiVinci_AIError", false, null);
+                        return;
+                    }
                 }
             });
         }

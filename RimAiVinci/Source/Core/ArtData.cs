@@ -272,6 +272,8 @@ namespace RimAiVinci
         public float i2iStrength = 0f;
         public string negative = "";
         public int seed = 0;
+        public string versionGroup = "";
+        public int versionNumber = 0;
 
         public ArtData() { }
 
@@ -304,6 +306,8 @@ namespace RimAiVinci
             Scribe_Values.Look(ref i2iStrength, "ravStrength", 0f);
             Scribe_Values.Look(ref negative, "ravNegative", "");
             Scribe_Values.Look(ref seed, "ravSeed", 0);
+            Scribe_Values.Look(ref versionGroup, "ravVersionGroup", "");
+            Scribe_Values.Look(ref versionNumber, "ravVersionNumber", 0);
         }
     }
 }

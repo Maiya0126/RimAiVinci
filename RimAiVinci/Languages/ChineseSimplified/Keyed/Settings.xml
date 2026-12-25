@@ -361,5 +361,45 @@
 	<RAV_PromptTools_Apparel>服装覆盖</RAV_PromptTools_Apparel>
 	<RAV_PromptTools_Clear>清空恢复自动</RAV_PromptTools_Clear>
 	<RAV_PromptTools_SelectFirst>请先选择一个角色或条目</RAV_PromptTools_SelectFirst>
+	<RAV_PromptTools_Subtitle>维护提示词词典、特性覆盖与角色覆盖，保存在用户数据目录</RAV_PromptTools_Subtitle>
+	<RAV_PromptTools_Summary>词典 {0} 条，特性 {1} 条</RAV_PromptTools_Summary>
+	<RAV_PromptTools_NavDictDesc>把中文词替换成英文画面词</RAV_PromptTools_NavDictDesc>
+	<RAV_PromptTools_NavTraitDesc>覆盖或忽略特性描述</RAV_PromptTools_NavTraitDesc>
+	<RAV_PromptTools_NavPawnDesc>按角色绑定外观与服装</RAV_PromptTools_NavPawnDesc>
+	<RAV_PromptTools_SearchDict>搜索原词或英文短语</RAV_PromptTools_SearchDict>
+	<RAV_PromptTools_DictCount>{0} / {1} 条</RAV_PromptTools_DictCount>
+	<RAV_PromptTools_EmptyDict>没有匹配的词典条目</RAV_PromptTools_EmptyDict>
+	<RAV_PromptTools_EditorTitleEdit>编辑词典条目</RAV_PromptTools_EditorTitleEdit>
+	<RAV_PromptTools_EditorTitleNew>新建词典条目</RAV_PromptTools_EditorTitleNew>
+	<RAV_PromptTools_BadgeBuiltIn>内置</RAV_PromptTools_BadgeBuiltIn>
+	<RAV_PromptTools_BadgeCustom>自定义</RAV_PromptTools_BadgeCustom>
+	<RAV_PromptTools_BadgeIgnore>忽略</RAV_PromptTools_BadgeIgnore>
+	<RAV_PromptTools_BadgeSaved>已保存覆盖</RAV_PromptTools_BadgeSaved>
+	<RAV_PromptTools_BadgeAuto>自动读取</RAV_PromptTools_BadgeAuto>
+	<RAV_PromptTools_SearchTrait>搜索特性键或短语</RAV_PromptTools_SearchTrait>
+	<RAV_PromptTools_TraitCount>{0} / {1} 条</RAV_PromptTools_TraitCount>
+	<RAV_PromptTools_EmptyTrait>没有匹配的特性覆盖</RAV_PromptTools_EmptyTrait>
+	<RAV_PromptTools_PickerOpen>从已加载特性添加</RAV_PromptTools_PickerOpen>
+	<RAV_PromptTools_EmptyPicker>没有匹配的特性</RAV_PromptTools_EmptyPicker>
+	<RAV_PromptTools_PickerBack>返回编辑</RAV_PromptTools_PickerBack>
+	<RAV_PromptTools_PickerTitle>选择已加载特性</RAV_PromptTools_PickerTitle>
+	<RAV_PromptTools_PickerSearch>搜索特性名称或 defName</RAV_PromptTools_PickerSearch>
+	<RAV_PromptTools_PickerHint>点选特性会自动填入键名和已有短语，可继续修改；多档特性按档位分别列出</RAV_PromptTools_PickerHint>
+	<RAV_PromptTools_IgnoreTrait>忽略此特性（保存为 IGNORE）</RAV_PromptTools_IgnoreTrait>
+	<RAV_PromptTools_IgnoreHint>勾选后不把该特性写进提示词</RAV_PromptTools_IgnoreHint>
+	<RAV_PromptTools_TraitEditorTitleEdit>编辑特性覆盖</RAV_PromptTools_TraitEditorTitleEdit>
+	<RAV_PromptTools_TraitEditorTitleNew>新建特性覆盖</RAV_PromptTools_TraitEditorTitleNew>
+	<RAV_PromptTools_PawnListEmpty>还没有保存过角色覆盖。可以在创作窗的角色覆盖入口打开并编辑当前角色。</RAV_PromptTools_PawnListEmpty>
+	<RAV_Error_Timeout>请求超时，可在设置中调大超时时间或减少重试次数</RAV_Error_Timeout>
+	<RAV_Seed_Lock>锁定种子</RAV_Seed_Lock>
+	<RAV_Seed_Random>随机</RAV_Seed_Random>
+	<RAV_Seed_Hint>锁定后同一提示词与参数可复现相近结果；留空会自动生成一个种子。</RAV_Seed_Hint>
+	<RAV_Seed_LastUsed>上次使用种子: {0}</RAV_Seed_LastUsed>
+	<RAV_Group_Network>网络与重试</RAV_Group_Network>
+	<RAV_Desc_Network>请求超时与失败重试对在线 API 与本地接口生效，重试仅针对超时、网络中断、408、429 与 5xx。</RAV_Desc_Network>
+	<RAV_Label_RequestTimeout>请求超时: {0} 秒</RAV_Label_RequestTimeout>
+	<RAV_Label_RequestRetry>失败重试次数: {0}</RAV_Label_RequestRetry>
+	<RAV_Gallery_VersionBadge>v{0}/{1}</RAV_Gallery_VersionBadge>
+	<RAV_Gallery_VersionShort>v{0}</RAV_Gallery_VersionShort>
 
 </LanguageData>

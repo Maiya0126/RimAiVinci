@@ -54,10 +54,42 @@ namespace RimAiVinci
             if (portraitLayouts == null) portraitLayouts = new Dictionary<string, PortraitLayout>();
         }
 
-        public void AddArt(ArtData data)
+        public void AddArt(ArtData data, bool attachToActiveGroup = false)
         {
             if (!artRegistry.ContainsKey(data.pawnID)) artRegistry[data.pawnID] = new ArtDataListWrapper();
-            artRegistry[data.pawnID].list.Add(data);
+            ArtDataListWrapper wrapper = artRegistry[data.pawnID];
+            wrapper.list.Add(data);
+
+            // 版本归组：attachToActiveGroup 时挂到当前立绘所在组，否则开新组
+            string group = "";
+            int version = 1;
+            if (attachToActiveGroup && activePortraits.ContainsKey(data.pawnID))
+            {
+                string activePath = activePortraits[data.pawnID];
+                ArtData active = wrapper.list.Find(a => a != null && a != data && a.relativePath == activePath);
+                if (active != null)
+                {
+                    if (string.IsNullOrEmpty(active.versionGroup))
+                    {
+                        active.versionGroup = string.IsNullOrEmpty(active.artID) ? active.relativePath : active.artID;
+                        if (active.versionNumber <= 0) active.versionNumber = 1;
+                    }
+                    group = active.versionGroup;
+                    foreach (ArtData a in wrapper.list)
+                    {
+                        if (a != null && a != data && a.versionGroup == group && a.versionNumber > version)
+                            version = a.versionNumber;
+                    }
+                    version++;
+                }
+            }
+            if (string.IsNullOrEmpty(group))
+            {
+                group = string.IsNullOrEmpty(data.artID) ? data.relativePath : data.artID;
+                version = 1;
+            }
+            data.versionGroup = group;
+            data.versionNumber = version;
 
             // 如果是该小人的第一张图，自动设为默认立绘
             if (!activePortraits.ContainsKey(data.pawnID))

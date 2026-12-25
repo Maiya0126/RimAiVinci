@@ -32,6 +32,9 @@ namespace RimAiVinci
         private float lastStrength = 0f;
 
         private Vector2 scrollPosRight = Vector2.zero;
+        private bool lockSeed = false;
+        private string seedInput = "";
+        private int lastUsedSeed = 0;
         private Rot4 currentRotation = Rot4.South;
         private Texture2D bgRemovalBackup = null;
         private bool isExtractingTags = false;
@@ -502,7 +505,7 @@ namespace RimAiVinci
         {
             RAVTheme.Card(rect, false, false);
             Rect viewOuter = rect.ContractedBy(8f);
-            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1650f);
+            Rect viewRect = new Rect(0, 0, viewOuter.width - 16, 1770f);
             Widgets.BeginScrollView(viewOuter, ref scrollPosRight, viewRect);
 
             Color oldColor = GUI.color;
@@ -670,6 +673,24 @@ namespace RimAiVinci
             listing.Label("<b>" + "RAV_ArtCreator_NegativePrompt".Translate() + "</b>");
             if (options.negativePrompt == null) options.negativePrompt = "";
             options.negativePrompt = RAVTheme.PaperTextArea(listing.GetRect(60), options.negativePrompt, false, GameFont.Small);
+
+            listing.Gap(6);
+            Rect seedHeadRow = listing.GetRect(24f);
+            RAVTheme.CheckboxLabeled(new Rect(seedHeadRow.x, seedHeadRow.y, 200f, 24f), "RAV_Seed_Lock".Translate(), ref lockSeed);
+            if (lockSeed && string.IsNullOrWhiteSpace(seedInput))
+                seedInput = UnityEngine.Random.Range(1, 99999998).ToString();
+            Rect seedRow = listing.GetRect(28f);
+            float seedBtnW = 88f;
+            seedInput = RAVTheme.PaperTextField(new Rect(seedRow.x, seedRow.y, seedRow.width - seedBtnW - 6f, 28f), seedInput);
+            if (RAVTheme.ButtonText(new Rect(seedRow.xMax - seedBtnW, seedRow.y + 2f, seedBtnW, 24f), "RAV_Seed_Random".Translate(), false, true, GameFont.Tiny))
+            {
+                seedInput = UnityEngine.Random.Range(1, 99999998).ToString();
+                lockSeed = true;
+            }
+            GUI.color = RAVTheme.TextMuted;
+            listing.Label("    " + "RAV_Seed_Hint".Translate());
+            if (lastUsedSeed > 0) listing.Label("    " + "RAV_Seed_LastUsed".Translate(lastUsedSeed));
+            GUI.color = oldColor;
 
             listing.Gap(5);
             options.isImg2ImgMode = (currentMode == GenerationMode.ImageToImage);
@@ -1029,16 +1050,28 @@ namespace RimAiVinci
 
             string finalPrompt = BuildFinalPrompt();
 
+            int genSeed = 0;
+            if (lockSeed && int.TryParse((seedInput ?? "").Trim(), out int parsedSeed) && parsedSeed > 0)
+            {
+                genSeed = parsedSeed;
+            }
+            else
+            {
+                genSeed = UnityEngine.Random.Range(1, 99999998);
+                if (lockSeed) seedInput = genSeed.ToString();
+            }
+            lastUsedSeed = genSeed;
+
             if (free)
             {
                 if (currentMode == GenerationMode.ImageToImage && PollinationsClient.HasUserKey)
                 {
                     if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                    SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                    SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                 }
                 else
                 {
-                    PollinationsClient.GenerateFreeImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; });
+                    PollinationsClient.GenerateFreeImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                 }
             }
             else if (player2)
@@ -1068,11 +1101,11 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        ComfyUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        ComfyUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                     else
                     {
-                        ComfyUIClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        ComfyUIClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                 }
                 else if (provIdx == ApiProviders.SDWebUI)
@@ -1080,11 +1113,11 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        SDWebUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SDWebUIClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                     else
                     {
-                        SDWebUIClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SDWebUIClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                 }
                 else
@@ -1093,11 +1126,11 @@ namespace RimAiVinci
                     if (currentMode == GenerationMode.ImageToImage)
                     {
                         if (referenceTexture == null) { Find.WindowStack.Add(new Dialog_MessageBox("RAV_ArtCreator_NeedReference".Translate())); isGenerating = false; return; }
-                        SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SiliconClient.GenerateImageToImageAsync(finalPrompt, referenceTexture, EffectiveI2iStrength, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                     else
                     {
-                        SiliconClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; });
+                        SiliconClient.GenerateImageAsync(finalPrompt, (tex) => { generatedTexture = tex; isGenerating = false; }, genSeed);
                     }
                 }
             }
@@ -1338,10 +1371,11 @@ namespace RimAiVinci
                     style = !string.IsNullOrEmpty(lastStyleKey) ? lastStyleKey : options.style.ToString(),
                     mode = generatedTexture != null ? lastMode : 0,
                     i2iStrength = generatedTexture != null ? lastStrength : 0f,
-                    negative = options.negativePrompt ?? ""
+                    negative = options.negativePrompt ?? "",
+                    seed = generatedTexture != null ? lastUsedSeed : 0
                 };
                 ArtDataStore store = Find.World.GetComponent<ArtDataStore>();
-                store.AddArt(newData);
+                store.AddArt(newData, targetState == null);
                 if (targetState == null)
                 {
                     store.SetActivePortrait(targetPawn.ThingID, relPath);

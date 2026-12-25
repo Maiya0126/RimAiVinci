@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
@@ -16,32 +18,32 @@ namespace RimAiVinci
 
         static ComfyUIClient()
         {
-            client.Timeout = TimeSpan.FromMinutes(5);
+            client.Timeout = TimeSpan.FromMinutes(10);
         }
 
-        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback)
+        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback, int seed = 0)
         {
             string url = GetBaseUrl();
             string ckptName = GetModelName();
-            int seed = UnityEngine.Random.Range(0, 99999999);
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
 
             string workflow;
             if (RimAiVinciMod.settings.comfyWorkflowMode == 1)
-                workflow = BuildFluxTxt2ImgWorkflow(prompt, ckptName, seed);
+                workflow = BuildFluxTxt2ImgWorkflow(prompt, ckptName, actualSeed);
             else
-                workflow = BuildTxt2ImgWorkflow(prompt, ckptName, seed);
+                workflow = BuildTxt2ImgWorkflow(prompt, ckptName, actualSeed);
 
             string endpoint = url + "/prompt";
             SubmitWorkflow(endpoint, workflow, url, callback);
         }
 
-        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback)
+        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback, int seed = 0)
         {
             if (referenceImage == null) { callback?.Invoke(null); return; }
 
             string url = GetBaseUrl();
             string ckptName = GetModelName();
-            int seed = UnityEngine.Random.Range(0, 99999999);
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
 
             byte[] pngBytes = referenceImage.EncodeToPNG();
             string uploadEndpoint = url + "/upload/image";
@@ -63,9 +65,9 @@ namespace RimAiVinci
 
                     string workflow;
                     if (RimAiVinciMod.settings.comfyWorkflowMode == 1)
-                        workflow = BuildFluxImg2ImgWorkflow(prompt, ckptName, seed, strength, uploadedFilename);
+                        workflow = BuildFluxImg2ImgWorkflow(prompt, ckptName, actualSeed, strength, uploadedFilename);
                     else
-                        workflow = BuildImg2ImgWorkflow(prompt, ckptName, seed, strength, uploadedFilename);
+                        workflow = BuildImg2ImgWorkflow(prompt, ckptName, actualSeed, strength, uploadedFilename);
 
                     string promptEndpoint = url + "/prompt";
                     SubmitWorkflow(promptEndpoint, workflow, url, callback);
@@ -128,35 +130,70 @@ namespace RimAiVinci
                 try
                 {
                     string wrappedJson = "{\"prompt\":" + workflowJson + "}";
-                    var content = new StringContent(wrappedJson, Encoding.UTF8, "application/json");
-                    HttpResponseMessage response = await client.PostAsync(endpoint, content);
-                    string responseBody = await response.Content.ReadAsStringAsync();
-
-                    if (!response.IsSuccessStatusCode)
+                    int maxRetries = NetworkPolicy.RetryCount;
+                    string promptId = null;
+                    for (int attempt = 0; ; attempt++)
                     {
-                        LongEventHandler.QueueLongEvent(() =>
+                        try
                         {
-                            Log.Error("[RimAiVinci] ComfyUI submit failed: " + response.StatusCode + "\n" + responseBody);
-                            Messages.Message("RAV_ComfyUI_SubmitFail".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
-                            callback?.Invoke(null);
-                        }, "RimAiVinci_AIError", false, null);
-                        return;
-                    }
+                            using (var cts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
+                            using (var request = new HttpRequestMessage(HttpMethod.Post, endpoint))
+                            {
+                                request.Content = new StringContent(wrappedJson, Encoding.UTF8, "application/json");
+                                HttpResponseMessage response = await client.SendAsync(request, cts.Token);
+                                string responseBody = await response.Content.ReadAsStringAsync();
 
-                    string promptId = ExtractJsonValue(responseBody, "prompt_id");
-                    if (string.IsNullOrEmpty(promptId))
-                    {
-                        LongEventHandler.QueueLongEvent(() =>
+                                if (!response.IsSuccessStatusCode && NetworkPolicy.IsTransientStatus(response.StatusCode) && attempt < maxRetries)
+                                {
+                                    await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                                    continue;
+                                }
+
+                                if (!response.IsSuccessStatusCode)
+                                {
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Log.Error("[RimAiVinci] ComfyUI submit failed: " + response.StatusCode + "\n" + responseBody);
+                                        Messages.Message("RAV_ComfyUI_SubmitFail".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
+                                        callback?.Invoke(null);
+                                    }, "RimAiVinci_AIError", false, null);
+                                    return;
+                                }
+
+                                promptId = ExtractJsonValue(responseBody, "prompt_id");
+                                if (string.IsNullOrEmpty(promptId))
+                                {
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Log.Error("[RimAiVinci] ComfyUI: no prompt_id: " + responseBody);
+                                        callback?.Invoke(null);
+                                    }, "RimAiVinci_AIError", false, null);
+                                    return;
+                                }
+                                break;
+                            }
+                        }
+                        catch (Exception ex) when (NetworkPolicy.IsTransient(ex) && attempt < maxRetries)
                         {
-                            Log.Error("[RimAiVinci] ComfyUI: no prompt_id: " + responseBody);
-                            callback?.Invoke(null);
-                        }, "RimAiVinci_AIError", false, null);
-                        return;
+                            await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                            continue;
+                        }
+                        catch (OperationCanceledException ex)
+                        {
+                            LongEventHandler.QueueLongEvent(() =>
+                            {
+                                Log.Error("[RimAiVinci] ComfyUI submit timeout: " + ex);
+                                Messages.Message("RAV_Error_Timeout".Translate(), MessageTypeDefOf.RejectInput);
+                                callback?.Invoke(null);
+                            }, "RimAiVinci_AIError", false, null);
+                            return;
+                        }
                     }
 
                     Log.Message("[RimAiVinci] ComfyUI submitted, prompt_id=" + promptId);
 
-                    byte[] imageBytes = await PollForResultAsync(baseUrl, promptId);
+                    int maxWait = RimAiVinciMod.settings != null ? RimAiVinciMod.settings.requestTimeoutSec : 180;
+                    byte[] imageBytes = await PollForResultAsync(baseUrl, promptId, maxWait);
 
                     LongEventHandler.QueueLongEvent(() =>
                     {
@@ -227,20 +264,47 @@ namespace RimAiVinci
 
         private static async Task<string> UploadImageAsync(string uploadUrl, byte[] imageData, string filename)
         {
-            try
+            int maxRetries = NetworkPolicy.RetryCount;
+            for (int attempt = 0; ; attempt++)
             {
-                var boundary = "----RimAiVinciBoundary" + DateTime.Now.Ticks;
-                var formContent = new MultipartFormDataContent(boundary);
-                formContent.Add(new ByteArrayContent(imageData), "image", filename);
-                formContent.Add(new StringContent("input"), "type");
+                try
+                {
+                    var boundary = "----RimAiVinciBoundary" + DateTime.Now.Ticks;
+                    using (var cts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
+                    using (var formContent = new MultipartFormDataContent(boundary))
+                    {
+                        formContent.Add(new ByteArrayContent(imageData), "image", filename);
+                        formContent.Add(new StringContent("input"), "type");
 
-                HttpResponseMessage response = await client.PostAsync(uploadUrl, formContent);
-                if (!response.IsSuccessStatusCode) return null;
+                        HttpResponseMessage response = await client.PostAsync(uploadUrl, formContent, cts.Token);
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            if (NetworkPolicy.IsTransientStatus(response.StatusCode) && attempt < maxRetries)
+                            {
+                                await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                                continue;
+                            }
+                            return null;
+                        }
 
-                string body = await response.Content.ReadAsStringAsync();
-                return ExtractJsonValue(body, "name");
+                        string body = await response.Content.ReadAsStringAsync();
+                        return ExtractJsonValue(body, "name");
+                    }
+                }
+                catch (Exception ex) when (NetworkPolicy.IsTransient(ex) && attempt < maxRetries)
+                {
+                    await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                    continue;
+                }
+                catch (OperationCanceledException)
+                {
+                    return null;
+                }
+                catch
+                {
+                    return null;
+                }
             }
-            catch { return null; }
         }
 
         #region Standard Workflow (SD1.5 / SDXL)

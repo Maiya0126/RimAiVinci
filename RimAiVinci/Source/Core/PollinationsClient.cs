@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
@@ -24,7 +25,7 @@ namespace RimAiVinci
 
         static PollinationsClient()
         {
-            client.Timeout = TimeSpan.FromMinutes(4);
+            client.Timeout = TimeSpan.FromMinutes(10);
             ApplyFreeHeaders();
             Log.Message("[Rim AiVinci] Pollinations Initialized.");
         }
@@ -64,7 +65,7 @@ namespace RimAiVinci
             return false;
         }
 
-        public static void GenerateFreeImageAsync(string prompt, Action<Texture2D> callback)
+        public static void GenerateFreeImageAsync(string prompt, Action<Texture2D> callback, int seed = 0)
         {
             if (IsCoolingDown(out int secondsLeft))
             {
@@ -74,7 +75,7 @@ namespace RimAiVinci
             }
             LastFreeUseTime = DateTime.Now;
 
-            int seed = UnityEngine.Random.Range(0, 999999);
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999999);
             string encodedPrompt = Uri.EscapeDataString(prompt + PromptContext.AvoidSuffix());
 
             Task.Run(async () =>
@@ -92,10 +93,10 @@ namespace RimAiVinci
                         ApplyFreeHeaders();
 
                     string url = useNewEndpoint
-                        ? $"https://gen.pollinations.ai/image/{encodedPrompt}?width=1024&height=1024&model=flux&nologo=true&seed={seed}&safe=true&key={userKey}"
-                        : $"https://image.pollinations.ai/prompt/{encodedPrompt}?width=1024&height=1024&model=flux&nologo=true&seed={seed}&safe=true";
+                        ? $"https://gen.pollinations.ai/image/{encodedPrompt}?width=1024&height=1024&model=flux&nologo=true&seed={actualSeed}&safe=true&key={userKey}"
+                        : $"https://image.pollinations.ai/prompt/{encodedPrompt}?width=1024&height=1024&model=flux&nologo=true&seed={actualSeed}&safe=true";
 
-                    Log.Message($"[Rim AiVinci] Pollinations Request (Seed: {seed}, Endpoint: {(useNewEndpoint ? "gen+key" : "image/free")})...");
+                    Log.Message($"[Rim AiVinci] Pollinations Request (Seed: {actualSeed}, Endpoint: {(useNewEndpoint ? "gen+key" : "image/free")})...");
 
                     byte[] imageBytes = await FetchWithRetryAsync(url);
 
@@ -120,7 +121,9 @@ namespace RimAiVinci
                     Log.Warning("[Rim AiVinci] Pollinations Failed: " + ex.ToString());
                     LongEventHandler.QueueLongEvent(() =>
                     {
-                        if (ex.Message.Contains("401"))
+                        if (ex is TimeoutException || ex is OperationCanceledException)
+                            Messages.Message("RAV_Error_Timeout".Translate(), MessageTypeDefOf.RejectInput, false);
+                        else if (ex.Message.Contains("401"))
                             Messages.Message("RAV_Pollinations_Unauthorized".Translate(), MessageTypeDefOf.RejectInput, false);
                         else if (ex.Message.Contains("402"))
                             Messages.Message("RAV_Pollinations_NoCredits".Translate(), MessageTypeDefOf.RejectInput, false);
@@ -132,42 +135,66 @@ namespace RimAiVinci
             });
         }
 
-        private static async Task<byte[]> FetchWithRetryAsync(string url, int maxRetries = 2)
+        private static async Task<byte[]> FetchWithRetryAsync(string url)
         {
-            for (int attempt = 0; attempt <= maxRetries; attempt++)
+            int maxRetries = NetworkPolicy.RetryCount;
+            for (int attempt = 0; ; attempt++)
             {
-                HttpResponseMessage response = await client.GetAsync(url);
-                if (response.IsSuccessStatusCode)
+                try
                 {
-                    byte[] data = await response.Content.ReadAsByteArrayAsync();
-                    if (data != null && data.Length > 5000) return data;
-                    if (attempt < maxRetries)
+                    using (var cts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
                     {
-                        if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
-                        else ApplyFreeHeaders();
-                        await Task.Delay(UnityEngine.Random.Range(2000, 5000));
-                        continue;
+                        HttpResponseMessage response = await client.GetAsync(url, cts.Token);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            byte[] data = await response.Content.ReadAsByteArrayAsync();
+                            if (data != null && data.Length > 5000) return data;
+                            if (attempt < maxRetries)
+                            {
+                                if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
+                                else ApplyFreeHeaders();
+                                await Task.Delay(UnityEngine.Random.Range(2000, 5000));
+                                continue;
+                            }
+                            return data;
+                        }
+                        if ((int)response.StatusCode == 429 || response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+                        {
+                            if (attempt < maxRetries)
+                            {
+                                if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
+                                else ApplyFreeHeaders();
+                                await Task.Delay((attempt + 1) * 5000);
+                                continue;
+                            }
+                            throw new Exception($"Rate limited after {attempt + 1} attempts");
+                        }
+                        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                            throw new Exception("401 Unauthorized");
+                        if (response.StatusCode == System.Net.HttpStatusCode.PaymentRequired)
+                            throw new Exception("402 PaymentRequired");
+                        if (NetworkPolicy.IsTransientStatus(response.StatusCode) && attempt < maxRetries)
+                        {
+                            if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
+                            else ApplyFreeHeaders();
+                            await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                            continue;
+                        }
+                        throw new Exception($"Server Error {response.StatusCode}");
                     }
-                    return data;
                 }
-                if ((int)response.StatusCode == 429 || response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+                catch (Exception ex) when (NetworkPolicy.IsTransient(ex) && attempt < maxRetries)
                 {
-                    if (attempt < maxRetries)
-                    {
-                        if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
-                        else ApplyFreeHeaders();
-                        await Task.Delay((attempt + 1) * 5000);
-                        continue;
-                    }
-                    throw new Exception($"Rate limited after {maxRetries + 1} attempts");
+                    if (HasUserKey) ApplyAuthHeaders(RimAiVinciMod.settings.apiKey);
+                    else ApplyFreeHeaders();
+                    await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                    continue;
                 }
-                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                    throw new Exception("401 Unauthorized");
-                if (response.StatusCode == System.Net.HttpStatusCode.PaymentRequired)
-                    throw new Exception("402 PaymentRequired");
-                throw new Exception($"Server Error {response.StatusCode}");
+                catch (OperationCanceledException)
+                {
+                    throw new TimeoutException("Request timed out");
+                }
             }
-            return null;
         }
 
         private static string GetRandomUserAgent()

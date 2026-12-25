@@ -361,5 +361,45 @@
 	<RAV_PromptTools_Apparel>Apparel Override</RAV_PromptTools_Apparel>
 	<RAV_PromptTools_Clear>Clear and Auto</RAV_PromptTools_Clear>
 	<RAV_PromptTools_SelectFirst>Select a pawn or entry first</RAV_PromptTools_SelectFirst>
+	<RAV_PromptTools_Subtitle>Manage prompt dictionary, trait overrides and pawn overrides in your user data folder</RAV_PromptTools_Subtitle>
+	<RAV_PromptTools_Summary>Dictionary {0}, traits {1}</RAV_PromptTools_Summary>
+	<RAV_PromptTools_NavDictDesc>Replace Chinese terms with English visual phrases</RAV_PromptTools_NavDictDesc>
+	<RAV_PromptTools_NavTraitDesc>Override or ignore trait descriptions</RAV_PromptTools_NavTraitDesc>
+	<RAV_PromptTools_NavPawnDesc>Bind appearance and apparel to a pawn</RAV_PromptTools_NavPawnDesc>
+	<RAV_PromptTools_SearchDict>Search source term or English phrase</RAV_PromptTools_SearchDict>
+	<RAV_PromptTools_DictCount>{0} / {1} entries</RAV_PromptTools_DictCount>
+	<RAV_PromptTools_EmptyDict>No matching dictionary entries</RAV_PromptTools_EmptyDict>
+	<RAV_PromptTools_EditorTitleEdit>Edit Dictionary Entry</RAV_PromptTools_EditorTitleEdit>
+	<RAV_PromptTools_EditorTitleNew>New Dictionary Entry</RAV_PromptTools_EditorTitleNew>
+	<RAV_PromptTools_BadgeBuiltIn>Built-in</RAV_PromptTools_BadgeBuiltIn>
+	<RAV_PromptTools_BadgeCustom>Custom</RAV_PromptTools_BadgeCustom>
+	<RAV_PromptTools_BadgeIgnore>Ignore</RAV_PromptTools_BadgeIgnore>
+	<RAV_PromptTools_BadgeSaved>Override Saved</RAV_PromptTools_BadgeSaved>
+	<RAV_PromptTools_BadgeAuto>Auto Read</RAV_PromptTools_BadgeAuto>
+	<RAV_PromptTools_SearchTrait>Search trait key or phrase</RAV_PromptTools_SearchTrait>
+	<RAV_PromptTools_TraitCount>{0} / {1} entries</RAV_PromptTools_TraitCount>
+	<RAV_PromptTools_EmptyTrait>No matching trait overrides</RAV_PromptTools_EmptyTrait>
+	<RAV_PromptTools_PickerOpen>Add From Loaded Traits</RAV_PromptTools_PickerOpen>
+	<RAV_PromptTools_EmptyPicker>No matching traits</RAV_PromptTools_EmptyPicker>
+	<RAV_PromptTools_PickerBack>Back to Editor</RAV_PromptTools_PickerBack>
+	<RAV_PromptTools_PickerTitle>Choose a Loaded Trait</RAV_PromptTools_PickerTitle>
+	<RAV_PromptTools_PickerSearch>Search trait label or defName</RAV_PromptTools_PickerSearch>
+	<RAV_PromptTools_PickerHint>Pick a trait to fill its key and existing phrase; degrees are listed separately</RAV_PromptTools_PickerHint>
+	<RAV_PromptTools_IgnoreTrait>Ignore this trait (save as IGNORE)</RAV_PromptTools_IgnoreTrait>
+	<RAV_PromptTools_IgnoreHint>When checked, this trait is not written into the prompt</RAV_PromptTools_IgnoreHint>
+	<RAV_PromptTools_TraitEditorTitleEdit>Edit Trait Override</RAV_PromptTools_TraitEditorTitleEdit>
+	<RAV_PromptTools_TraitEditorTitleNew>New Trait Override</RAV_PromptTools_TraitEditorTitleNew>
+	<RAV_PromptTools_PawnListEmpty>No saved pawn overrides yet. Open one from the pawn override button in the Art Creator.</RAV_PromptTools_PawnListEmpty>
+	<RAV_Error_Timeout>Request timed out. Increase timeout or reduce retries in Settings.</RAV_Error_Timeout>
+	<RAV_Seed_Lock>Lock seed</RAV_Seed_Lock>
+	<RAV_Seed_Random>Random</RAV_Seed_Random>
+	<RAV_Seed_Hint>With the seed locked, the same prompt and settings reproduce similar results; leave empty to generate one.</RAV_Seed_Hint>
+	<RAV_Seed_LastUsed>Last used seed: {0}</RAV_Seed_LastUsed>
+	<RAV_Group_Network>Network and Retry</RAV_Group_Network>
+	<RAV_Desc_Network>Timeout and retry apply to online APIs and local endpoints. Retries cover timeouts, network errors, 408, 429 and 5xx.</RAV_Desc_Network>
+	<RAV_Label_RequestTimeout>Request timeout: {0} s</RAV_Label_RequestTimeout>
+	<RAV_Label_RequestRetry>Retry count: {0}</RAV_Label_RequestRetry>
+	<RAV_Gallery_VersionBadge>v{0}/{1}</RAV_Gallery_VersionBadge>
+	<RAV_Gallery_VersionShort>v{0}</RAV_Gallery_VersionShort>
 
 </LanguageData>

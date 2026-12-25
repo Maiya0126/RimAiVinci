@@ -65,7 +65,43 @@ namespace RimAiVinci
             "Beauty:1 = stunningly attractive face",
             "Beauty:-1 = rough weathered face",
             "Industriousness:1 = focused diligent expression",
-            "Industriousness:-1 = lazy relaxed expression"
+            "Industriousness:-1 = lazy relaxed expression",
+            // 更多原版与 DLC 特性
+            "NaturalMood:2 = joyful beaming smile",
+            "NaturalMood:-2 = sad depressed expression",
+            "Nerves:2 = fearless calm gaze",
+            "Nerves:-2 = tense agitated expression",
+            "Beauty:2 = radiant beautiful face",
+            "Beauty:-2 = very unattractive face",
+            "Industriousness:2 = energetic motivated expression",
+            "Industriousness:-2 = sluggish sleepy expression",
+            "BodyPurist = determined principled expression",
+            "Transhumanist = curious futuristic gaze",
+            "FastLearner = bright attentive eyes",
+            "SlowLearner = blank confused expression",
+            "TooSmart = clever confident smirk",
+            "GreatMemory = thoughtful composed expression",
+            "Gourmand = cheerful hungry grin",
+            "NightOwl = tired sleepy eyes",
+            "QuickSleeper = rested refreshed face",
+            "DislikesMen = wary guarded expression",
+            "DislikesWomen = wary guarded expression",
+            "TorturedArtist = brooding melancholic expression",
+            "Undergrounder = pale cave-dweller look",
+            "Neurotic = anxious worried expression",
+            "PsychicSensitivity = perceptive mysterious aura",
+            "ShootingAccuracy = sharp focused gaze",
+            "SpeedOffset = swift agile stance",
+            "DrugDesire = restless craving expression",
+            "Immunity = frail pale complexion",
+            "Delicate = frail delicate appearance",
+            "Recluse = reserved solitary expression",
+            "BodyMastery = muscular athletic build",
+            "Disturbing = unsettling eerie aura",
+            "Joyous = cheerful beaming smile",
+            "Occultist = mysterious occult scholar look",
+            "PerfectMemory = sharp attentive intelligent gaze",
+            "VoidFascination = haunted obsessed gaze"
         };
 
         private const string FileHeader = "# RimAiVinci 特性覆盖\n" +
@@ -172,6 +208,11 @@ namespace RimAiVinci
             {
                 return entries.Select(Clone).ToList();
             }
+        }
+
+        public static List<TraitOverrideEntry> GetDefaultEntries()
+        {
+            return ParseLines(BuiltInLines).Select(Clone).ToList();
         }
 
         private static TraitOverrideEntry Clone(TraitOverrideEntry e)

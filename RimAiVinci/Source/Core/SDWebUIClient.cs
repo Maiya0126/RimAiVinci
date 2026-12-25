@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld;
 using UnityEngine;
@@ -15,7 +17,7 @@ namespace RimAiVinci
 
         static SDWebUIClient()
         {
-            client.Timeout = TimeSpan.FromMinutes(5);
+            client.Timeout = TimeSpan.FromMinutes(10);
         }
 
         private static string BuildNegative()
@@ -23,21 +25,22 @@ namespace RimAiVinci
             return PromptContext.BuildNegative("bad quality, blurry, deformed, ugly, worst quality");
         }
 
-        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback)
+        public static void GenerateImageAsync(string prompt, Action<Texture2D> callback, int seed = 0)
         {
             string url = GetBaseUrl();
             string overrideSettings = GetOverrideModel();
             string negativePrompt = BuildNegative();
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
 
             string json = overrideSettings != null
-                ? $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{UnityEngine.Random.Range(0, 99999999)},\"override_settings\":{{\"sd_model_checkpoint\":\"{Escape(overrideSettings)}\"}}}}"
-                : $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{UnityEngine.Random.Range(0, 99999999)}}}";
+                ? $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{actualSeed},\"override_settings\":{{\"sd_model_checkpoint\":\"{Escape(overrideSettings)}\"}}}}"
+                : $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{actualSeed}}}";
 
             string endpoint = url.TrimEnd('/') + "/sdapi/v1/txt2img";
             SendRequest(endpoint, json, callback);
         }
 
-        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback)
+        public static void GenerateImageToImageAsync(string prompt, Texture2D referenceImage, float strength, Action<Texture2D> callback, int seed = 0)
         {
             if (referenceImage == null) { callback?.Invoke(null); return; }
 
@@ -46,10 +49,11 @@ namespace RimAiVinci
             string negativePrompt = BuildNegative();
             byte[] imageBytes = referenceImage.EncodeToPNG();
             string base64Image = Convert.ToBase64String(imageBytes);
+            int actualSeed = seed > 0 ? seed : UnityEngine.Random.Range(1, 99999998);
 
             string json = overrideSettings != null
-                ? $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"init_images\":[\"data:image/png;base64,{base64Image}\"],\"denoising_strength\":{strength.ToString("F2")},\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{UnityEngine.Random.Range(0, 99999999)},\"override_settings\":{{\"sd_model_checkpoint\":\"{Escape(overrideSettings)}\"}}}}"
-                : $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"init_images\":[\"data:image/png;base64,{base64Image}\"],\"denoising_strength\":{strength.ToString("F2")},\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{UnityEngine.Random.Range(0, 99999999)}}}";
+                ? $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"init_images\":[\"data:image/png;base64,{base64Image}\"],\"denoising_strength\":{strength.ToString("F2")},\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{actualSeed},\"override_settings\":{{\"sd_model_checkpoint\":\"{Escape(overrideSettings)}\"}}}}"
+                : $"{{\"prompt\":\"{Escape(prompt)}\",\"negative_prompt\":\"{Escape(negativePrompt)}\",\"init_images\":[\"data:image/png;base64,{base64Image}\"],\"denoising_strength\":{strength.ToString("F2")},\"width\":1024,\"height\":1024,\"steps\":25,\"cfg_scale\":7,\"sampler_name\":\"Euler a\",\"seed\":{actualSeed}}}";
 
             string endpoint = url.TrimEnd('/') + "/sdapi/v1/img2img";
             SendRequest(endpoint, json, callback);
@@ -140,54 +144,85 @@ namespace RimAiVinci
         {
             Task.Run(async () =>
             {
-                try
+                int maxRetries = NetworkPolicy.RetryCount;
+                for (int attempt = 0; ; attempt++)
                 {
-                    var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-                    HttpResponseMessage response = await client.PostAsync(endpoint, content);
-                    string responseBody = await response.Content.ReadAsStringAsync();
-
-                    if (response.IsSuccessStatusCode)
+                    try
                     {
-                        string base64 = ExtractBase64FromJson(responseBody);
-                        if (!string.IsNullOrEmpty(base64))
+                        using (var cts = new CancellationTokenSource(NetworkPolicy.TimeoutMs))
+                        using (var request = new HttpRequestMessage(HttpMethod.Post, endpoint))
                         {
-                            byte[] imageBytes = Convert.FromBase64String(base64);
-                            LongEventHandler.QueueLongEvent(() =>
+                            request.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
+                            HttpResponseMessage response = await client.SendAsync(request, cts.Token);
+                            string responseBody = await response.Content.ReadAsStringAsync();
+
+                            if (!response.IsSuccessStatusCode && NetworkPolicy.IsTransientStatus(response.StatusCode) && attempt < maxRetries)
                             {
-                                Texture2D tex = new Texture2D(2, 2);
-                                tex.LoadImage(imageBytes);
-                                tex.name = "AI_SDWebUI_" + DateTime.Now.Ticks;
-                                callback?.Invoke(tex);
-                            }, "RimAiVinci_ProcessingAIImage", false, null);
-                        }
-                        else
-                        {
-                            LongEventHandler.QueueLongEvent(() =>
+                                await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                                continue;
+                            }
+
+                            if (response.IsSuccessStatusCode)
                             {
-                                Log.Error($"[Rim AiVinci] SD-WebUI:无法提取图片数据: {responseBody.Substring(0, Math.Min(500, responseBody.Length))}");
-                                Messages.Message("RAV_SDWebUI_NoImageData".Translate(), MessageTypeDefOf.RejectInput);
-                                callback?.Invoke(null);
-                            }, "RimAiVinci_AIError", false, null);
+                                string base64 = ExtractBase64FromJson(responseBody);
+                                if (!string.IsNullOrEmpty(base64))
+                                {
+                                    byte[] imageBytes = Convert.FromBase64String(base64);
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Texture2D tex = new Texture2D(2, 2);
+                                        tex.LoadImage(imageBytes);
+                                        tex.name = "AI_SDWebUI_" + DateTime.Now.Ticks;
+                                        callback?.Invoke(tex);
+                                    }, "RimAiVinci_ProcessingAIImage", false, null);
+                                }
+                                else
+                                {
+                                    LongEventHandler.QueueLongEvent(() =>
+                                    {
+                                        Log.Error($"[Rim AiVinci] SD-WebUI:无法提取图片数据: {responseBody.Substring(0, Math.Min(500, responseBody.Length))}");
+                                        Messages.Message("RAV_SDWebUI_NoImageData".Translate(), MessageTypeDefOf.RejectInput);
+                                        callback?.Invoke(null);
+                                    }, "RimAiVinci_AIError", false, null);
+                                }
+                            }
+                            else
+                            {
+                                LongEventHandler.QueueLongEvent(() =>
+                                {
+                                    Log.Error($"[Rim AiVinci] SD-WebUI 请求失败: {response.StatusCode}\n{responseBody}");
+                                    Messages.Message("RAV_SDWebUI_GenFail".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
+                                    callback?.Invoke(null);
+                                }, "RimAiVinci_AIError", false, null);
+                            }
+                            return;
                         }
                     }
-                    else
+                    catch (Exception ex) when (NetworkPolicy.IsTransient(ex) && attempt < maxRetries)
+                    {
+                        await NetworkPolicy.DelayBeforeRetryAsync(attempt);
+                        continue;
+                    }
+                    catch (OperationCanceledException ex)
                     {
                         LongEventHandler.QueueLongEvent(() =>
                         {
-                            Log.Error($"[Rim AiVinci] SD-WebUI 请求失败: {response.StatusCode}\n{responseBody}");
-                            Messages.Message("RAV_SDWebUI_GenFail".Translate(((int)response.StatusCode).ToString()), MessageTypeDefOf.RejectInput);
+                            Log.Error("[Rim AiVinci] SD-WebUI 请求超时: " + ex);
+                            Messages.Message("RAV_Error_Timeout".Translate(), MessageTypeDefOf.RejectInput);
                             callback?.Invoke(null);
                         }, "RimAiVinci_AIError", false, null);
+                        return;
                     }
-                }
-                catch (Exception ex)
-                {
-                    LongEventHandler.QueueLongEvent(() =>
+                    catch (Exception ex)
                     {
-                        Log.Error("[Rim AiVinci] SD-WebUI 网络错误: " + ex.ToString());
-                        Messages.Message("RAV_SDWebUI_NetError".Translate(), MessageTypeDefOf.RejectInput);
-                        callback?.Invoke(null);
-                    }, "RimAiVinci_AIError", false, null);
+                        LongEventHandler.QueueLongEvent(() =>
+                        {
+                            Log.Error("[Rim AiVinci] SD-WebUI 网络错误: " + ex.ToString());
+                            Messages.Message("RAV_SDWebUI_NetError".Translate(), MessageTypeDefOf.RejectInput);
+                            callback?.Invoke(null);
+                        }, "RimAiVinci_AIError", false, null);
+                        return;
+                    }
                 }
             });
         }
