@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml.Linq;
 using Verse;
 
 namespace RimAiVinci
@@ -1122,6 +1123,154 @@ namespace RimAiVinci
                     Log.Warning("[RimAiVinci] 提示词词典恢复默认失败: " + ex.Message);
                 }
             }
+        }
+
+        public class ModDictionaryCandidate
+        {
+            public string Key;
+            public string Value;
+            public string SourceMod;
+            public string DefName;
+            public bool AlreadyExists;
+        }
+
+        /// <summary>扫描已加载的非官方模组 ThingDef，返回中文名与英文草稿，不修改词典文件。</summary>
+        public static List<ModDictionaryCandidate> ScanLoadedModItems()
+        {
+            EnsureLoaded();
+            HashSet<string> existingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            lock (syncLock)
+            {
+                foreach (KeyValuePair<string, string> kv in entries) existingKeys.Add(kv.Key);
+            }
+            foreach (KeyValuePair<string, string> kv in ParseLines(BuiltInLines)) existingKeys.Add(kv.Key);
+
+            Dictionary<string, Dictionary<string, string>> englishByRoot =
+                new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<ModDictionaryCandidate> result = new List<ModDictionaryCandidate>();
+
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                if (def == null) continue;
+                ModContentPack mod = def.modContentPack;
+                if (mod == null || mod.IsCoreMod || mod.IsOfficialMod) continue;
+                string key = (def.label ?? "").Trim();
+                if (key.Length < 2 || key.IndexOf('=') >= 0 || key.IndexOf('\n') >= 0 || key.IndexOf('\r') >= 0) continue;
+                if (!HasChinese(key)) continue;
+                if (!seenKeys.Add(key)) continue;
+
+                string root = mod.RootDir ?? "";
+                Dictionary<string, string> englishMap;
+                if (!englishByRoot.TryGetValue(root, out englishMap))
+                {
+                    englishMap = LoadModEnglishLabels(root);
+                    englishByRoot[root] = englishMap;
+                }
+                string draft;
+                if (!englishMap.TryGetValue(def.defName, out draft) || string.IsNullOrWhiteSpace(draft))
+                {
+                    draft = HumanizeDefName(def.defName);
+                }
+                draft = (draft ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+                if (draft.Length == 0) continue;
+
+                string source = !string.IsNullOrEmpty(mod.Name) ? mod.Name
+                    : (!string.IsNullOrEmpty(mod.PackageId) ? mod.PackageId : root);
+                result.Add(new ModDictionaryCandidate
+                {
+                    Key = key,
+                    Value = draft,
+                    SourceMod = source ?? "",
+                    DefName = def.defName ?? "",
+                    AlreadyExists = existingKeys.Contains(key)
+                });
+            }
+
+            result.Sort((a, b) =>
+            {
+                int byMod = string.Compare(a.SourceMod, b.SourceMod, StringComparison.CurrentCultureIgnoreCase);
+                if (byMod != 0) return byMod;
+                return string.Compare(a.Key, b.Key, StringComparison.CurrentCultureIgnoreCase);
+            });
+            return result;
+        }
+
+        private static bool HasChinese(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c >= '\u4e00' && c <= '\u9fff') return true;
+            }
+            return false;
+        }
+
+        private static string HumanizeDefName(string defName)
+        {
+            string name = (defName ?? "").Trim();
+            if (name.Length == 0) return "";
+            int us = name.LastIndexOf('_');
+            if (us >= 0 && us < name.Length - 1) name = name.Substring(us + 1);
+
+            StringBuilder sb = new StringBuilder(name.Length + 8);
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                if (c == '_' || c == '-') { sb.Append(' '); continue; }
+                if (i > 0 && char.IsUpper(c))
+                {
+                    char prev = name[i - 1];
+                    char next = i + 1 < name.Length ? name[i + 1] : '\0';
+                    if (char.IsLower(prev) || char.IsDigit(prev) || (char.IsUpper(prev) && char.IsLower(next)))
+                        sb.Append(' ');
+                }
+                sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString().Trim();
+        }
+
+        private static Dictionary<string, string> LoadModEnglishLabels(string rootDir)
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (string.IsNullOrEmpty(rootDir)) return map;
+                string langRoot = Path.Combine(rootDir, "Languages");
+                if (!Directory.Exists(langRoot)) return map;
+                foreach (string langDir in Directory.GetDirectories(langRoot))
+                {
+                    string langName = Path.GetFileName(langDir);
+                    if (!langName.StartsWith("English", StringComparison.OrdinalIgnoreCase)) continue;
+                    string defDir = Path.Combine(Path.Combine(Path.Combine(langDir, "DefInjected"), "ThingDef"));
+                    if (!Directory.Exists(defDir)) continue;
+                    foreach (string file in Directory.GetFiles(defDir, "*.xml", SearchOption.AllDirectories))
+                    {
+                        try
+                        {
+                            XDocument doc = XDocument.Load(file);
+                            foreach (XElement el in doc.Descendants())
+                            {
+                                string local = el.Name.LocalName;
+                                const string suffix = ".label";
+                                if (!local.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
+                                string defName = local.Substring(0, local.Length - suffix.Length);
+                                if (defName.Length == 0) continue;
+                                string value = (el.Value ?? "").Trim();
+                                if (value.Length > 0) map[defName] = value;
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return map;
         }
 
         /// <summary>单次扫描替换，最长词优先，替换结果不会被再次匹配（防级联替换）。</summary>

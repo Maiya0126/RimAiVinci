@@ -390,6 +390,22 @@
 	<RAV_PromptTools_TraitEditorTitleEdit>Edit Trait Override</RAV_PromptTools_TraitEditorTitleEdit>
 	<RAV_PromptTools_TraitEditorTitleNew>New Trait Override</RAV_PromptTools_TraitEditorTitleNew>
 	<RAV_PromptTools_PawnListEmpty>No saved pawn overrides yet. Open one from the pawn override button in the Art Creator.</RAV_PromptTools_PawnListEmpty>
+	<RAV_PromptTools_ScanMods>Scan Mods</RAV_PromptTools_ScanMods>
+	<RAV_PromptTools_ScanBack>Back to Dictionary</RAV_PromptTools_ScanBack>
+	<RAV_PromptTools_ScanTitle>Scan Loaded Mods</RAV_PromptTools_ScanTitle>
+	<RAV_PromptTools_ScanSearch>Search item, draft or mod</RAV_PromptTools_ScanSearch>
+	<RAV_PromptTools_ScanHint>Found {0} items; {1} new ones are checked. Checking existing ones overwrites them.</RAV_PromptTools_ScanHint>
+	<RAV_PromptTools_ScanHint2>Drafts use English label or defName; edit them in the dictionary tab later.</RAV_PromptTools_ScanHint2>
+	<RAV_PromptTools_ScanSelectNew>Select New</RAV_PromptTools_ScanSelectNew>
+	<RAV_PromptTools_ScanSelectAll>Select All</RAV_PromptTools_ScanSelectAll>
+	<RAV_PromptTools_ScanClear>Clear</RAV_PromptTools_ScanClear>
+	<RAV_PromptTools_ScanSelectedCount>{0} selected</RAV_PromptTools_ScanSelectedCount>
+	<RAV_PromptTools_ScanImport>Import Selected</RAV_PromptTools_ScanImport>
+	<RAV_PromptTools_ScanEmpty>No mod items found to import</RAV_PromptTools_ScanEmpty>
+	<RAV_PromptTools_ScanNoMatch>No matching entries</RAV_PromptTools_ScanNoMatch>
+	<RAV_PromptTools_ScanImported>Imported {0} new entries, updated {1}</RAV_PromptTools_ScanImported>
+	<RAV_PromptTools_ScanFailed>Failed to scan loaded mods: {0}</RAV_PromptTools_ScanFailed>
+	<RAV_PromptTools_BadgeInDict>In Dictionary</RAV_PromptTools_BadgeInDict>
 	<RAV_Error_Timeout>Request timed out. Increase timeout or reduce retries in Settings.</RAV_Error_Timeout>
 	<RAV_Seed_Lock>Lock seed</RAV_Seed_Lock>
 	<RAV_Seed_Random>Random</RAV_Seed_Random>

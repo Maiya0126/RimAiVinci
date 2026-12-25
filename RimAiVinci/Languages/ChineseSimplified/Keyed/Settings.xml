@@ -390,6 +390,22 @@
 	<RAV_PromptTools_TraitEditorTitleEdit>编辑特性覆盖</RAV_PromptTools_TraitEditorTitleEdit>
 	<RAV_PromptTools_TraitEditorTitleNew>新建特性覆盖</RAV_PromptTools_TraitEditorTitleNew>
 	<RAV_PromptTools_PawnListEmpty>还没有保存过角色覆盖。可以在创作窗的角色覆盖入口打开并编辑当前角色。</RAV_PromptTools_PawnListEmpty>
+	<RAV_PromptTools_ScanMods>扫描模组</RAV_PromptTools_ScanMods>
+	<RAV_PromptTools_ScanBack>返回词典</RAV_PromptTools_ScanBack>
+	<RAV_PromptTools_ScanTitle>扫描已加载模组</RAV_PromptTools_ScanTitle>
+	<RAV_PromptTools_ScanSearch>搜索物品、草稿或模组</RAV_PromptTools_ScanSearch>
+	<RAV_PromptTools_ScanHint>发现 {0} 个物品，{1} 个未收录已默认勾选；勾选已收录项会覆盖原值。</RAV_PromptTools_ScanHint>
+	<RAV_PromptTools_ScanHint2>草稿取自英文名或 defName，导入后可在词典页改写。</RAV_PromptTools_ScanHint2>
+	<RAV_PromptTools_ScanSelectNew>仅选新条目</RAV_PromptTools_ScanSelectNew>
+	<RAV_PromptTools_ScanSelectAll>全选</RAV_PromptTools_ScanSelectAll>
+	<RAV_PromptTools_ScanClear>全不选</RAV_PromptTools_ScanClear>
+	<RAV_PromptTools_ScanSelectedCount>已选 {0} 项</RAV_PromptTools_ScanSelectedCount>
+	<RAV_PromptTools_ScanImport>导入所选</RAV_PromptTools_ScanImport>
+	<RAV_PromptTools_ScanEmpty>没有找到可导入的模组物品</RAV_PromptTools_ScanEmpty>
+	<RAV_PromptTools_ScanNoMatch>没有匹配的条目</RAV_PromptTools_ScanNoMatch>
+	<RAV_PromptTools_ScanImported>已导入 {0} 条新增词条，更新 {1} 条</RAV_PromptTools_ScanImported>
+	<RAV_PromptTools_ScanFailed>扫描已加载模组失败: {0}</RAV_PromptTools_ScanFailed>
+	<RAV_PromptTools_BadgeInDict>已在词典</RAV_PromptTools_BadgeInDict>
 	<RAV_Error_Timeout>请求超时，可在设置中调大超时时间或减少重试次数</RAV_Error_Timeout>
 	<RAV_Seed_Lock>锁定种子</RAV_Seed_Lock>
 	<RAV_Seed_Random>随机</RAV_Seed_Random>

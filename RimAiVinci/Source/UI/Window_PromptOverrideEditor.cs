@@ -27,6 +27,21 @@ namespace RimAiVinci
         private string dictValue = "";
         private Vector2 dictListScroll = Vector2.zero;
 
+        // 模组词条扫描
+        private class ModScanItem
+        {
+            public string Key;
+            public string Value;
+            public string SourceMod;
+            public string DefName;
+            public bool AlreadyExists;
+            public bool Selected;
+        }
+        private bool modScanOpen = false;
+        private List<ModScanItem> modScanItems = new List<ModScanItem>();
+        private string modScanSearch = "";
+        private Vector2 modScanScroll = Vector2.zero;
+
         // 特性覆盖页
         private List<TraitOverrideEntry> traitEntries = new List<TraitOverrideEntry>();
         private Dictionary<string, string> traitDefaults = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -154,7 +169,11 @@ namespace RimAiVinci
             RAVTheme.Badge(new Rect(rect.xMax - badgeW - 10f, rect.y + 10f, badgeW, 18f), countText,
                 selected ? RAVTheme.Accent : RAVTheme.Line, selected ? RAVTheme.Mat : RAVTheme.InkSoft);
             RAVTheme.Label(new Rect(rect.x + 12f, rect.y + 36f, rect.width - 22f, 34f), desc, GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.UpperLeft);
-            if (Widgets.ButtonInvisible(rect)) currentTab = tab;
+            if (Widgets.ButtonInvisible(rect))
+            {
+                if (currentTab != tab) modScanOpen = false;
+                currentTab = tab;
+            }
         }
 
         private static float BadgeWidth(string text)
@@ -217,6 +236,12 @@ namespace RimAiVinci
 
         private void DrawDictionaryTab(Rect rect)
         {
+            if (modScanOpen)
+            {
+                DrawModScanner(rect);
+                return;
+            }
+
             Rect toolbar = new Rect(rect.x, rect.y, rect.width, 30f);
             Rect searchRect = new Rect(toolbar.x, toolbar.y, 230f, 28f);
             dictSearch = RAVTheme.PaperTextField(searchRect, dictSearch ?? "");
@@ -230,8 +255,11 @@ namespace RimAiVinci
 
             float restoreW = 96f;
             float newW = 72f;
+            float scanW = 90f;
             Rect restoreRect = new Rect(toolbar.xMax - restoreW, toolbar.y, restoreW, 28f);
             Rect newRect = new Rect(restoreRect.x - newW - 8f, toolbar.y, newW, 28f);
+            Rect scanRect = new Rect(newRect.x - scanW - 8f, toolbar.y, scanW, 28f);
+            if (RAVTheme.ButtonText(scanRect, "RAV_PromptTools_ScanMods".Translate())) OpenModScanner();
             if (RAVTheme.ButtonText(newRect, "RAV_PromptTools_New".Translate())) ApplyDictionarySelection(-1);
             if (RAVTheme.ButtonText(restoreRect, "RAV_PromptTools_RestoreDefaults".Translate()))
             {
@@ -361,6 +389,179 @@ namespace RimAiVinci
             PromptDictionaryStore.SaveAll(list);
             ReloadDictionary();
             Messages.Message("RAV_PromptTools_Deleted".Translate(), MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        private void OpenModScanner()
+        {
+            try
+            {
+                List<PromptDictionaryStore.ModDictionaryCandidate> found = PromptDictionaryStore.ScanLoadedModItems();
+                modScanItems = new List<ModScanItem>();
+                foreach (PromptDictionaryStore.ModDictionaryCandidate c in found)
+                {
+                    modScanItems.Add(new ModScanItem
+                    {
+                        Key = c.Key,
+                        Value = c.Value,
+                        SourceMod = c.SourceMod,
+                        DefName = c.DefName,
+                        AlreadyExists = c.AlreadyExists,
+                        Selected = !c.AlreadyExists
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                modScanItems = new List<ModScanItem>();
+                Log.Warning("[RimAiVinci] 扫描已加载模组物品失败: " + ex.Message);
+                Messages.Message("RAV_PromptTools_ScanFailed".Translate(ex.Message), MessageTypeDefOf.RejectInput, false);
+            }
+            modScanSearch = "";
+            modScanScroll = Vector2.zero;
+            modScanOpen = true;
+        }
+
+        private static string TrimScanText(string text, int maxChars)
+        {
+            string value = (text ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+            if (value.Length <= maxChars) return value;
+            return value.Substring(0, maxChars - 3) + "...";
+        }
+
+        private List<ModScanItem> GetFilteredModScanItems()
+        {
+            string q = (modScanSearch ?? "").Trim();
+            if (q.Length == 0) return modScanItems;
+            return modScanItems.Where(x =>
+                (x.Key ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (x.Value ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (x.SourceMod ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (x.DefName ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+        }
+
+        private void DrawModScanner(Rect rect)
+        {
+            Rect toolbar = new Rect(rect.x, rect.y, rect.width, 30f);
+            Rect backRect = new Rect(toolbar.x, toolbar.y, 92f, 28f);
+            if (RAVTheme.ButtonText(backRect, "RAV_PromptTools_ScanBack".Translate())) modScanOpen = false;
+            RAVTheme.Label(new Rect(backRect.xMax + 10f, toolbar.y, 240f, 28f),
+                "RAV_PromptTools_ScanTitle".Translate(), GameFont.Small, RAVTheme.Ink, TextAnchor.MiddleLeft);
+
+            Rect searchRect = new Rect(toolbar.xMax - 230f, toolbar.y, 230f, 28f);
+            modScanSearch = RAVTheme.PaperTextField(searchRect, modScanSearch ?? "");
+            if (string.IsNullOrEmpty(modScanSearch))
+            {
+                RAVTheme.Label(searchRect.ContractedBy(8f, 0f), "RAV_PromptTools_ScanSearch".Translate(),
+                    GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+            }
+
+            int newCount = modScanItems.Count(x => !x.AlreadyExists);
+            RAVTheme.Label(new Rect(rect.x, rect.y + 34f, rect.width, 18f),
+                "RAV_PromptTools_ScanHint".Translate(modScanItems.Count, newCount), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
+            RAVTheme.Label(new Rect(rect.x, rect.y + 52f, rect.width, 18f),
+                "RAV_PromptTools_ScanHint2".Translate(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+
+            List<ModScanItem> filtered = GetFilteredModScanItems();
+            int selectedCount = modScanItems.Count(x => x.Selected);
+
+            Rect actionRow = new Rect(rect.x, rect.y + 74f, rect.width, 28f);
+            Rect selectNewRect = new Rect(actionRow.x, actionRow.y, 96f, 28f);
+            Rect selectAllRect = new Rect(selectNewRect.xMax + 8f, actionRow.y, 64f, 28f);
+            Rect clearRect = new Rect(selectAllRect.xMax + 8f, actionRow.y, 64f, 28f);
+            if (RAVTheme.ButtonText(selectNewRect, "RAV_PromptTools_ScanSelectNew".Translate()))
+            {
+                foreach (ModScanItem item in filtered) item.Selected = !item.AlreadyExists;
+            }
+            if (RAVTheme.ButtonText(selectAllRect, "RAV_PromptTools_ScanSelectAll".Translate()))
+            {
+                foreach (ModScanItem item in filtered) item.Selected = true;
+            }
+            if (RAVTheme.ButtonText(clearRect, "RAV_PromptTools_ScanClear".Translate()))
+            {
+                foreach (ModScanItem item in filtered) item.Selected = false;
+            }
+
+            float importW = 120f;
+            Rect importRect = new Rect(actionRow.xMax - importW, actionRow.y, importW, 28f);
+            RAVTheme.Label(new Rect(importRect.x - 124f, actionRow.y, 116f, 28f),
+                "RAV_PromptTools_ScanSelectedCount".Translate(selectedCount), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleRight);
+            if (RAVTheme.ButtonFilled(importRect, "RAV_PromptTools_ScanImport".Translate(), RAVTheme.Accent, RAVTheme.Mat, GameFont.Small, selectedCount > 0))
+            {
+                ImportSelectedModItems();
+                return;
+            }
+
+            Rect listRect = new Rect(rect.x, rect.y + 110f, rect.width, rect.yMax - (rect.y + 110f));
+            RAVTheme.RoundOutline(listRect, RAVTheme.Line, RAVTheme.Mat, 6f);
+            Rect listInner = listRect.ContractedBy(6f);
+            if (filtered.Count == 0)
+            {
+                string emptyKey = modScanItems.Count == 0 ? "RAV_PromptTools_ScanEmpty" : "RAV_PromptTools_ScanNoMatch";
+                RAVTheme.Label(listInner, emptyKey.Translate(), GameFont.Small, RAVTheme.TextMuted, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            float rowH = 48f;
+            float rowGap = 4f;
+            Rect viewRect = new Rect(0f, 0f, listInner.width - 16f, Mathf.Max(listInner.height, filtered.Count * (rowH + rowGap)));
+            Widgets.BeginScrollView(listInner, ref modScanScroll, viewRect);
+            float y = 0f;
+            foreach (ModScanItem item in filtered)
+            {
+                Rect row = new Rect(0f, y, viewRect.width, rowH);
+                bool hover = Mouse.IsOver(row);
+                RAVTheme.RoundOutline(row, item.Selected ? RAVTheme.Accent : (hover ? RAVTheme.LineStrong : RAVTheme.Line),
+                    item.Selected ? RAVTheme.PanelAlt : RAVTheme.Mat, 4f, item.Selected ? 2f : 1f);
+
+                float keyRightPad = item.AlreadyExists ? 100f : 40f;
+                RAVTheme.Label(new Rect(row.x + 8f, row.y + 4f, row.width - keyRightPad, 19f),
+                    TrimScanText(item.Key, 24), GameFont.Small, RAVTheme.Ink, TextAnchor.MiddleLeft);
+                RAVTheme.Label(new Rect(row.x + 8f, row.y + 24f, row.width - 42f, 17f),
+                    TrimScanText(item.Value + "  [" + item.SourceMod + "]", 88), GameFont.Tiny, RAVTheme.TextMuted, TextAnchor.MiddleLeft);
+                if (item.AlreadyExists)
+                {
+                    string badge = "RAV_PromptTools_BadgeInDict".Translate();
+                    float w = BadgeWidth(badge);
+                    RAVTheme.Badge(new Rect(row.xMax - 28f - w - 4f, row.y + 15f, w, 18f), badge, RAVTheme.InkSoft, RAVTheme.Mat);
+                }
+
+                bool selected = item.Selected;
+                RAVTheme.CheckboxLabeled(row, "", ref selected, GameFont.Small);
+                item.Selected = selected;
+                y += rowH + rowGap;
+            }
+            Widgets.EndScrollView();
+        }
+
+        private void ImportSelectedModItems()
+        {
+            List<ModScanItem> selected = modScanItems.Where(x => x.Selected).ToList();
+            if (selected.Count == 0) return;
+            List<KeyValuePair<string, string>> list = PromptDictionaryStore.GetEntries();
+            int added = 0;
+            int updated = 0;
+            foreach (ModScanItem item in selected)
+            {
+                string key = (item.Key ?? "").Trim();
+                string value = (item.Value ?? "").Trim();
+                if (key.Length == 0 || value.Length == 0) continue;
+                int idx = list.FindIndex(kv => string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0)
+                {
+                    list[idx] = new KeyValuePair<string, string>(key, value);
+                    updated++;
+                }
+                else
+                {
+                    list.Add(new KeyValuePair<string, string>(key, value));
+                    added++;
+                }
+            }
+            if (added == 0 && updated == 0) return;
+            PromptDictionaryStore.SaveAll(list);
+            ReloadDictionary();
+            modScanOpen = false;
+            Messages.Message("RAV_PromptTools_ScanImported".Translate(added, updated), MessageTypeDefOf.TaskCompletion, false);
         }
 
         // ================= 特性覆盖页 =================
