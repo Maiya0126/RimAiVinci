@@ -61,6 +61,11 @@
 	<RAV_Cloud_DeleteDone>已删除，云库索引稍后刷新。</RAV_Cloud_DeleteDone>
 	<RAV_Cloud_Close>关闭</RAV_Cloud_Close>
 	<RAV_Cloud_NeedPawn>请先选中一个角色。</RAV_Cloud_NeedPawn>
+	<RAV_Cloud_PawnLabel>目标角色</RAV_Cloud_PawnLabel>
+	<RAV_Cloud_PawnPick>更换</RAV_Cloud_PawnPick>
+	<RAV_Cloud_PawnNone>未选择</RAV_Cloud_PawnNone>
+	<RAV_Cloud_NoPawnAvailable>当前没有可选择的角色，请先进入有殖民者的地图。</RAV_Cloud_NoPawnAvailable>
+	<RAV_Cloud_NeedHumanPawn>套用提示词需要人类角色，动物和机械体只能保存预览。</RAV_Cloud_NeedHumanPawn>
 	<RAV_Cloud_SaveFailed>保存失败。</RAV_Cloud_SaveFailed>
 	<RAV_Cloud_SaveDone>预览已保存到画廊。</RAV_Cloud_SaveDone>
 	<RAV_Cloud_ReportDone>已提交举报，感谢反馈。</RAV_Cloud_ReportDone>

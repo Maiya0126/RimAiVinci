@@ -23,11 +23,13 @@ namespace RimAiVinci
 
         private List<CloudIndexEntry> filtered = new List<CloudIndexEntry>();
         private string filteredSignature = "";
+        private readonly Pawn initialPawn;
 
         public override Vector2 InitialSize => new Vector2(1140f, 790f);
 
-        public Window_CloudLibrary()
+        public Window_CloudLibrary(Pawn initialPawn = null)
         {
+            this.initialPawn = initialPawn;
             this.doCloseX = true;
             this.doCloseButton = false;
             this.draggable = true;
@@ -251,7 +253,7 @@ namespace RimAiVinci
 
             if (Widgets.ButtonInvisible(frameRect))
             {
-                Find.WindowStack.Add(new Dialog_CloudEntry(entry));
+                Find.WindowStack.Add(new Dialog_CloudEntry(entry, initialPawn));
             }
         }
 

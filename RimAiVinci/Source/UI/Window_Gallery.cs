@@ -173,7 +173,7 @@ namespace RimAiVinci
             bool cloudReady = CloudConfig.IsReady && Current.ProgramState == ProgramState.Playing;
             if (RAVTheme.ButtonText(cloudBtnRect, "RAV_Cloud_Open".Translate(), true, cloudReady))
             {
-                Find.WindowStack.Add(new Window_CloudLibrary());
+                Find.WindowStack.Add(new Window_CloudLibrary(selectedPawn));
             }
 
             float topY = 70f;

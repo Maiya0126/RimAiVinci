@@ -61,6 +61,11 @@
 	<RAV_Cloud_DeleteDone>Deleted. The cloud index will refresh shortly.</RAV_Cloud_DeleteDone>
 	<RAV_Cloud_Close>Close</RAV_Cloud_Close>
 	<RAV_Cloud_NeedPawn>Select a pawn first.</RAV_Cloud_NeedPawn>
+	<RAV_Cloud_PawnLabel>Target pawn</RAV_Cloud_PawnLabel>
+	<RAV_Cloud_PawnPick>Change</RAV_Cloud_PawnPick>
+	<RAV_Cloud_PawnNone>None selected</RAV_Cloud_PawnNone>
+	<RAV_Cloud_NoPawnAvailable>No selectable pawn. Enter a map with colonists first.</RAV_Cloud_NoPawnAvailable>
+	<RAV_Cloud_NeedHumanPawn>Applying a prompt requires a humanlike pawn; animals and mechanoids can only save previews.</RAV_Cloud_NeedHumanPawn>
 	<RAV_Cloud_SaveFailed>Failed to save.</RAV_Cloud_SaveFailed>
 	<RAV_Cloud_SaveDone>Preview saved to the gallery.</RAV_Cloud_SaveDone>
 	<RAV_Cloud_ReportDone>Report submitted. Thank you.</RAV_Cloud_ReportDone>

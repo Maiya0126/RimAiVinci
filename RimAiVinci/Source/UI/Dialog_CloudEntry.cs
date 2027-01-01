@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 using RimWorld;
@@ -8,6 +10,8 @@ namespace RimAiVinci
     public class Dialog_CloudEntry : Window
     {
         private readonly CloudIndexEntry summary;
+        private readonly Pawn preferredPawn;
+        private Pawn targetPawn;
         private CloudEntryDetail detail;
         private Texture2D preview;
         private bool detailRequested;
@@ -17,9 +21,10 @@ namespace RimAiVinci
 
         public override Vector2 InitialSize => new Vector2(860f, 700f);
 
-        public Dialog_CloudEntry(CloudIndexEntry entry)
+        public Dialog_CloudEntry(CloudIndexEntry entry, Pawn preferredPawn = null)
         {
             this.summary = entry;
+            this.preferredPawn = preferredPawn;
             this.doCloseX = true;
             this.doCloseButton = false;
             this.draggable = true;
@@ -30,6 +35,7 @@ namespace RimAiVinci
         public override void PreOpen()
         {
             base.PreOpen();
+            if (targetPawn == null || targetPawn.Destroyed) targetPawn = ResolveDefaultPawn();
             RequestDetail();
         }
 
@@ -156,16 +162,28 @@ namespace RimAiVinci
 
         private void DrawPrompt(Rect rect)
         {
-            RAVTheme.SectionTitle(new Rect(rect.x, rect.y, rect.width, 18f), "RAV_Cloud_Prompt".Translate().ToString());
+            float pawnRowH = 36f;
+            RAVTheme.Label(new Rect(rect.x, rect.y, 64f, 28f), "RAV_Cloud_PawnLabel".Translate().ToString(), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+            Rect pickRect = new Rect(rect.xMax - 72f, rect.y, 72f, 26f);
+            string pawnName = targetPawn != null
+                ? (targetPawn.Name != null ? targetPawn.Name.ToStringShort : targetPawn.def.label)
+                : "RAV_Cloud_PawnNone".Translate().ToString();
+            RAVTheme.Label(new Rect(rect.x + 68f, rect.y, pickRect.x - rect.x - 76f, 28f), pawnName, GameFont.Small,
+                targetPawn != null ? RAVTheme.Ink : RAVTheme.TextFaint, TextAnchor.MiddleLeft);
+            if (RAVTheme.ButtonText(pickRect, "RAV_Cloud_PawnPick".Translate(), false, true, GameFont.Tiny)) OpenPawnPicker();
+            RAVTheme.Divider(new Rect(rect.x, rect.y + pawnRowH - 2f, rect.width, 1f));
+
+            Rect promptArea = new Rect(rect.x, rect.y + pawnRowH + 8f, rect.width, rect.height - pawnRowH - 8f);
+            RAVTheme.SectionTitle(new Rect(promptArea.x, promptArea.y, promptArea.width, 18f), "RAV_Cloud_Prompt".Translate().ToString());
 
             if (detail == null)
             {
-                RAVTheme.Label(new Rect(rect.x, rect.y + 28f, rect.width, 40f), detailFailed ? "RAV_Cloud_DetailFailed".Translate().ToString() : "RAV_Cloud_Loading".Translate().ToString(),
+                RAVTheme.Label(new Rect(promptArea.x, promptArea.y + 28f, promptArea.width, 40f), detailFailed ? "RAV_Cloud_DetailFailed".Translate().ToString() : "RAV_Cloud_Loading".Translate().ToString(),
                     GameFont.Small, RAVTheme.TextFaint, TextAnchor.UpperLeft);
                 return;
             }
 
-            Rect viewRect = new Rect(rect.x, rect.y + 28f, rect.width, rect.height - 28f);
+            Rect viewRect = new Rect(promptArea.x, promptArea.y + 28f, promptArea.width, promptArea.height - 28f);
             float textWidth = viewRect.width - 16f;
             float promptHeight = Mathf.Max(60f, Text.CalcHeight(detail.prompt ?? "", textWidth));
             float negativeHeight = 0f;
@@ -251,10 +269,74 @@ namespace RimAiVinci
             }
         }
 
-        private Pawn SelectedPawn()
+        private Pawn ResolveDefaultPawn()
         {
             if (Current.ProgramState != ProgramState.Playing) return null;
-            return Find.Selector.SingleSelectedThing as Pawn;
+            if (preferredPawn != null && !preferredPawn.Destroyed) return preferredPawn;
+            Pawn selected = Find.Selector.SingleSelectedThing as Pawn;
+            if (selected != null && !selected.Destroyed) return selected;
+            if (Find.CurrentMap != null)
+            {
+                Pawn colonist = Find.CurrentMap.mapPawns.FreeColonistsAndPrisoners.FirstOrDefault(p => p != null && !p.Destroyed);
+                if (colonist != null) return colonist;
+                Pawn human = Find.CurrentMap.mapPawns.AllPawns.FirstOrDefault(p => p != null && !p.Destroyed && p.RaceProps != null && p.RaceProps.Humanlike);
+                if (human != null) return human;
+                return Find.CurrentMap.mapPawns.AllPawns.FirstOrDefault(p => p != null && !p.Destroyed);
+            }
+            return null;
+        }
+
+        private Pawn GetTargetPawn()
+        {
+            if (targetPawn == null || targetPawn.Destroyed) targetPawn = ResolveDefaultPawn();
+            return targetPawn;
+        }
+
+        private List<Pawn> GetSelectablePawns()
+        {
+            List<Pawn> pawns = new List<Pawn>();
+            if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null) return pawns;
+            HashSet<int> added = new HashSet<int>();
+            if (targetPawn != null && !targetPawn.Destroyed && added.Add(targetPawn.thingIDNumber)) pawns.Add(targetPawn);
+            if (preferredPawn != null && !preferredPawn.Destroyed && added.Add(preferredPawn.thingIDNumber)) pawns.Add(preferredPawn);
+            MapPawns mapPawns = Find.CurrentMap.mapPawns;
+            foreach (Pawn p in mapPawns.FreeColonistsAndPrisoners)
+            {
+                if (p != null && !p.Destroyed && added.Add(p.thingIDNumber)) pawns.Add(p);
+            }
+            foreach (Pawn p in mapPawns.AllPawns)
+            {
+                if (p == null || p.Destroyed) continue;
+                if (PawnPortraitTypeHelper.GetPawnType(p) != PawnPortraitType.Human &&
+                    (p.Faction == Faction.OfPlayer || p.Faction == null) &&
+                    added.Add(p.thingIDNumber))
+                {
+                    pawns.Add(p);
+                }
+            }
+            return pawns;
+        }
+
+        private void OpenPawnPicker()
+        {
+            List<Pawn> pawns = GetSelectablePawns();
+            if (pawns.Count == 0)
+            {
+                Messages.Message("RAV_Cloud_NoPawnAvailable".Translate(), MessageTypeDefOf.RejectInput);
+                return;
+            }
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (Pawn p in pawns)
+            {
+                Pawn captured = p;
+                string name = captured.Name != null ? captured.Name.ToStringShort : captured.def.label;
+                string typeLabel = PawnPortraitTypeHelper.GetPawnType(captured) == PawnPortraitType.Human
+                    ? ""
+                    : " [" + captured.def.label + "]";
+                string label = name + typeLabel + (captured == targetPawn ? "  *" : "");
+                options.Add(new FloatMenuOption(label, () => { targetPawn = captured; }));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
         }
 
         private void ToggleLike()
@@ -278,10 +360,15 @@ namespace RimAiVinci
         private void ApplyPrompt()
         {
             if (detail == null || string.IsNullOrEmpty(detail.prompt)) return;
-            Pawn pawn = SelectedPawn();
+            Pawn pawn = GetTargetPawn();
             if (pawn == null)
             {
                 Messages.Message("RAV_Cloud_NeedPawn".Translate(), MessageTypeDefOf.RejectInput);
+                return;
+            }
+            if (!PawnPortraitTypeHelper.CanAIGenerate(pawn))
+            {
+                Messages.Message("RAV_Cloud_NeedHumanPawn".Translate(), MessageTypeDefOf.RejectInput);
                 return;
             }
 
@@ -327,7 +414,7 @@ namespace RimAiVinci
         private void SavePreview()
         {
             if (detail == null) return;
-            Pawn pawn = SelectedPawn();
+            Pawn pawn = GetTargetPawn();
             if (pawn == null)
             {
                 Messages.Message("RAV_Cloud_NeedPawn".Translate(), MessageTypeDefOf.RejectInput);
