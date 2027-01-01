@@ -74,10 +74,15 @@
       <HintPath>D:\Visual Studio Code ALL\A Rimwold\rimref16\ref\net472\UnityEngine.JSONSerializeModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>D:\Visual Studio Code ALL\A Rimwold\rimref16\ref\net472\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Source\Building\Building_PhotoFrame.cs" />
+    <Compile Include="Source\FestivalRedPacket.cs" />
     <Compile Include="Source\Comp\CompUseEffect_PaintPortrait.cs" />
     <Compile Include="Source\Core\ArtData.cs" />
     <Compile Include="Source\Core\ArtDataStore.cs" />
