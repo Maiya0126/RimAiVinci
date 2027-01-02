@@ -18,6 +18,24 @@
 	<RAV_Group_ProAPI>Image API Settings</RAV_Group_ProAPI>
 	<RAV_Desc_ProAPI>Select a provider and enter your API Key for Pro generation.\nTip: Use Player2 for free generation, or register on SiliconFlow with invite code hazSLAR1 for free credits.\nCloud providers use OpenAI-compatible format; Local providers (ComfyUI/SD-WebUI) need no API Key.</RAV_Desc_ProAPI>
 	<RAV_Label_Provider>Provider:</RAV_Label_Provider>
+	<RAV_Label_Preset>Preset:</RAV_Label_Preset>
+	<RAV_Btn_SavePreset>Save Preset</RAV_Btn_SavePreset>
+	<RAV_Btn_AddPreset>Add Preset</RAV_Btn_AddPreset>
+	<RAV_Btn_DeletePreset>Delete Preset</RAV_Btn_DeletePreset>
+	<RAV_Preset_EmptySlot>Preset {0} (empty)</RAV_Preset_EmptySlot>
+	<RAV_Preset_SlotLabel>Preset {0}: {1}</RAV_Preset_SlotLabel>
+	<RAV_Preset_SlotOverwrite>Preset {0}: {1} (overwrite)</RAV_Preset_SlotOverwrite>
+	<RAV_Preset_MaxHint>Up to {0} presets can be saved. Delete an old preset to add another.</RAV_Preset_MaxHint>
+	<RAV_Preset_Saved>Saved to Preset {0}: {1}</RAV_Preset_Saved>
+	<RAV_Preset_Deleted>Deleted Preset {0}</RAV_Preset_Deleted>
+	<RAV_Preset_DeleteConfirm>Delete {0}? This cannot be undone.</RAV_Preset_DeleteConfirm>
+	<RAV_Preset_DeleteConfirmEmpty>Delete empty Preset {0}?</RAV_Preset_DeleteConfirmEmpty>
+	<RAV_Preset_DialogTitle>Save Preset</RAV_Preset_DialogTitle>
+	<RAV_Preset_DialogSlot>Save to: Preset {0}</RAV_Preset_DialogSlot>
+	<RAV_Preset_DialogNameLabel>Preset Name</RAV_Preset_DialogNameLabel>
+	<RAV_Preset_DialogNameHint>Leave blank to auto name: {0}</RAV_Preset_DialogNameHint>
+	<RAV_Preset_DialogSave>Save</RAV_Preset_DialogSave>
+	<RAV_Preset_DialogCancel>Cancel</RAV_Preset_DialogCancel>
 	<RAV_Provider_SiliconFlow>SiliconFlow</RAV_Provider_SiliconFlow>
 	<RAV_Provider_Pollinations>Pollinations</RAV_Provider_Pollinations>
 	<RAV_Provider_OpenAI>OpenAI</RAV_Provider_OpenAI>

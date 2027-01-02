@@ -19,6 +19,7 @@ namespace RimAiVinci
         private bool modelMenuPending = false;
         private List<string> pendingModelList = null;
         private string fetchModelError = "";
+        private int selectedPresetIndex = 0;
 
         public RimAiVinciMod(ModContentPack content) : base(content)
         {
@@ -63,7 +64,7 @@ namespace RimAiVinci
             float scrollY = inRect.y + topBtnHeight + 4f;
             float scrollHeight = inRect.height - topBtnHeight - 4f;
             Rect topRect = new Rect(inRect.x, scrollY, inRect.width, scrollHeight);
-            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 2320f);
+            Rect viewRect = new Rect(0, 0, inRect.width - 16f, 2440f);
 
             Widgets.BeginScrollView(topRect, ref scrollPos, viewRect);
             Listing_Standard listing = new Listing_Standard();
@@ -99,6 +100,8 @@ namespace RimAiVinci
                 listing.Label("RAV_Desc_ProAPI".Translate());
                 GUI.color = Color.white;
                 listing.Gap(5);
+
+                DrawApiPresetControls(listing);
 
                 // 供应商下拉框
                 Rect dropdownRect = listing.GetRect(30f);
@@ -377,6 +380,156 @@ namespace RimAiVinci
             base.DoSettingsWindowContents(inRect);
         }
 
+        private void DrawApiPresetControls(Listing_Standard listing)
+        {
+            settings.EnsureApiPresetSlots();
+            if (selectedPresetIndex < 0 || selectedPresetIndex >= settings.apiPresets.Count) selectedPresetIndex = 0;
+
+            Rect presetRow = listing.GetRect(30f);
+            Widgets.Label(new Rect(presetRow.x, presetRow.y, 120f, 30f), "RAV_Label_Preset".Translate());
+            Rect presetBtnRect = new Rect(presetRow.x + 125f, presetRow.y, presetRow.width - 125f, 30f);
+            if (Widgets.ButtonText(presetBtnRect, GetPresetSlotLabel(selectedPresetIndex, false)))
+            {
+                List<FloatMenuOption> presetOptions = new List<FloatMenuOption>();
+                for (int i = 0; i < settings.apiPresets.Count; i++)
+                {
+                    int idx = i;
+                    presetOptions.Add(new FloatMenuOption(GetPresetSlotLabel(idx, false), () => SelectApiPreset(idx)));
+                }
+                Find.WindowStack.Add(new FloatMenu(presetOptions));
+            }
+            listing.Gap(4f);
+
+            Rect btnRow = listing.GetRect(30f);
+            float btnGap = 8f;
+            float btnW = (btnRow.width - btnGap * 2f) / 3f;
+            Rect saveRect = new Rect(btnRow.x, btnRow.y, btnW, 30f);
+            Rect addRect = new Rect(saveRect.xMax + btnGap, btnRow.y, btnW, 30f);
+            Rect deleteRect = new Rect(addRect.xMax + btnGap, btnRow.y, btnW, 30f);
+            if (Widgets.ButtonText(saveRect, "RAV_Btn_SavePreset".Translate())) OpenSavePresetMenu();
+            if (Widgets.ButtonText(addRect, "RAV_Btn_AddPreset".Translate(), true, false,
+                settings.apiPresets.Count < RimAiVinciSettings.MaxApiPresets))
+            {
+                settings.AddApiPresetSlot();
+                selectedPresetIndex = settings.apiPresets.Count - 1;
+                testResult = "";
+                testSuccess = false;
+            }
+            bool canDelete = settings.apiPresets.Count > 1 || settings.apiPresets[selectedPresetIndex].used;
+            if (Widgets.ButtonText(deleteRect, "RAV_Btn_DeletePreset".Translate(), true, false, canDelete))
+            {
+                ConfirmDeleteApiPreset(selectedPresetIndex);
+            }
+            if (settings.apiPresets.Count >= RimAiVinciSettings.MaxApiPresets)
+            {
+                listing.Label("<color=grey>" + "RAV_Preset_MaxHint".Translate(RimAiVinciSettings.MaxApiPresets) + "</color>");
+            }
+            listing.Gap(5f);
+        }
+
+        private static string BuildAutoPresetName(int providerIdx, string txtModel, string i2iModel)
+        {
+            int idx = providerIdx;
+            if (idx < 0 || idx >= ApiProviders.Count) idx = 0;
+            string provider = ApiProviders.TranslationKeys[idx].Translate();
+            string txt = (txtModel ?? "").Trim();
+            string i2i = (i2iModel ?? "").Trim();
+            string modelPart;
+            if (txt.Length == 0) modelPart = i2i;
+            else if (i2i.Length == 0 || string.Equals(txt, i2i, StringComparison.OrdinalIgnoreCase)) modelPart = txt;
+            else modelPart = txt + " / " + i2i;
+            return modelPart.Length == 0 ? provider : provider + " / " + modelPart;
+        }
+
+        private string GetPresetDisplayName(RimAiVinciSettings.ApiPreset preset)
+        {
+            string custom = (preset.name ?? "").Trim();
+            return custom.Length > 0 ? custom : BuildAutoPresetName(preset.providerIndex, preset.modelName, preset.modelNameI2I);
+        }
+
+        private string GetPresetSlotLabel(int index, bool overwriteHint)
+        {
+            settings.EnsureApiPresetSlots();
+            if (index < 0 || index >= settings.apiPresets.Count) return "";
+            RimAiVinciSettings.ApiPreset preset = settings.apiPresets[index];
+            if (preset == null || !preset.used) return "RAV_Preset_EmptySlot".Translate(index + 1);
+            string display = GetPresetDisplayName(preset);
+            string key = overwriteHint ? "RAV_Preset_SlotOverwrite" : "RAV_Preset_SlotLabel";
+            return key.Translate(index + 1, display);
+        }
+
+        private void SelectApiPreset(int index)
+        {
+            settings.EnsureApiPresetSlots();
+            if (index < 0 || index >= settings.apiPresets.Count) return;
+            selectedPresetIndex = index;
+            testResult = "";
+            testSuccess = false;
+            RimAiVinciSettings.ApiPreset preset = settings.apiPresets[index];
+            if (preset != null && preset.used)
+            {
+                settings.LoadApiPreset(index);
+                modelMenuPending = false;
+                pendingModelList = null;
+                pendingModelField = null;
+                fetchModelError = "";
+            }
+        }
+
+        private void OpenSavePresetMenu()
+        {
+            settings.EnsureApiPresetSlots();
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            for (int i = 0; i < settings.apiPresets.Count; i++)
+            {
+                int idx = i;
+                RimAiVinciSettings.ApiPreset preset = settings.apiPresets[i];
+                bool used = preset != null && preset.used;
+                options.Add(new FloatMenuOption(GetPresetSlotLabel(idx, used), () => OpenSavePresetDialog(idx)));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void OpenSavePresetDialog(int index)
+        {
+            settings.EnsureApiPresetSlots();
+            if (index < 0 || index >= settings.apiPresets.Count) return;
+            RimAiVinciSettings.ApiPreset preset = settings.apiPresets[index];
+            string autoName = BuildAutoPresetName(settings.providerIndex, settings.modelName, settings.modelNameI2I);
+            string initialName = (preset != null && preset.used && !string.IsNullOrWhiteSpace(preset.name))
+                ? preset.name.Trim() : autoName;
+            string slotText = "RAV_Preset_DialogSlot".Translate(index + 1);
+            Find.WindowStack.Add(new Dialog_ApiPresetSave(slotText, initialName, autoName, customName =>
+            {
+                settings.SaveApiPreset(index, customName);
+                selectedPresetIndex = index;
+                testResult = "";
+                testSuccess = false;
+                string display = GetPresetDisplayName(settings.apiPresets[index]);
+                Messages.Message("RAV_Preset_Saved".Translate(index + 1, display), MessageTypeDefOf.TaskCompletion, false);
+            }));
+        }
+
+        private void ConfirmDeleteApiPreset(int index)
+        {
+            settings.EnsureApiPresetSlots();
+            if (index < 0 || index >= settings.apiPresets.Count) return;
+            RimAiVinciSettings.ApiPreset preset = settings.apiPresets[index];
+            bool used = preset != null && preset.used;
+            string text = used
+                ? "RAV_Preset_DeleteConfirm".Translate(GetPresetSlotLabel(index, false))
+                : "RAV_Preset_DeleteConfirmEmpty".Translate(index + 1);
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, () =>
+            {
+                settings.DeleteApiPresetSlot(index);
+                if (selectedPresetIndex >= settings.apiPresets.Count) selectedPresetIndex = settings.apiPresets.Count - 1;
+                if (selectedPresetIndex < 0) selectedPresetIndex = 0;
+                testResult = "";
+                testSuccess = false;
+                Messages.Message("RAV_Preset_Deleted".Translate(index + 1), MessageTypeDefOf.TaskCompletion, false);
+            }, true));
+        }
+
         private void DrawFieldLabelWithBrowse(Listing_Standard listing, string label, string fieldKey)
         {
             Rect row = listing.GetRect(26f);
@@ -446,5 +599,60 @@ namespace RimAiVinci
         }
 
         public override string SettingsCategory() => "Rim AiVinci";
+    }
+
+    public class Dialog_ApiPresetSave : Window
+    {
+        private readonly string slotText;
+        private readonly string autoName;
+        private readonly Action<string> onConfirm;
+        private string nameText;
+
+        public override Vector2 InitialSize => new Vector2(460f, 260f);
+
+        public Dialog_ApiPresetSave(string slotText, string initialName, string autoName, Action<string> onConfirm)
+        {
+            this.slotText = slotText ?? "";
+            this.autoName = autoName ?? "";
+            this.nameText = initialName ?? "";
+            this.onConfirm = onConfirm;
+            doCloseX = true;
+            doCloseButton = false;
+            draggable = true;
+            resizeable = false;
+            absorbInputAroundWindow = true;
+        }
+
+        public override void DoWindowContents(Rect inRect)
+        {
+            RAVTheme.Fill(inRect, RAVTheme.Page);
+
+            Rect header = new Rect(0f, 0f, inRect.width, 58f);
+            RAVTheme.HeaderBand(header, "RAV_Preset_DialogTitle".Translate(), slotText, new Rect(inRect.width - 20f, 0f, 20f, 58f));
+
+            Rect inner = new Rect(16f, 68f, inRect.width - 32f, inRect.height - 68f - 14f);
+            RAVTheme.Label(new Rect(inner.x, inner.y, inner.width, 20f),
+                "RAV_Preset_DialogNameLabel".Translate(), GameFont.Small, RAVTheme.Ink, TextAnchor.MiddleLeft);
+
+            Rect fieldRect = new Rect(inner.x, inner.y + 24f, inner.width, 32f);
+            nameText = RAVTheme.PaperTextField(fieldRect, nameText ?? "");
+            if (nameText.Length > 60) nameText = nameText.Substring(0, 60);
+
+            RAVTheme.Label(new Rect(inner.x, inner.y + 62f, inner.width, 52f),
+                "RAV_Preset_DialogNameHint".Translate(autoName), GameFont.Tiny, RAVTheme.TextFaint, TextAnchor.UpperLeft);
+
+            float btnW = 96f;
+            float btnH = 30f;
+            Rect saveRect = new Rect(inner.xMax - btnW, inner.yMax - btnH, btnW, btnH);
+            Rect cancelRect = new Rect(saveRect.x - btnW - 8f, saveRect.y, btnW, btnH);
+            if (RAVTheme.ButtonText(cancelRect, "RAV_Preset_DialogCancel".Translate())) Close();
+            if (RAVTheme.ButtonFilled(saveRect, "RAV_Preset_DialogSave".Translate(), RAVTheme.Accent, RAVTheme.Mat))
+            {
+                string result = (nameText ?? "").Trim();
+                Action<string> callback = onConfirm;
+                Close();
+                if (callback != null) callback(result);
+            }
+        }
     }
 }

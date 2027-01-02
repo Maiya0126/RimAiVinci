@@ -1,10 +1,55 @@
-﻿using Verse;
+﻿using System;
+using System.Collections.Generic;
+using Verse;
 using UnityEngine;
 
 namespace RimAiVinci
 {
     public class RimAiVinciSettings : ModSettings
     {
+        public const int MaxApiPresets = 8;
+
+        public class ApiPreset : IExposable
+        {
+            public bool used = false;
+            public string name = "";
+            public int providerIndex = 0;
+            public string apiKey = "";
+            public string apiUrl = "";
+            public string modelName = "";
+            public string modelNameI2I = "";
+            public int comfyWorkflowMode = 0;
+            public string comfyFluxClipName = "";
+            public string comfyFluxVaeName = "";
+
+            public void ExposeData()
+            {
+                Scribe_Values.Look(ref used, "used", false);
+                Scribe_Values.Look(ref name, "name", "");
+                Scribe_Values.Look(ref providerIndex, "providerIndex", 0);
+                Scribe_Values.Look(ref apiKey, "apiKey", "");
+                Scribe_Values.Look(ref apiUrl, "apiUrl", "");
+                Scribe_Values.Look(ref modelName, "modelName", "");
+                Scribe_Values.Look(ref modelNameI2I, "modelNameI2I", "");
+                Scribe_Values.Look(ref comfyWorkflowMode, "comfyWorkflowMode", 0);
+                Scribe_Values.Look(ref comfyFluxClipName, "comfyFluxClipName", "");
+                Scribe_Values.Look(ref comfyFluxVaeName, "comfyFluxVaeName", "");
+            }
+
+            public void Normalize()
+            {
+                if (name == null) name = "";
+                if (apiKey == null) apiKey = "";
+                if (apiUrl == null) apiUrl = "";
+                if (modelName == null) modelName = "";
+                if (modelNameI2I == null) modelNameI2I = "";
+                if (comfyFluxClipName == null) comfyFluxClipName = "";
+                if (comfyFluxVaeName == null) comfyFluxVaeName = "";
+            }
+        }
+
+        public List<ApiPreset> apiPresets = new List<ApiPreset> { new ApiPreset() };
+
         public string apiKey = "";
         public string apiUrl = "https://api.siliconflow.cn/v1/images/generations";
         public string modelName = "Qwen/Qwen-Image";
@@ -61,7 +106,69 @@ namespace RimAiVinci
             Scribe_Values.Look(ref requestTimeoutSec, "requestTimeoutSec", 240);
             Scribe_Values.Look(ref requestRetryCount, "requestRetryCount", 1);
 
+            Scribe_Collections.Look(ref apiPresets, "apiPresets", LookMode.Deep);
+            EnsureApiPresetSlots();
+
             base.ExposeData();
+        }
+
+        public void EnsureApiPresetSlots()
+        {
+            if (apiPresets == null) apiPresets = new List<ApiPreset>();
+            for (int i = apiPresets.Count - 1; i >= 0; i--)
+            {
+                if (apiPresets[i] == null) apiPresets.RemoveAt(i);
+            }
+            while (apiPresets.Count > MaxApiPresets) apiPresets.RemoveAt(apiPresets.Count - 1);
+            for (int i = 0; i < apiPresets.Count; i++) apiPresets[i].Normalize();
+            if (apiPresets.Count == 0) apiPresets.Add(new ApiPreset());
+        }
+
+        public void LoadApiPreset(int index)
+        {
+            EnsureApiPresetSlots();
+            if (index < 0 || index >= apiPresets.Count) return;
+            ApiPreset preset = apiPresets[index];
+            providerIndex = preset.providerIndex;
+            apiKey = preset.apiKey ?? "";
+            apiUrl = preset.apiUrl ?? "";
+            modelName = preset.modelName ?? "";
+            modelNameI2I = preset.modelNameI2I ?? "";
+            comfyWorkflowMode = preset.comfyWorkflowMode;
+            comfyFluxClipName = preset.comfyFluxClipName ?? "";
+            comfyFluxVaeName = preset.comfyFluxVaeName ?? "";
+        }
+
+        public void SaveApiPreset(int index, string customName)
+        {
+            EnsureApiPresetSlots();
+            if (index < 0 || index >= apiPresets.Count) return;
+            ApiPreset preset = apiPresets[index];
+            preset.used = true;
+            preset.name = (customName ?? "").Trim();
+            preset.providerIndex = providerIndex;
+            preset.apiKey = apiKey ?? "";
+            preset.apiUrl = apiUrl ?? "";
+            preset.modelName = modelName ?? "";
+            preset.modelNameI2I = modelNameI2I ?? "";
+            preset.comfyWorkflowMode = comfyWorkflowMode;
+            preset.comfyFluxClipName = comfyFluxClipName ?? "";
+            preset.comfyFluxVaeName = comfyFluxVaeName ?? "";
+        }
+
+        public void AddApiPresetSlot()
+        {
+            EnsureApiPresetSlots();
+            if (apiPresets.Count >= MaxApiPresets) return;
+            apiPresets.Add(new ApiPreset());
+        }
+
+        public void DeleteApiPresetSlot(int index)
+        {
+            EnsureApiPresetSlots();
+            if (index < 0 || index >= apiPresets.Count) return;
+            apiPresets.RemoveAt(index);
+            if (apiPresets.Count == 0) apiPresets.Add(new ApiPreset());
         }
 
         public void ResetToDefault()

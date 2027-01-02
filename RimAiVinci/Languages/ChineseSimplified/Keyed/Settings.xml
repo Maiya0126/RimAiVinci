@@ -18,6 +18,24 @@
 	<RAV_Group_ProAPI>生图 API 设置</RAV_Group_ProAPI>
 	<RAV_Desc_ProAPI>选择供应商并填写 API Key 即可使用 Pro 生图。\n推荐使用 Player2 免费生图，或在硅基流动用邀请码 hazSLAR1 注册领取免费额度。\n云端供应商使用 OpenAI 兼容格式接口；本地供应商 (ComfyUI/SD-WebUI) 无需 API Key。</RAV_Desc_ProAPI>
 	<RAV_Label_Provider>供应商:</RAV_Label_Provider>
+	<RAV_Label_Preset>预设:</RAV_Label_Preset>
+	<RAV_Btn_SavePreset>保存预设</RAV_Btn_SavePreset>
+	<RAV_Btn_AddPreset>添加预设</RAV_Btn_AddPreset>
+	<RAV_Btn_DeletePreset>删除预设</RAV_Btn_DeletePreset>
+	<RAV_Preset_EmptySlot>预设{0}（空）</RAV_Preset_EmptySlot>
+	<RAV_Preset_SlotLabel>预设{0}：{1}</RAV_Preset_SlotLabel>
+	<RAV_Preset_SlotOverwrite>预设{0}：{1}（覆盖）</RAV_Preset_SlotOverwrite>
+	<RAV_Preset_MaxHint>最多保存{0}个预设，删除旧预设后可继续添加。</RAV_Preset_MaxHint>
+	<RAV_Preset_Saved>已保存到预设{0}：{1}</RAV_Preset_Saved>
+	<RAV_Preset_Deleted>已删除预设{0}</RAV_Preset_Deleted>
+	<RAV_Preset_DeleteConfirm>确定删除{0}吗？删除后无法恢复。</RAV_Preset_DeleteConfirm>
+	<RAV_Preset_DeleteConfirmEmpty>确定删除空预设{0}吗？</RAV_Preset_DeleteConfirmEmpty>
+	<RAV_Preset_DialogTitle>保存预设</RAV_Preset_DialogTitle>
+	<RAV_Preset_DialogSlot>保存到：预设{0}</RAV_Preset_DialogSlot>
+	<RAV_Preset_DialogNameLabel>预设名称</RAV_Preset_DialogNameLabel>
+	<RAV_Preset_DialogNameHint>留空会自动命名为：{0}</RAV_Preset_DialogNameHint>
+	<RAV_Preset_DialogSave>保存</RAV_Preset_DialogSave>
+	<RAV_Preset_DialogCancel>取消</RAV_Preset_DialogCancel>
 	<RAV_Provider_SiliconFlow>硅基流动 (SiliconFlow)</RAV_Provider_SiliconFlow>
 	<RAV_Provider_Pollinations>Pollinations</RAV_Provider_Pollinations>
 	<RAV_Provider_OpenAI>OpenAI</RAV_Provider_OpenAI>
